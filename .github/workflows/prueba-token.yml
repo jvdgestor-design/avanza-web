@@ -2,33 +2,35 @@ name: Prueba del token del plan
 on:
   push:
     branches: ["prueba/token-plan-20261129"]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  token:
+  pruebas:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
-      - name: Claude Code
-        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
-      - name: Control con un token falso (tiene que fallar)
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: sk-ant-oat01-falso-para-el-control
+      - uses: actions/checkout@v5
+        with:
+          ref: f59ffd78f942d981dc9e042c2cb12e40b4366995
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pruebas sin secreto
         run: |
-          mkdir -p "$RUNNER_TEMP/a" && cd "$RUNNER_TEMP/a"
-          echo "Contesta solo: OK" | claude -p --output-format json --model claude-sonnet-5-5 --tools "" --max-turns 1 --no-session-persistence > r.json 2> e.txt || true
-          python3 -c "import json;d=json.load(open('r.json'));print('is_error',d.get('is_error'),'|',str(d.get('result'))[:200])" || { echo sin-json; head -c 300 e.txt; }
-      - name: Secreto real
+          set +e; mal=0
+          for t in .github/motor/tests/test_*.py; do
+            n=$(basename "$t"); python3 -B -m unittest discover -s .github/motor/tests -p "$n" > "$RUNNER_TEMP/o.txt" 2>&1; c=$?
+            echo "PRUEBA $n codigo $c $(grep -E '^Ran|^OK|^FAILED' "$RUNNER_TEMP/o.txt" | tr '\n' ' ')"
+            [ $c -ne 0 ] && { mal=1; grep -E '^(FAIL|ERROR):' "$RUNNER_TEMP/o.txt"; }
+          done; exit $mal
+      - name: Claude Code
+        if: always()
+        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
+      - name: Llamada minima por claude_plan
+        if: always()
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          mkdir -p "$RUNNER_TEMP/b" && cd "$RUNNER_TEMP/b"
-          echo "Contesta solo: OK" | claude -p --output-format json --model claude-sonnet-5-5 --tools "" --max-turns 1 --no-session-persistence > r.json 2> e.txt || true
-          python3 - <<'PY'
-          import json, sys
-          try:
-              d = json.load(open('r.json'))
-          except Exception:
-              print('sin-json'); print(open('e.txt').read()[:300].replace('sk-ant', '***')); sys.exit(2)
-          print('is_error', d.get('is_error'), '|', d.get('subtype'), '|', str(d.get('result'))[:200].replace('sk-ant', '***'))
-          sys.exit(1 if d.get('is_error') else 0)
-          PY
+          cd .github/motor && python3 -B -c "
+          import claude_plan
+          r = claude_plan.pide('claude-sonnet-5-5', 'Contesta solo con la palabra OK.', 'Di OK.', max_tokens=200)
+          print('LLAMADA stop', r['stop_reason'], '| texto', ''.join(b.get('text', '') for b in r['content'])[:40])"
