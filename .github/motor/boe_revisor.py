@@ -217,7 +217,7 @@ def llama(clave, contenido):
             return claude_plan.pide(MODELO, ENCARGO, contenido, max_tokens=16000, timeout=1500), ""
         except claude_plan.FalloPlan as e:
             return None, f"Claude (plan) no contestó: {e}"
-    cuerpo =json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
+    cuerpo = json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
                          "messages": [{"role": "user", "content": contenido}]}).encode()
     msg = ""
     for _ in range(2):

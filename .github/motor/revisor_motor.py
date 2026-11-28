@@ -80,7 +80,7 @@ def llamar(clave, contenido):
         except claude_plan.FalloPlan as e:
             return None, f"Claude (plan) no ha revisado: {e}"
         return ("".join(b.get("text", "") for b in r["content"] if b.get("type") == "text"), r["stop_reason"]), ""
-    cuerpo =json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
+    cuerpo = json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
                          "messages": [{"role": "user", "content": contenido}]}).encode()
     msg = ""
     for intento in range(2):

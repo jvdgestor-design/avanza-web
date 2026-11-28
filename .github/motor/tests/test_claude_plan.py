@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -45,8 +46,9 @@ class Interpreta(unittest.TestCase):
         self.assertEqual(r["usage"]["input_tokens"], 15004)
         self.assertEqual(r["usage"]["cache_read_input_tokens"], 1000)
         urls = vis.urls_de(r["content"])
-        self.assertEqual(urls, ["https://sede.agenciatributaria.gob.es/a.html", "https://foro.example.com/t/1",
-                                "https://grupoavanzaconsultores.es/x.html"])
+        self.assertEqual(urls, ["https://sede.agenciatributaria.gob.es/a.html", "https://foro.example.com/t/1"])
+        self.assertEqual([u for b in r["content"] for u in b.get("urls_sin_respaldo", [])],
+                         ["https://grupoavanzaconsultores.es/x.html"])
         self.assertIn("Respuesta.", vis.texto_de(r["content"]))
 
     def test_error_y_limite(self):
@@ -66,6 +68,44 @@ class Interpreta(unittest.TestCase):
         r = claude_plan.interpreta(flujo({"type": "result", "subtype": "error_max_turns", "is_error": False,
                                           "result": "", "usage": {}}))
         self.assertEqual(r["stop_reason"], "max_turns")
+
+
+def resultado(texto="Hola.", stop="end_turn", stop_msg=None, **kw):
+    fin = {"type": "result", "subtype": "success", "is_error": False, "result": texto,
+           "usage": {"input_tokens": 7, "output_tokens": 3}}
+    if stop:
+        fin["stop_reason"] = stop
+    fin.update(kw)
+    return flujo({"type": "assistant", "message": {"content": [{"type": "text", "text": texto}],
+                                                   "stop_reason": stop_msg}}, fin)
+
+
+class Cierre(unittest.TestCase):
+    def _pide(self, *salidas):
+        res = [mock.Mock(stdout=s.encode(), stderr=err.encode(), returncode=c) for s, c, err in salidas]
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "t"}), \
+                mock.patch.object(claude_plan.time, "sleep"), \
+                mock.patch.object(claude_plan.subprocess, "run", side_effect=res):
+            return claude_plan.pide("m", "s", "u")
+
+    def test_salida_no_exitosa_no_vale(self):
+        with self.assertRaises(claude_plan.FalloPlan) as cm:
+            self._pide((resultado("VEREDICTO: LIMPIO"), 1, ""))
+        self.assertEqual(cm.exception.uso["input_tokens"], 7)
+        self.assertEqual(self._pide((resultado(), 0, ""))["stop_reason"], "end_turn")
+
+    def test_turnos_agotados_con_codigo_1(self):
+        s = resultado("parcial", None, subtype="error_max_turns", is_error=True)
+        self.assertEqual(self._pide((s, 1, ""))["stop_reason"], "max_turns")
+
+    def test_sin_motivo_final(self):
+        self.assertEqual(claude_plan.interpreta(resultado(stop=None, stop_msg="end_turn"))["stop_reason"], "end_turn")
+        self.assertEqual(claude_plan.interpreta(resultado(stop=None, stop_msg="refusal"))["stop_reason"], "refusal")
+        self.assertIsNone(claude_plan.interpreta(resultado(stop=None))["stop_reason"])
+
+    def test_reintento_suma_el_gasto(self):
+        r = self._pide((resultado("overloaded", is_error=True), 1, "529"), (resultado(), 0, ""))
+        self.assertEqual(r["usage"]["input_tokens"], 14)
 
 
 class Seguridad(unittest.TestCase):
@@ -125,6 +165,49 @@ class Visibilidad(unittest.TestCase):
         with mock.patch.object(claude_plan, "pide", side_effect=claude_plan.FalloPlan("success: algo raro")):
             with self.assertRaises(RuntimeError):
                 c.pide("m", "s", "u")
+
+
+    def _con(self, respuesta):
+        estado = vis.Estado("/no/existe/estado.json")
+        return estado, vis.Claude("", estado, plan=True), mock.patch.object(claude_plan, "pide", lambda *a, **k: respuesta)
+
+    def test_incompleta_no_clasifica_y_cuenta_el_gasto(self):
+        for stop in ("max_turns", "refusal", None):
+            estado, c, parche = self._con({"content": [{"type": "text", "text": "VEREDICTO: LIMPIO"}],
+                                           "stop_reason": stop, "usage": {"input_tokens": 50, "output_tokens": 5}})
+            with parche, self.assertRaises(RuntimeError):
+                vis.revisa(c, "contexto", "texto")
+            self.assertGreaterEqual(estado.d["tokens"], 55)
+        estado, c, parche = self._con({"content": [{"type": "text", "text": "VEREDICTO: LIMPIO"}],
+                                       "stop_reason": "end_turn", "usage": {}})
+        with parche:
+            self.assertTrue(vis.revisa(c, "contexto", "texto")[0])
+
+    def test_radar_incompleto_no_guarda(self):
+        estado, c, parche = self._con(dict(claude_plan.interpreta(BUSQUEDA), stop_reason="max_turns"))
+        with tempfile.TemporaryDirectory() as d, parche:
+            with self.assertRaises(RuntimeError):
+                vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+            self.assertEqual(os.listdir(d), [])
+
+    def test_url_sin_respaldo_no_es_cita(self):
+        estado, c, parche = self._con(claude_plan.interpreta(BUSQUEDA))
+        with tempfile.TemporaryDirectory() as d, parche:
+            vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+            self.assertFalse(os.path.exists(os.path.join(d, "radar.csv")))
+            fila = vis.lee_radar(d)[0][0]
+        self.assertEqual((fila["citada"], fila["mencion"], fila["en_resultados"], fila["sin_respaldo"]),
+                         ("no", "no", "no", "sí"))
+        respaldada = BUSQUEDA.replace("https://foro.example.com/t/1", "https://www.grupoavanzaconsultores.es/x.html") \
+            .replace("y https://grupoavanzaconsultores.es", "y https://www.grupoavanzaconsultores.es")
+        r = claude_plan.interpreta(respaldada)
+        self.assertTrue(vis.medida_plan(vis.texto_de(r["content"]), r["content"])["citada"])
+
+    def test_dominio_por_host(self):
+        self.assertTrue(vis.es_nuestro("https://www.grupoavanzaconsultores.es/a"))
+        for u in ("https://otra.es/?u=grupoavanzaconsultores.es", "https://grupoavanzaconsultores.es.mal.com/",
+                  "https://nogrupoavanzaconsultores.es/"):
+            self.assertFalse(vis.es_nuestro(u), u)
 
 
 if __name__ == "__main__":

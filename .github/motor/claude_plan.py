@@ -28,7 +28,12 @@ PASAJERO = ("overloaded", "529", "500", "502", "503", "internal server error", "
 
 
 class FalloPlan(RuntimeError):
-    """Claude Code no ha dado una respuesta utilizable (sin token, límite de uso del plan, error)."""
+    """Claude Code no ha dado una respuesta utilizable (sin token, límite de uso del plan, error, proceso fallido).
+    «uso» lleva lo gastado en los intentos, para que el tope diario lo cuente igual."""
+
+    def __init__(self, msg, uso=None):
+        super().__init__(msg)
+        self.uso = uso or {}
 
 
 def hay_token():
@@ -60,12 +65,33 @@ def _urls_de_resultado(contenido):
     return list(dict.fromkeys(RX_URL_BUSQUEDA.findall(str(contenido or ""))))
 
 
+def _uso(final, busquedas):
+    """Lo gastado, con los tokens de todos los modelos."""
+    uso = dict(final.get("usage") or {})
+    # WebSearch la hace por dentro otro modelo: el tope cuenta los tokens de todos (modelUsage), no solo los del principal
+    por_modelo = [m for m in (final.get("modelUsage") or {}).values() if isinstance(m, dict)]
+    if por_modelo:
+        for clave, campo in (("input_tokens", "inputTokens"), ("output_tokens", "outputTokens"),
+                             ("cache_creation_input_tokens", "cacheCreationInputTokens"),
+                             ("cache_read_input_tokens", "cacheReadInputTokens")):
+            uso[clave] = sum(int(m.get(campo, 0) or 0) for m in por_modelo)
+    servidor = dict(uso.get("server_tool_use") or {})
+    servidor["web_search_requests"] = max(int(servidor.get("web_search_requests", 0) or 0), busquedas,
+                                          sum(int(m.get("webSearchRequests", 0) or 0) for m in por_modelo))
+    uso["server_tool_use"] = servidor
+    return uso
+
+
 def interpreta(salida):
     """Convierte la salida stream-json de `claude -p` en {content, stop_reason, usage, num_turns}.
 
-    Los resultados de WebSearch pasan a bloques «web_search_tool_result» y las URL que el texto cita, a «citations»,
-    como en la API, para que urls_de() del radar siga sacando las mismas fuentes."""
-    bloques, ids_busqueda, stops, final = [], set(), [], None
+    Los resultados de WebSearch pasan a bloques «web_search_tool_result». En «citations» solo entran las URL del texto
+    que están también en esos resultados (cita respaldada por la búsqueda); una URL que el modelo escribe sin que salga
+    en ellos queda en «urls_sin_respaldo» y no cuenta como fuente.
+
+    stop_reason: el del evento final; si la CLI no lo trae, el del último mensaje del asistente; si tampoco, None. Quien
+    llama solo da por completa una respuesta con «end_turn»: la falta de motivo no vale como cierre."""
+    bloques, ids_busqueda, stops, final, textos, ultimo = [], set(), [], None, [], None
     for linea in salida.splitlines():
         linea = linea.strip()
         if not linea.startswith("{"):
@@ -77,12 +103,15 @@ def interpreta(salida):
         tipo = ev.get("type")
         if tipo == "assistant":
             msg = ev.get("message") or {}
-            if msg.get("stop_reason"):
-                stops.append(msg["stop_reason"])
+            ultimo = msg.get("stop_reason")
+            if ultimo:
+                stops.append(ultimo)
             for b in msg.get("content") or []:
                 if b.get("type") == "text" and b.get("text"):
                     urls = list(dict.fromkeys(u.rstrip(".,;:") for u in RX_URL_TEXTO.findall(b["text"])))
-                    bloques.append({"type": "text", "text": b["text"], "citations": [{"url": u} for u in urls]})
+                    bloque = {"type": "text", "text": b["text"], "citations": []}
+                    textos.append((bloque, urls))
+                    bloques.append(bloque)
                 elif b.get("type") == "tool_use" and b.get("name") == "WebSearch":
                     ids_busqueda.add(b.get("id"))
         elif tipo == "user":
@@ -95,54 +124,64 @@ def interpreta(salida):
     if final is None:
         raise FalloPlan("Claude Code no ha devuelto resultado")
     texto_final = str(final.get("result") or "")
-    if final.get("is_error") or final.get("subtype") not in ("success", "error_max_turns"):
-        raise FalloPlan(f"Claude Code: {final.get('subtype')}: {texto_final[:300]}")
+    uso = _uso(final, len(ids_busqueda))
+    if final.get("subtype") != "error_max_turns" and (final.get("is_error") or final.get("subtype") != "success"):
+        raise FalloPlan(f"Claude Code: {final.get('subtype')}: {texto_final[:300]}", uso)
     if final.get("subtype") == "error_max_turns":
         stop = "max_turns"
     elif "max_tokens" in stops or final.get("stop_reason") == "max_tokens" \
             or re.search(r"exceeded the \d+ output token maximum", texto_final):
         stop = "max_tokens"
     else:
-        stop = final.get("stop_reason") or "end_turn"
+        stop = final.get("stop_reason") or ultimo
     if not any(b["type"] == "text" for b in bloques) and texto_final:
         bloques.append({"type": "text", "text": texto_final, "citations": []})
-    uso = dict(final.get("usage") or {})
-    # WebSearch la hace por dentro otro modelo: el tope cuenta los tokens de todos (modelUsage), no solo los del principal
-    por_modelo = [m for m in (final.get("modelUsage") or {}).values() if isinstance(m, dict)]
-    if por_modelo:
-        for clave, campo in (("input_tokens", "inputTokens"), ("output_tokens", "outputTokens"),
-                             ("cache_creation_input_tokens", "cacheCreationInputTokens"),
-                             ("cache_read_input_tokens", "cacheReadInputTokens")):
-            uso[clave] = sum(int(m.get(campo, 0) or 0) for m in por_modelo)
-    servidor = dict(uso.get("server_tool_use") or {})
-    servidor["web_search_requests"] = max(int(servidor.get("web_search_requests", 0) or 0), len(ids_busqueda),
-                                          sum(int(m.get("webSearchRequests", 0) or 0) for m in por_modelo))
-    uso["server_tool_use"] = servidor
+    resultados = {x["url"] for b in bloques if b["type"] == "web_search_tool_result" for x in b["content"]}
+    for bloque, urls in textos:
+        bloque["citations"] = [{"url": u} for u in urls if u in resultados]
+        bloque["urls_sin_respaldo"] = [u for u in urls if u not in resultados]
     return {"content": bloques, "stop_reason": stop, "usage": uso, "num_turns": final.get("num_turns")}
+
+
+def _suma(a, b):
+    """Suma dos «usage» (números, y los de server_tool_use dentro)."""
+    r = dict(a)
+    for clave, v in (b or {}).items():
+        if isinstance(v, dict):
+            r[clave] = _suma(r.get(clave) if isinstance(r.get(clave), dict) else {}, v)
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            r[clave] = (r.get(clave) or 0) + v
+        else:
+            r.setdefault(clave, v)
+    return r
 
 
 def pide(modelo, sistema, usuario, max_tokens=8000, herramientas=(), max_turnos=1, timeout=900, reintento=True):
     """Una petición a Claude por el plan. Lanza FalloPlan si no hay respuesta utilizable."""
     if not hay_token():
         raise FalloPlan("falta el secreto CLAUDE_CODE_OAUTH_TOKEN (plan de Claude)")
-    msg = ""
+    msg, gastado = "", {}
     for intento in range(2 if reintento else 1):
         with tempfile.TemporaryDirectory(prefix="avanza-claude-") as vacia:
             try:
                 r = subprocess.run(orden(modelo, sistema, herramientas, max_turnos), input=usuario.encode("utf-8"),
                                    capture_output=True, cwd=vacia, env=_entorno(max_tokens), timeout=timeout)
             except subprocess.TimeoutExpired:
-                raise FalloPlan(f"Claude Code no contestó en {timeout} s")
+                raise FalloPlan(f"Claude Code no contestó en {timeout} s", gastado)
             except OSError as e:
-                raise FalloPlan(f"no se pudo arrancar Claude Code ({type(e).__name__})")
-        salida = r.stdout.decode("utf-8", "replace")
+                raise FalloPlan(f"no se pudo arrancar Claude Code ({type(e).__name__})", gastado)
         try:
-            return interpreta(salida)
+            resp = interpreta(r.stdout.decode("utf-8", "replace"))
+            if r.returncode != 0 and resp["stop_reason"] != "max_turns":   # agotar los turnos puede salir con código 1
+                raise FalloPlan("Claude Code terminó con error aunque devolvió un resultado", resp["usage"])
+            resp["usage"] = _suma(gastado, resp["usage"])
+            return resp
         except FalloPlan as e:
+            gastado = _suma(gastado, e.uso)
             error = (r.stderr.decode("utf-8", "replace").strip().splitlines() or [""])[-1][:200]
             msg = f"{e}" + (f" · {error}" if error else "") + f" (salida {r.returncode})"
         if intento == 0 and reintento and any(p in msg.lower() for p in PASAJERO):
             time.sleep(30)
             continue
         break
-    raise FalloPlan(msg)
+    raise FalloPlan(msg, gastado)

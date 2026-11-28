@@ -339,6 +339,7 @@ class Claude:
                                  max_turnos=int(busca[0].get("max_uses", 4)) + 2 if busca else 1,
                                  timeout=int(min(600, restante)))
         except claude_plan.FalloPlan as e:
+            self.estado.suma(e.uso)
             texto = str(e).lower()
             if "limit" in texto and any(p in texto for p in ("usage", "hit your", "reached", "rate")):
                 raise SinSaldo(f"límite de uso del plan de Claude: {una_linea(e, 200)}")
@@ -347,8 +348,8 @@ class Claude:
         self.ultimo_stop = r.get("stop_reason")
         if self.ultimo_stop == "max_tokens":
             raise RuntimeError(f"respuesta cortada por max_tokens ({modelo})")
-        if self.ultimo_stop == "max_turns":
-            anota("warning", f"{modelo}: se acabaron los turnos de búsqueda; respuesta parcial")
+        if self.ultimo_stop != "end_turn":   # parcial o sin cierre: ni se clasifica ni se guarda (el gasto ya está sumado)
+            raise RuntimeError(f"respuesta incompleta ({modelo}: {self.ultimo_stop})")
         return r.get("content", [])
 
     def _post(self, cuerpo):
@@ -490,8 +491,18 @@ def radar(claude, estado, consultas, carpeta):
             fallidas += 1
             continue
         txt, urls = texto_de(bloques), urls_de(bloques)
-        citada = DOMINIO in " ".join(urls) or "grupo avanza" in txt.lower()
         doms = [dominio(u) for u in urls]
+        if claude.plan:
+            m = medida_plan(txt, bloques)
+            hechas.append((c["id"], m["citada"], doms))
+            _csv(os.path.join(carpeta, "radar-plan.csv"),
+                 ["fecha", "id", "idioma", "citada", "mencion", "en_resultados", "sin_respaldo", "fuentes", "dominios"],
+                 [ahora().strftime("%Y-%m-%d %H:%M"), c["id"], c["idioma"]] +
+                 ["sí" if m[k] else "no" for k in ("citada", "mencion", "en_resultados", "sin_respaldo")] +
+                 [len(urls), " ".join(dict.fromkeys(doms))])
+            _investigar(carpeta, c, urls)
+            continue
+        citada = DOMINIO in " ".join(urls) or "grupo avanza" in txt.lower()
         hechas.append((c["id"], citada, doms))
         nuevo = not os.path.exists(os.path.join(carpeta, "radar.csv"))
         with open(os.path.join(carpeta, "radar.csv"), "a", newline="", encoding="utf-8") as f:
@@ -507,6 +518,43 @@ def radar(claude, estado, consultas, carpeta):
         resumen(f"- Radar {i}: {'CITADA' if cit else 'no citada'} · {len(doms)} fuentes · "
                 f"{', '.join(list(dict.fromkeys(doms))[:6])}")
     return hechas
+
+
+def es_nuestro(url):
+    d = dominio(url).split(":")[0]
+    return d == DOMINIO or d.endswith("." + DOMINIO)
+
+
+def medida_plan(txt, bloques):
+    """Radar con el plan (serie nueva, radar-plan.csv; no se compara con radar.csv, que es la API hasta el 18/11/2026):
+    citada = nuestra web enlazada en la respuesta Y presente en los resultados de la búsqueda; mencion = solo el nombre;
+    en_resultados = sale en la búsqueda, la enlace o no; sin_respaldo = enlace nuestro escrito sin salir en ella."""
+    return {"citada": any(es_nuestro(x["url"]) for b in bloques for x in (b.get("citations") or []) if x.get("url")),
+            "mencion": "grupo avanza" in txt.lower(),
+            "en_resultados": any(es_nuestro(x.get("url", "")) for b in bloques
+                                 if b.get("type") == "web_search_tool_result" and isinstance(b.get("content"), list)
+                                 for x in b["content"]),
+            "sin_respaldo": any(es_nuestro(u) for b in bloques for u in (b.get("urls_sin_respaldo") or []))}
+
+
+def _csv(ruta, cabecera, fila):
+    nuevo = not os.path.exists(ruta)
+    with open(ruta, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if nuevo:
+            w.writerow(cabecera)
+        w.writerow(fila)
+
+
+def lee_radar(carpeta):
+    """(filas, método) de la serie en vigor: la del plan en cuanto existe; si no, la de la API. No se mezclan."""
+    for nombre, metodo in (("radar-plan.csv", "Claude con el plan y WebSearch, serie propia"),
+                           ("radar.csv", "Claude por API con búsqueda")):
+        ruta = os.path.join(carpeta, nombre)
+        if os.path.exists(ruta):
+            with open(ruta, encoding="utf-8") as f:
+                return list(csv.DictReader(f)), metodo
+    return [], ""
 
 
 def _investigar(carpeta, c, urls):
@@ -712,11 +760,8 @@ Responde SOLO con JSON: {"actual": "copia literal de la entradilla actual tal co
 
 def refuerzo(claude, estado, consultas, carpeta):
     citas = {}
-    ruta_radar = os.path.join(carpeta, "radar.csv")
-    if os.path.exists(ruta_radar):
-        with open(ruta_radar, encoding="utf-8") as f:
-            for fila in csv.DictReader(f):
-                citas.setdefault(fila["id"], []).append(fila["citada"] == "sí")
+    for fila in lee_radar(carpeta)[0]:
+        citas.setdefault(fila["id"], []).append(fila["citada"] == "sí")
     limite = (ahora() - timedelta(days=28)).strftime("%Y-%m-%d")
     elegibles = [c for c in consultas if c.get("pagina") and estado.d["refuerzos"].get(c["id"], "") < limite
                  and c["idioma"] != "ru"]   # lo ruso necesita el visto bueno de Jose: no se propone desde aquí
@@ -780,15 +825,13 @@ def indice(carpeta, estado):
             for n in sorted(os.listdir(d), reverse=True)[:40]:
                 filas.append(f"- {destino}/{n}")
     radar_txt = ""
-    ruta_radar = os.path.join(carpeta, "radar.csv")
-    if os.path.exists(ruta_radar):
-        with open(ruta_radar, encoding="utf-8") as f:
-            filas_r = list(csv.DictReader(f))
+    filas_r, metodo = lee_radar(carpeta)
+    if filas_r:
         ult = {}
         for r in filas_r:
             ult[r["id"]] = r
         citadas = sum(1 for r in ult.values() if r["citada"] == "sí")
-        radar_txt = (f"Radar (indicador, Claude por API con búsqueda; no es la medición de la meta): "
+        radar_txt = (f"Radar (indicador, {metodo}; no es la medición de la meta): "
                      f"{citadas} de {len(ult)} consultas citadas en su última tirada.")
     with open(os.path.join(carpeta, "INDICE.md"), "w", encoding="utf-8") as f:
         f.write(f"# Motor de visibilidad por API · {ahora():%d/%m/%Y %H:%M}\n\n"
