@@ -106,6 +106,28 @@ class Cierre(unittest.TestCase):
         self.assertEqual(claude_plan.de_mas(BUSQUEDA, ("WebSearch",)), "")
         self.assertIn("WebSearch", claude_plan.de_mas(BUSQUEDA))
 
+    def test_uso_de_herramienta_no_pedida_no_vale(self):
+        limpia = resultado("VEREDICTO: LIMPIO").splitlines()
+        usa = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "z", "name": "Bash", "input": {}}]}})
+        dado = json.dumps({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "z", "content": "x"}]}})
+        otro_init = json.dumps({"type": "system", "subtype": "init", "tools": ["Bash"], "mcp_servers": []})
+        for extra in ([usa, dado], [otro_init]):
+            with self.assertRaises(claude_plan.FalloPlan) as cm:
+                self._pide(("\n".join(limpia[:1] + extra + limpia[1:]) + "\n", 0, ""))
+            self.assertEqual(cm.exception.uso["input_tokens"], 7)
+        self.assertEqual(self._pide(("\n".join(limpia) + "\n", 0, ""))["stop_reason"], "end_turn")
+
+    def test_herramienta_sin_resultado_no_vale(self):
+        lineas = BUSQUEDA.splitlines()
+        usa = json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "t9", "name": "WebSearch", "input": {}}]}})
+        with self.assertRaises(claude_plan.FalloPlan) as cm:
+            claude_plan.interpreta("\n".join(lineas[:3] + [usa] + lineas[3:]))
+        self.assertIn("sin resultado", str(cm.exception))
+        self.assertEqual(cm.exception.uso["input_tokens"], 15004)
+
     def test_turnos_agotados_con_codigo_1(self):
         s = resultado("parcial", None, subtype="error_max_turns", is_error=True)
         self.assertEqual(self._pide((s, 1, ""))["stop_reason"], "max_turns")
@@ -237,6 +259,24 @@ class Visibilidad(unittest.TestCase):
         m = vis.medida_plan(vis.texto_de(r["content"]), r["content"])
         self.assertEqual((m["citada"], m["mencion"], m["en_resultados"]), (False, False, True))
         self.assertEqual(r["busquedas_ok"], 2)
+
+    def test_texto_junto_o_tras_la_herramienta_no_es_respuesta(self):
+        nuestra = "https://grupoavanzaconsultores.es/x.html"
+        usa = {"type": "tool_use", "id": "t2", "name": "WebSearch", "input": {}}
+        texto = {"type": "text", "text": f"Veo {nuestra}."}
+        for partes in ([[usa, texto]], [[usa], [texto]], [[texto, usa]]):
+            s = flujo(
+                {"type": "assistant", "message": {"content": [dict(usa, id="t1")]}},
+                {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content":
+                    'Links: [{"title":"A","url":"' + nuestra + '"}]'}]}},
+                *[{"type": "assistant", "message": {"content": p}} for p in partes],
+                {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "content": "[]"}]}},
+                {"type": "assistant", "message": {"content": [{"type": "text", "text": "Final."}]}},
+                {"type": "result", "subtype": "success", "is_error": False, "stop_reason": "end_turn", "result": "Final.",
+                 "usage": {}})
+            r = claude_plan.interpreta(s)
+            self.assertEqual(vis.texto_de(r["content"]), "Final.")
+            self.assertFalse(vis.medida_plan("Final.", r["content"])["citada"])
 
     def _fallida(self, texto):
         return flujo(

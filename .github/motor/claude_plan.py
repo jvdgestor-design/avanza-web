@@ -95,7 +95,7 @@ def interpreta(salida):
     stop_reason: el del evento final; si la CLI no lo trae, el del último mensaje del asistente; si tampoco, None. Quien
     llama solo da por completa una respuesta con «end_turn»: la falta de motivo no vale como cierre."""
     bloques, ids_busqueda, stops, final, textos, ultimo = [], set(), [], None, [], None
-    busquedas_ok = 0
+    busquedas_ok, pendientes = 0, set()
     for linea in salida.splitlines():
         linea = linea.strip()
         if not linea.startswith("{"):
@@ -110,18 +110,23 @@ def interpreta(salida):
             ultimo = msg.get("stop_reason")
             if ultimo:
                 stops.append(ultimo)
+            usa = any(x.get("type") == "tool_use" for x in msg.get("content") or [])
             for b in msg.get("content") or []:
-                if b.get("type") == "text" and b.get("text"):
+                if b.get("type") == "text" and b.get("text") and not usa:
                     urls = list(dict.fromkeys(u.rstrip(".,;:") for u in RX_URL_TEXTO.findall(b["text"])))
                     bloque = {"type": "text", "text": b["text"], "citations": []}
                     textos.append((bloque, urls))
                     bloques.append(bloque)
                 elif b.get("type") == "tool_use":   # lo escrito antes de usar una herramienta no es la respuesta
                     bloques, textos = [x for x in bloques if x["type"] != "text"], []
+                    pendientes.add(b.get("id"))
                     if b.get("name") == "WebSearch":
                         ids_busqueda.add(b.get("id"))
         elif tipo == "user":
             for b in (ev.get("message") or {}).get("content") or []:
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    pendientes.discard(b.get("tool_use_id"))
+                    bloques, textos = [x for x in bloques if x["type"] != "text"], []
                 if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in ids_busqueda:
                     if b.get("is_error"):   # una búsqueda fallida no da fuentes ni cuenta como búsqueda hecha
                         continue
@@ -136,6 +141,8 @@ def interpreta(salida):
     uso = _uso(final, len(ids_busqueda))
     if final.get("subtype") != "error_max_turns" and (final.get("is_error") or final.get("subtype") != "success"):
         raise FalloPlan(f"Claude Code: {final.get('subtype')}: {texto_final[:300]}", uso)
+    if pendientes and final.get("subtype") != "error_max_turns":
+        raise FalloPlan("herramientas sin resultado", uso)
     if final.get("subtype") == "error_max_turns":
         stop = "max_turns"
     elif "max_tokens" in stops or final.get("stop_reason") == "max_tokens" \
@@ -154,20 +161,29 @@ def interpreta(salida):
 
 
 def de_mas(salida, herramientas=()):
-    """Lo que la sesión declara de más al arrancar (evento init de Claude Code): herramientas que no se han pedido o
-    servidores MCP. '' si nada. Sin evento init no se puede comprobar, y eso tampoco vale."""
+    """Lo que la sesión declara (todos los eventos init de Claude Code) o usa de más: herramientas que no se han pedido
+    o servidores MCP. '' si nada. Sin evento init no se puede comprobar, y eso tampoco vale."""
+    init_ok = False
     for linea in salida.splitlines():
         try:
             ev = json.loads(linea)
         except ValueError:
             continue
-        if isinstance(ev, dict) and ev.get("type") == "system" and ev.get("subtype") == "init":
+        if not isinstance(ev, dict):
+            continue
+        if ev.get("type") == "assistant":
+            for b in (ev.get("message") or {}).get("content") or []:
+                if b.get("type") == "tool_use" and b.get("name") not in herramientas:
+                    return f"herramienta no pedida: {b.get('name')}"
+        if ev.get("type") == "system" and ev.get("subtype") == "init":
             if not isinstance(ev.get("tools"), list):
                 return "el arranque no declara sus herramientas"
             sobra = sorted(set(map(str, ev["tools"])) - set(herramientas))
             mcp = [str(m.get("name", m) if isinstance(m, dict) else m) for m in ev.get("mcp_servers") or []]
-            return f"herramientas o MCP no pedidos: {', '.join((sobra + mcp)[:8])}" if sobra or mcp else ""
-    return "sin evento de arranque"
+            if sobra or mcp:
+                return f"herramientas o MCP no pedidos: {', '.join((sobra + mcp)[:8])}"
+            init_ok = True
+    return "" if init_ok else "sin evento de arranque"
 
 
 def _suma(a, b):
