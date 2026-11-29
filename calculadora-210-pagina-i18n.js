@@ -40,6 +40,9 @@
       aviso: {
         eee: 'Iceland, Norway and Liechtenstein (the latter from 11 July 2021) are taxed at 19% and may deduct expenses, according to the criterion published by the Spanish Tax Agency on the effective exchange of information referred to in Article 25.1.a).',
         liAntes: 'Liechtenstein is taxed at 19% and may deduct expenses only from 11 July 2021: for this year 24% has been applied and no expenses are deducted, as for a resident of any other country.',
+        eeeImp: 'Iceland, Norway and Liechtenstein (the latter from 11 July 2021) are taxed at 19%, according to the criterion published by the Spanish Tax Agency on the effective exchange of information referred to in Article 25.1.a). Imputed income has no expenses to deduct.',
+        ukUE: 'United Kingdom: up to 31 December 2020 (withdrawal from the European Union and transition period) the treatment of European Union residents applies, at 19%; from 2021, that of any other country.',
+        ukOtro: 'United Kingdom: from 1 January 2021 it is treated like any other country outside the European Union and the European Economic Area (24%, with no expenses deducted).',
         tit0imp: 'With 0% ownership there is no income to impute.',
         tit0alq: 'With 0% ownership there is no income to declare.',
         anioCurso: '{max} was the current tax year on the date the rules were read; check that the final number of days matches what actually happened.',
@@ -65,6 +68,7 @@
         rendimiento: 'Net income (income less expenses)', titularidad: 'Ownership', base: 'Tax base of this owner',
         tipo: 'Tax rate (Art. 25.1.a)', cuota: 'Indicative tax for this owner', plazo: 'Filing deadline:',
         segun: 'Under {art}.', vencido: 'That deadline has already passed. This calculator does not work out surcharges, interest or penalties.',
+        inhabil: 'If the last day is a non-working day, the deadline is extended to the next working day (Article 30.5 of Law 39/2015); check the Spanish Tax Agency’s taxpayer calendar.',
         pie: 'Indicative result, calculated in your browser with the rules as read on {fecha}. It does not replace the tax return.'
       },
       meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -108,6 +112,9 @@
       aviso: {
         eee: 'Island, Norwegen und Liechtenstein (dieses ab dem 11.07.2021) werden mit 19 % besteuert und können Ausgaben abziehen, nach dem von der spanischen Steuerbehörde veröffentlichten Kriterium zum wirksamen Informationsaustausch des Artikels 25.1.a).',
         liAntes: 'Liechtenstein wird erst ab dem 11.07.2021 mit 19 % besteuert und kann erst ab dann Ausgaben abziehen: Für dieses Jahr wurden 24 % angewandt und keine Ausgaben abgezogen, wie bei Ansässigen jedes anderen Landes.',
+        eeeImp: 'Island, Norwegen und Liechtenstein (dieses ab dem 11.07.2021) werden mit 19 % besteuert, nach dem von der spanischen Steuerbehörde veröffentlichten Kriterium zum wirksamen Informationsaustausch des Artikels 25.1.a). Bei zugerechneten Einkünften gibt es keine abzugsfähigen Ausgaben.',
+        ukUE: 'Vereinigtes Königreich: Bis zum 31.12.2020 (Austritt aus der Europäischen Union und Übergangszeitraum) gilt die Regelung für in der Europäischen Union Ansässige mit 19 %; ab 2021 die für jedes andere Land.',
+        ukOtro: 'Vereinigtes Königreich: Ab dem 01.01.2021 wird es wie jedes andere Land außerhalb der Europäischen Union und des Europäischen Wirtschaftsraums behandelt (24 %, ohne Ausgabenabzug).',
         tit0imp: 'Bei einem Eigentumsanteil von 0 % gibt es keine zuzurechnenden Einkünfte.',
         tit0alq: 'Bei einem Eigentumsanteil von 0 % gibt es keine zu erklärenden Einkünfte.',
         anioCurso: '{max} war zum Zeitpunkt, zu dem die Vorschriften gelesen wurden, das laufende Steuerjahr; prüfen Sie, ob die endgültige Zahl der Tage den Tatsachen entspricht.',
@@ -133,6 +140,7 @@
         rendimiento: 'Ertrag (Einnahmen abzüglich Ausgaben)', titularidad: 'Eigentumsanteil', base: 'Bemessungsgrundlage dieses Eigentümers',
         tipo: 'Steuersatz (Art. 25.1.a)', cuota: 'Unverbindlicher Steuerbetrag dieses Eigentümers', plazo: 'Abgabefrist:',
         segun: 'Nach {art}.', vencido: 'Diese Frist ist bereits abgelaufen. Dieser Rechner berechnet keine Zuschläge, Zinsen oder Sanktionen.',
+        inhabil: 'Fällt der letzte Tag auf einen arbeitsfreien Tag, verlängert sich die Frist bis zum nächsten Arbeitstag (Artikel 30.5 des Gesetzes 39/2015); prüfen Sie den Steuerkalender der spanischen Steuerbehörde.',
         pie: 'Unverbindliches Ergebnis, in Ihrem Browser berechnet, nach den am {fecha} gelesenen Vorschriften. Es ersetzt nicht die Steuererklärung.'
       },
       fecha: function (d, m, a) { return (d < 10 ? '0' : '') + d + '.' + (m < 10 ? '0' : '') + m + '.' + a; },
@@ -227,7 +235,8 @@
     d += '<div class="calc-total"><dt>' + esc(T.r.cuota) + '</dt><dd>' + esc(euros(T, r.cuotaCents)) + '</dd></div></dl>';
     var p = textoPlazo(T, r.plazo);
     d += '<p><strong>' + esc(T.r.plazo) + '</strong> ' + esc(p.texto) + '. <span class="calc-pe">' + esc(rellena(T.r.segun, { art: p.articulo })) + '</span></p>';
-    if (r.plazo.hasta < new Date().toISOString().slice(0, 10)) { d += '<p class="calc-av">' + esc(T.r.vencido) + '</p>'; }
+    d += '<p class="calc-pe">' + esc(T.r.inhabil) + '</p>';
+    if (C.plazoTerminado(r.plazo, new Date().toISOString().slice(0, 10))) { d += '<p class="calc-av">' + esc(T.r.vencido) + '</p>'; }
     if (r.avisos.length) {
       d += '<ul class="calc-av">';
       r.avisos.forEach(function (a, i) { d += '<li>' + esc(textoAviso(T, (r.avisosCod || [])[i], a, C)) + '</li>'; });

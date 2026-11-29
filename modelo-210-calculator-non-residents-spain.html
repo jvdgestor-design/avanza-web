@@ -32,9 +32,9 @@
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="idiomas-v2.css">
 <link rel="stylesheet" href="idiomas-zh-ar.css?v=20261027-2">
-<link rel="stylesheet" href="calculadora-210.css">
+<link rel="stylesheet" href="calculadora-210.css?v=20261129">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://grupoavanzaconsultores.es/en.html"}, {"@type": "ListItem", "position": 2, "name": "Modelo 210", "item": "https://grupoavanzaconsultores.es/modelo-210-non-resident-tax-spain.html"}, {"@type": "ListItem", "position": 3, "name": "Calculator", "item": "https://grupoavanzaconsultores.es/modelo-210-calculator-non-residents-spain.html"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Indicative Modelo 210 calculator for non-residents", "description": "Free indicative Modelo 210 (Form 210) calculator in English: imputed income and rental income of non-resident owners in Spain, with the filing deadline.", "url": "https://grupoavanzaconsultores.es/modelo-210-calculator-non-residents-spain.html", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "author": {"@type": "Organization", "@id": "https://grupoavanzaconsultores.es/#despacho", "name": "Grupo Avanza Consultores"}, "publisher": {"@id": "https://grupoavanzaconsultores.es/#despacho"}, "mainEntityOfPage": "https://grupoavanzaconsultores.es/modelo-210-calculator-non-residents-spain.html", "datePublished": "2026-11-21", "dateModified": "2026-11-21"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Indicative Modelo 210 calculator for non-residents", "description": "Free indicative Modelo 210 (Form 210) calculator in English: imputed income and rental income of non-resident owners in Spain, with the filing deadline.", "url": "https://grupoavanzaconsultores.es/modelo-210-calculator-non-residents-spain.html", "inLanguage": "en", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "author": {"@type": "Organization", "@id": "https://grupoavanzaconsultores.es/#despacho", "name": "Grupo Avanza Consultores"}, "publisher": {"@id": "https://grupoavanzaconsultores.es/#despacho"}, "mainEntityOfPage": "https://grupoavanzaconsultores.es/modelo-210-calculator-non-residents-spain.html", "datePublished": "2026-11-29", "dateModified": "2026-11-29"}</script>
 </head>
 <body>
 <a class="skip" href="#contenido">Skip to content</a>
@@ -67,8 +67,8 @@
     <p><small>By Grupo Avanza Consultores</small></p>
     <p class="lead"><strong>An indicative calculation of the Spanish Non-Resident Income Tax (Modelo 210, also called Form 210) due from an owner with a property in Spain, in two cases: a home kept at the owner’s disposal and not let (imputed income), and a home that is let.</strong> It runs in your browser: no data is sent, nothing is stored and it uses no cookies.</p>
     <div class="calc-aviso" role="note" aria-label="Important notice">
-      <p><strong>Indicative result.</strong> This calculator does not replace the tax return or a review of your case. It does not take into account double taxation treaties, usufruct and other rights in rem, several periods, other income of the same taxpayer, properties under construction or that cannot be used for planning reasons, or surcharges, interest or penalties. The figures you enter are the ones that count: if any of them is wrong, so is the result.</p>
-      <p>This page only calculates; it does not file the return. The official Modelo 210 form is filed online at the <a href="https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GF00.shtml" rel="noopener">Spanish Tax Agency’s electronic office (Agencia Tributaria)</a>. How filing works: <a href="modelo-210-non-resident-tax-spain.html">Modelo 210 for non-residents</a>.</p>
+      <p><strong>Indicative result.</strong> This calculator does not replace the tax return or a review of your case. It does not take into account double taxation treaties, usufruct and other rights in rem, several periods, other income of the same taxpayer, properties under construction or that cannot be used for planning reasons, or surcharges, interest or penalties. For a useful estimate, enter the property’s figures for the selected tax year.</p>
+      <p>This calculator gives you an estimate. The official Modelo 210 form is filed online at the <a href="https://sede.agenciatributaria.gob.es/Sede/procedimientoini/GF00.shtml" rel="noopener">Spanish Tax Agency’s electronic office (Agencia Tributaria)</a>. How filing works: <a href="modelo-210-non-resident-tax-spain.html">Modelo 210 for non-residents</a>.</p>
     </div>
   </div>
 </section>
@@ -99,9 +99,10 @@
             <option value="UE">Member State of the European Union</option>
             <option value="EEE">Iceland or Norway (European Economic Area)</option>
             <option value="LI">Liechtenstein (19% only from 11 July 2021)</option>
-            <option value="OTRO">Any other country (for example the United Kingdom, Switzerland or the United States)</option>
+            <option value="UK">United Kingdom (European Union treatment up to 2020)</option>
+            <option value="OTRO">Any other country (for example Switzerland or the United States)</option>
           </select>
-          <span class="calc-ayuda" id="ayuda-residencia">The rate is 19% for residents of the European Union and of the European Economic Area with an effective exchange of tax information, and 24% in all other cases (Article 25.1.a of the consolidated text of the Non-Resident Income Tax Law). Iceland, Norway and Liechtenstein (the latter from 11 July 2021) are taxed at 19% and may deduct expenses, according to the criterion published by the Spanish Tax Agency on the effective exchange of information referred to in Article 25.1.a). For Liechtenstein, before that date 24% applies and no expenses are deducted.</span>
+          <span class="calc-ayuda" id="ayuda-residencia">The rate is 19% for residents of the European Union and of the European Economic Area with an effective exchange of tax information, and 24% in all other cases (Article 25.1.a of the consolidated text of the Non-Resident Income Tax Law). Iceland, Norway and Liechtenstein (the latter from 11 July 2021) are taxed at 19% and may deduct expenses, according to the criterion published by the Spanish Tax Agency on the effective exchange of information referred to in Article 25.1.a). For Liechtenstein, before that date 24% applies and no expenses are deducted. The United Kingdom is treated as a Member State up to 31 December 2020 (withdrawal and transition period) and as a third country from 1 January 2021 (<a href="https://sede.agenciatributaria.gob.es/Sede/no-residentes/impuesto-sobre-renta-no-residentes-permanente/consecuencias-brexit-irnr-sin-establecimiento-permanente.html" rel="noopener">Spanish Tax Agency, Brexit and non-resident income tax</a>): the calculator applies one or the other according to the year.</span>
         </div>
         <div class="field">
           <label for="titularidad">This owner’s ownership percentage (0 to 100)</label>
@@ -174,9 +175,9 @@
       <li><strong>Article 5 of Order EHA/3316/2010.</strong> The wording of Order HAC/623/2026 (in force since 24 June 2026) applies to income accrued from 2026; earlier years follow the wording in force at the time. Imputed income (letter b): accruals up to 2025, the calendar year following accrual (1 January to 31 December); 2026 accruals, 1 April to 31 December of the following year. Rental income with tax to pay (letter c, 1): 2016 to 2023 accruals, quarterly (the first twenty days of April, July, October and January); 2024 and 2025, 1 to 20 January of the following year if the year is grouped, or quarterly if reported separately (wording of Order HAC/56/2024); 2026, 1 to 20 April of the following year if the income is grouped or the fourth quarter is reported separately, with the quarterly deadline for the first to third quarters of 2026 reported separately. Zero tax (letter c, 2): 1 to 20 January of the following year. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2010-19707#a5">See in the BOE</a>.</li>
     </ul>
     <h3 class="calc-h3">How amounts are rounded</h3>
-    <p>Amounts are calculated in cents and rounded to the cent, half a cent upwards, in three steps: income from the property, the owner’s tax base and the tax.</p>
+    <p>Amounts are calculated in cents and rounded to the cent, half a cent upwards. Imputed income: the owner’s tax base is rounded once, without first rounding the income of the whole property (shown for information only), and then the tax. Rental income: the net income, the owner’s tax base and the tax.</p>
     <h3 class="calc-h3">What it does not calculate</h3>
-    <p>It does not calculate depreciation or expenses: you enter the expenses figure. It does not apply the reductions for letting a home in Article 23.2 of Law 35/2006, because Article 24.1 excludes reductions. It does not calculate capital gains on a sale, pensions, withholdings or the tax under a treaty. Nor does it calculate the rental income of a Liechtenstein resident in 2021 (the rate and the expenses change on 11 July 2021 and the calculator does not split income by date): in that case it gives no result. Nor does it decide whether a home is your main residence or whether the property is used in a business activity.</p>
+    <p>Where expenses are deductible, enter the amount for the selected tax year, including any applicable depreciation. It does not apply the reductions for letting a home in Article 23.2 of Law 35/2006, because Article 24.1 excludes reductions. It does not calculate capital gains on a sale, pensions, withholdings or the tax under a treaty. Nor does it calculate the rental income of a Liechtenstein resident in 2021 (the rate and the expenses change on 11 July 2021 and the calculator does not split income by date): in that case it gives no result. Nor does it decide whether a home is your main residence or whether the property is used in a business activity.</p>
     <h3 class="calc-h3">Other guides</h3>
     <ul class="calc-otras"><li><a href="modelo-210-non-resident-tax-spain.html">Modelo 210 for non-residents: filing and deadlines</a></li><li><a href="renting-out-property-spain-non-resident.html">Renting out a home in Spain as a non-resident</a></li><li><a href="modelo-210-filing-service-spain.html">Our Modelo 210 filing service</a></li></ul>
   </div>
@@ -219,8 +220,8 @@
     </div>
   </div>
 </footer>
-<script src="calculadora-210.js"></script>
-<script src="calculadora-210-pagina-i18n.js"></script>
+<script src="calculadora-210.js?v=20261129"></script>
+<script src="calculadora-210-pagina-i18n.js?v=20261129"></script>
 <script>
 (function(){
   var d=document.documentElement;

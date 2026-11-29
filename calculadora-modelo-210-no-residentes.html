@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="fuentes.css">
 <link rel="stylesheet" href="estilo.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://grupoavanzaconsultores.es/"}, {"@type": "ListItem", "position": 2, "name": "Modelo 210", "item": "https://grupoavanzaconsultores.es/modelo-210-no-residentes.html"}, {"@type": "ListItem", "position": 3, "name": "Calculadora del modelo 210", "item": "https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora orientativa del modelo 210 para no residentes","description":"Calculadora gratuita y orientativa del modelo 210: renta imputada de la vivienda no alquilada y alquiler, con la norma del BOE leída y el plazo de presentación.","url":"https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html","inLanguage":"es","applicationCategory":"FinanceApplication","operatingSystem":"Cualquiera (navegador web)","browserRequirements":"Requiere JavaScript","author":{"@type":"Organization","@id":"https://grupoavanzaconsultores.es/#despacho","name":"Grupo Avanza Consultores"},"publisher":{"@id":"https://grupoavanzaconsultores.es/#despacho"},"mainEntityOfPage":"https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html","datePublished":"2026-11-16","dateModified":"2026-11-16"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora orientativa del modelo 210 para no residentes","description":"Calculadora gratuita y orientativa del modelo 210: renta imputada de la vivienda no alquilada y alquiler, con la norma del BOE leída y el plazo de presentación.","url":"https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html","inLanguage":"es","applicationCategory":"FinanceApplication","operatingSystem":"Cualquiera (navegador web)","browserRequirements":"Requiere JavaScript","author":{"@type":"Organization","@id":"https://grupoavanzaconsultores.es/#despacho","name":"Grupo Avanza Consultores"},"publisher":{"@id":"https://grupoavanzaconsultores.es/#despacho"},"mainEntityOfPage":"https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html","datePublished":"2026-11-16","dateModified":"2026-11-29"}</script>
 <style>
 .calc-aviso{border:1px solid var(--line);border-top:2px solid var(--gold);background:var(--raised);padding:22px 26px;margin-top:26px;max-width:78ch}
 .calc-aviso p{margin:0;font-size:15.5px;line-height:1.6;text-align:justify;hyphens:auto}
@@ -127,9 +127,10 @@ p.calc-av{padding-left:0}
             <option value="UE">Estado miembro de la Unión Europea</option>
             <option value="EEE">Islandia o Noruega (Espacio Económico Europeo)</option>
             <option value="LI">Liechtenstein (19 % solo desde el 11/07/2021)</option>
-            <option value="OTRO">Cualquier otro país (por ejemplo, Reino Unido, Suiza o Estados Unidos)</option>
+            <option value="UK">Reino Unido (régimen de la Unión Europea hasta 2020)</option>
+            <option value="OTRO">Cualquier otro país (por ejemplo, Suiza o Estados Unidos)</option>
           </select>
-          <span class="calc-ayuda" id="ayuda-residencia">El tipo es el 19 % para residentes en la Unión Europea y en el Espacio Económico Europeo con efectivo intercambio de información tributaria; el 24 % en los demás casos (artículo 25.1.a del texto refundido de la Ley del Impuesto sobre la Renta de no Residentes). Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 % y pueden deducir gastos, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a). Para Liechtenstein, antes de esa fecha se aplica el 24 % y no se deducen gastos.</span>
+          <span class="calc-ayuda" id="ayuda-residencia">El tipo es el 19 % para residentes en la Unión Europea y en el Espacio Económico Europeo con efectivo intercambio de información tributaria; el 24 % en los demás casos (artículo 25.1.a del texto refundido de la Ley del Impuesto sobre la Renta de no Residentes). Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 % y pueden deducir gastos, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a). Para Liechtenstein, antes de esa fecha se aplica el 24 % y no se deducen gastos. El Reino Unido se trata como Estado miembro hasta el 31/12/2020 (salida y periodo transitorio) y como tercer país desde el 01/01/2021 (<a href="https://sede.agenciatributaria.gob.es/Sede/no-residentes/impuesto-sobre-renta-no-residentes-permanente/consecuencias-brexit-irnr-sin-establecimiento-permanente.html" rel="noopener">Agencia Tributaria, consecuencias del Brexit en el IRNR</a>): la calculadora aplica uno u otro según el año.</span>
         </div>
         <div class="field">
           <label for="titularidad">Porcentaje de titularidad de este propietario (0 a 100)</label>
@@ -206,7 +207,7 @@ p.calc-av{padding-left:0}
       <li><strong>Artículo 5 de la Orden EHA/3316/2010.</strong> La redacción de la Orden HAC/623/2026 (vigente desde el 24/06/2026) rige desde los devengos de 2026; los años anteriores siguen la redacción entonces vigente. Renta imputada (letra b): devengos hasta 2025, el año natural siguiente al devengo (del 1 de enero al 31 de diciembre); devengos de 2026, del 1 de abril al 31 de diciembre del año siguiente. Alquileres con resultado a ingresar (letra c, 1.º): devengos de 2016 a 2023, por trimestres (los veinte primeros días de abril, julio, octubre y enero); 2024 y 2025, del 1 al 20 de enero siguiente si se agrupa el año, o por trimestres si se declara por separado (redacción de la Orden HAC/56/2024); 2026, del 1 al 20 de abril del año siguiente si se agrupan las rentas o se declara por separado el cuarto trimestre, con el plazo trimestral para los trimestres primero a tercero de 2026 declarados por separado. Cuota cero (letra c, 2.º): del 1 al 20 de enero del año siguiente. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2010-19707#a5">Ver en el BOE</a>.</li>
     </ul>
     <h3 style="margin-top:44px;font-size:19px">Cómo se redondea</h3>
-    <p>Los importes se calculan en céntimos y se redondean a céntimos, con el medio céntimo hacia arriba, en tres pasos: renta o rendimiento del inmueble, base imponible del titular y cuota.</p>
+    <p>Los importes se calculan en céntimos y se redondean a céntimos, con el medio céntimo hacia arriba. Renta imputada: la base imponible del titular se redondea una sola vez, sin redondear antes la renta del inmueble entero (que se muestra solo a título informativo), y después la cuota. Alquiler: rendimiento, base imponible del titular y cuota.</p>
     <h3 style="margin-top:44px;font-size:19px">Lo que no calcula</h3>
     <p>No calcula amortizaciones ni gastos: la cifra de gastos la pone usted. No aplica las reducciones del alquiler de vivienda del artículo 23.2 de la Ley 35/2006, porque el artículo 24.1 excluye las reducciones. No calcula ganancias patrimoniales por venta, pensiones, retenciones ni la cuota de un convenio. Tampoco calcula el alquiler de un residente en Liechtenstein en 2021 (el tipo y los gastos cambian el 11/07/2021 y la calculadora no separa los ingresos por fecha): en ese caso no da resultado. Tampoco decide si una vivienda es o no su vivienda habitual, ni si el inmueble está afecto a una actividad económica.</p>
     <h3 style="margin-top:44px;font-size:19px">Otras guías</h3>
@@ -253,8 +254,8 @@ p.calc-av{padding-left:0}
     </div>
   </div>
 </footer>
-<script src="calculadora-210.js"></script>
-<script src="calculadora-210-pagina.js?v=20261126"></script>
+<script src="calculadora-210.js?v=20261129"></script>
+<script src="calculadora-210-pagina.js?v=20261129"></script>
 <script>
 (function(){
   var d=document.documentElement;

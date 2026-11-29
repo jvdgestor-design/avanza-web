@@ -57,8 +57,9 @@
     d += fila('Tipo de gravamen (art. 25.1.a)', r.tipo + ' %');
     d += '<div class="calc-total"><dt>Cuota orientativa de este titular</dt><dd>' + esc(C.formatoEuros(r.cuotaCents)) + '</dd></div></dl>';
     d += '<p><strong>Plazo de presentación:</strong> ' + esc(r.plazo.texto) + '. <span class="calc-pe">Según el ' + esc(r.plazo.articulo) + '.</span></p>';
+    d += '<p class="calc-pe">Si el último día es inhábil, el plazo se prorroga al primer día hábil siguiente (artículo 30.5 de la Ley 39/2015); compruébelo en el calendario del contribuyente de la Agencia Tributaria.</p>';
     var hoy = new Date().toISOString().slice(0, 10);
-    if (r.plazo.hasta < hoy) {
+    if (C.plazoTerminado(r.plazo, hoy)) {
       d += '<p class="calc-av">Ese plazo ya ha terminado. Esta calculadora no calcula recargos, intereses ni sanciones.</p>';
     }
     if (r.avisos.length) {

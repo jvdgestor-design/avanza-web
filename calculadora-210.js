@@ -8,8 +8,8 @@
  *   Ley 36/2006 DA 10.ª.3, añadida por la Ley 11/2021 (Liechtenstein, desde el 11/07/2021)
  *   Orden EHA/3316/2010, art. 5: redacción de la Orden HAC/623/2026 solo para devengos de 2026;
  *     para años anteriores, la redacción entonces vigente (2011 hasta 2023; 01/02/2024 para 2024 y 2025)
- * Aritmética exacta en céntimos con BigInt; redondeo a céntimos, medio céntimo hacia arriba,
- * en cada etapa (renta o rendimiento, base por titular, cuota).
+ * Aritmética exacta en céntimos con BigInt; redondeo a céntimos, medio céntimo hacia arriba: renta imputada del
+ * titular con un solo redondeo (sin redondear antes la del inmueble entero), rendimiento del alquiler, base del titular y cuota.
  */
 (function (raiz, fabrica) {
   'use strict';
@@ -108,7 +108,7 @@
   }
 
   function residenciaValida(v, errores) {
-    if (v === 'UE' || v === 'EEE' || v === 'LI' || v === 'OTRO') { return v; }
+    if (v === 'UE' || v === 'EEE' || v === 'LI' || v === 'UK' || v === 'OTRO') { return v; }
     errores.push({ campo: 'residencia', mensaje: 'Indique el país de residencia fiscal (UE, Islandia o Noruega, Liechtenstein, u otro).', codigo: 'residencia' });
     return null;
   }
@@ -151,6 +151,13 @@
       articulo: 'artículo 5.c).1.º de la Orden EHA/3316/2010, redacción original (vigente desde 2011)' };
   }
 
+  // Reino Unido: Estado miembro hasta el 31/01/2020 y periodo transitorio hasta el 31/12/2020; tercer país desde el 01/01/2021
+  // (información de la Agencia Tributaria sobre las consecuencias del Brexit en el IRNR).
+  var UK_HASTA = 2020;
+  function residenciaEfectiva(res, anio) { return res === 'UK' ? (anio <= UK_HASTA ? 'UE' : 'OTRO') : res; }
+  var AVISO_UK_UE = 'Reino Unido: hasta el 31/12/2020 (salida de la Unión Europea y periodo transitorio) se aplica el régimen de los residentes en la Unión Europea, con el 19 %; desde 2021, el de cualquier otro país.';
+  var AVISO_UK_OTRO = 'Reino Unido: desde el 01/01/2021 se trata como cualquier otro país que no es de la Unión Europea ni del Espacio Económico Europeo (24 %, sin deducir gastos).';
+  var AVISO_EEE_IMP = 'Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 %, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a). En la renta imputada no hay gastos que deducir.';
   var AVISO_EEE = 'Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 % y pueden deducir gastos, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a).';
   var AVISO_LI_ANTES = 'Liechtenstein tributa al 19 % y puede deducir gastos solo desde el 11/07/2021: para este año se ha aplicado el 24 % y no se deducen gastos, como a un residente de cualquier otro país.';
   var ERROR_LI_2021 = 'Para este caso la calculadora no da resultado: en 2021 los residentes en Liechtenstein tributan al 24 % y sin gastos por las rentas devengadas antes del 11/07/2021, y al 19 % y con gastos por las posteriores, y la calculadora no separa los ingresos por fecha de devengo.';
@@ -185,13 +192,14 @@
     var sin = caso === 'sinCatastral';
     var pctBp = caso === 'normal' ? 200n : 110n; // art. 85.1: 2 % o 1,1 %, en centésimas de por ciento
     var den = 10000n * BigInt(dAnio) * (sin ? 2n : 1n); // en el caso sin valor catastral se toma el 50 %
-    var renta = divRedondeo(valor * pctBp * BigInt(dias), den);
-    var base = divRedondeo(renta * tit, 10000n);
+    var renta = divRedondeo(valor * pctBp * BigInt(dias), den); // renta del inmueble entero, solo para mostrarla
+    var base = divRedondeo(valor * pctBp * BigInt(dias) * tit, den * 10000n); // base del titular, con un solo redondeo
     var liAntes = residencia === 'LI' && anio < LI_DESDE;
-    var tipo = tipoGravamen(liAntes ? 'OTRO' : residencia);
+    var tipo = tipoGravamen(liAntes ? 'OTRO' : residenciaEfectiva(residencia, anio));
     var cuota = divRedondeo(base * BigInt(tipo), 100n);
     if (liAntes) { avisos.push(AVISO_LI_ANTES); cods.push('liAntes'); }
-    else if (residencia === 'EEE' || residencia === 'LI') { avisos.push(AVISO_EEE); cods.push('eee'); }
+    else if (residencia === 'EEE' || residencia === 'LI') { avisos.push(AVISO_EEE_IMP); cods.push('eeeImp'); }
+    if (residencia === 'UK') { if (anio <= UK_HASTA) { avisos.push(AVISO_UK_UE); cods.push('ukUE'); } else { avisos.push(AVISO_UK_OTRO); cods.push('ukOtro'); } }
     if (tit === 0n) { avisos.push('Con una titularidad del 0 % no hay renta que imputar.'); cods.push('tit0imp'); }
     if (e.anio !== undefined && anio === ANIO_MAX) {
       avisos.push('El año ' + ANIO_MAX + ' es el ejercicio en curso a la fecha de la norma leída; compruebe que el resultado final de los días coincide con la realidad.'); cods.push('anioCurso');
@@ -216,7 +224,8 @@
     if (residencia === 'LI' && anio === LI_DESDE) { return { ok: false, errores: [{ campo: 'residencia', mensaje: ERROR_LI_2021, codigo: 'li2021' }] }; }
 
     var liAntes = residencia === 'LI' && anio < LI_DESDE;
-    var deduce = residencia === 'UE' || residencia === 'EEE' || (residencia === 'LI' && !liAntes); // art. 24.6; resto, art. 24.1 sin gastos
+    var resEf = residenciaEfectiva(residencia, anio);
+    var deduce = resEf === 'UE' || resEf === 'EEE' || (resEf === 'LI' && !liAntes); // art. 24.6; resto, art. 24.1 sin gastos
     var gastosAplicados = deduce ? gastos : 0n;
     if (!deduce && gastos > 0n) {
       avisos.push(liAntes
@@ -231,10 +240,11 @@
       avisos.push('Los gastos indicados superan a los ingresos: la base resulta cero. La calculadora no traslada excesos a otros años ni a otros inmuebles; si los gastos de intereses y reparación exceden de los ingresos, el artículo 23.1.a).1.º de la Ley 35/2006 prevé su aplicación en los cuatro años siguientes y aquí no se calcula.'); cods.push('excesoGastos');
     }
     var base = divRedondeo(neto * tit, 10000n);
-    var tipo = tipoGravamen(liAntes ? 'OTRO' : residencia);
+    var tipo = tipoGravamen(liAntes ? 'OTRO' : resEf);
     var cuota = divRedondeo(base * BigInt(tipo), 100n);
     if (liAntes) { avisos.push(AVISO_LI_ANTES); cods.push('liAntes'); }
     else if (residencia === 'EEE' || residencia === 'LI') { avisos.push(AVISO_EEE); cods.push('eee'); }
+    if (residencia === 'UK') { if (anio <= UK_HASTA) { avisos.push(AVISO_UK_UE); cods.push('ukUE'); } else { avisos.push(AVISO_UK_OTRO); cods.push('ukOtro'); } }
     if (tit === 0n) { avisos.push('Con una titularidad del 0 % no hay renta que declarar.'); cods.push('tit0alq'); }
     return {
       ok: true, supuesto: 'alquiler', anio: anio, ingresosCents: ingresos, gastosAplicadosCents: gastosAplicados,
@@ -257,7 +267,15 @@
     return ent + (dec ? ',' + dec : '') + ' %';
   }
 
+  // ¿Ha terminado seguro el plazo? El último día nominal puede caer en inhábil y prorrogarse al primer hábil siguiente
+  // (art. 30.5 de la Ley 39/2015): solo se da por terminado cuando han pasado más de cuatro días naturales desde él.
+  function plazoTerminado(p, hoyISO) {
+    var h = new Date(p.hasta + 'T00:00:00Z'); h.setUTCDate(h.getUTCDate() + 4);
+    return hoyISO > h.toISOString().slice(0, 10);
+  }
+
   return {
+    plazoTerminado: plazoTerminado, residenciaEfectiva: residenciaEfectiva,
     ANIO_MIN: ANIO_MIN, ANIO_MAX: ANIO_MAX, NORMA_LEIDA: NORMA_LEIDA,
     desde2012: desde2012, preguntaRevision: preguntaRevision, aplica11: aplica11, LI_DESDE: LI_DESDE, esBisiesto: esBisiesto, diasDelAnio: diasDelAnio, leeDecimal: leeDecimal,
     calculaImputada: calculaImputada, calculaAlquiler: calculaAlquiler,
