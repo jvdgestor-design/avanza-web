@@ -865,7 +865,7 @@
      "https://grupoavanzaconsultores.es/alta-de-autonomo-en-valencia.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/amazon-kdp-impuestos-espana.html": {
@@ -876,7 +876,7 @@
      },
      "https://grupoavanzaconsultores.es/aplazar-una-deuda-con-hacienda.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-10-27"
      },
      "https://grupoavanzaconsultores.es/arraigo-residence-spain.html": {
@@ -974,7 +974,7 @@
      "https://grupoavanzaconsultores.es/calculadora-modelo-210-no-residentes.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/calendario-fiscal.html": {
@@ -992,12 +992,12 @@
      "https://grupoavanzaconsultores.es/capitalizar-el-paro-pago-unico.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/carta-de-hacienda-requerimiento.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-11-25"
      },
      "https://grupoavanzaconsultores.es/certificado-residencia-fiscal-espana.html": {
@@ -1055,8 +1055,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-britische-rente-wohnsitz-spanien.html": {
-      "http": 0,
-      "mirada": "2026-11-26",
+      "error": true,
+      "http": null,
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-buchhaltung-steuern-unternehmen-spanien.html": {
@@ -1066,26 +1067,27 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-cookies.html": {
-      "http": 0,
-      "mirada": "2026-11-26",
-      "rastreo": "2026-11-17"
+      "error": true,
+      "http": null,
+      "mirada": "2026-11-29",
+      "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-datenschutz.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-deutsche-rente-wohnsitz-spanien.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-erbschaft-spanien-erben-ausland.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-erbschaft-spanien-erben-wohnsitz-spanien.html": {
@@ -1103,13 +1105,13 @@
      "https://grupoavanzaconsultores.es/de-franzoesische-rente-wohnsitz-spanien.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-geldschenkung-ausland-spanien.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-homeoffice-spanien-auslaendischer-arbeitgeber.html": {
@@ -1120,13 +1122,13 @@
      "https://grupoavanzaconsultores.es/de-immobilie-spanien-kaufen.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-immobilie-spanien-verkaufen-ausland.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-immobilie-spanien-vermieten-nichtansaessig.html": {
@@ -1137,13 +1139,13 @@
      "https://grupoavanzaconsultores.es/de-impressum.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-italienische-rente-wohnsitz-spanien.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-kauf-nichtansaessiger-verkaeufer-modelo-211.html": {
@@ -1178,7 +1180,7 @@
      "https://grupoavanzaconsultores.es/de-plusvalia-wertzuwachssteuer-nichtansaessige.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-schreiben-spanisches-finanzamt.html": {
@@ -1241,8 +1243,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/en-privacy.html": {
-      "http": 0,
-      "mirada": "2026-11-26",
+      "error": true,
+      "http": null,
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/en-tramites.html": {
@@ -1252,10 +1255,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/en.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-26",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-11-29",
+      "rastreo": "2026-11-04"
      },
      "https://grupoavanzaconsultores.es/family-reunification-spain.html": {
       "error": true,
@@ -1377,7 +1379,7 @@
      "https://grupoavanzaconsultores.es/fr-plusvalia-municipale-non-resident.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-premiere-declaration-revenus-espagne.html": {
@@ -1510,7 +1512,7 @@
      },
      "https://grupoavanzaconsultores.es/inheritance-spain-non-resident-heir.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-11-04"
      },
      "https://grupoavanzaconsultores.es/inheritance-spain-resident-heir.html": {
@@ -1537,7 +1539,7 @@
      },
      "https://grupoavanzaconsultores.es/letter-from-spanish-tax-agency.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-10-30"
      },
      "https://grupoavanzaconsultores.es/licencia-de-actividad-cambio-de-titularidad.html": {
@@ -1566,7 +1568,7 @@
      },
      "https://grupoavanzaconsultores.es/modelo-210-non-resident-tax-spain.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-11-05"
      },
      "https://grupoavanzaconsultores.es/modelo-210-woning-spanje-documenten.html": {
@@ -1576,9 +1578,10 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/modelo-347-operaciones-con-terceros.html": {
-      "http": 0,
-      "mirada": "2026-11-26",
-      "rastreo": "2026-10-31"
+      "error": true,
+      "http": null,
+      "mirada": "2026-11-29",
+      "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/modelo-720-bienes-en-el-extranjero.html": {
       "http": 0,
@@ -1760,7 +1763,7 @@
      },
      "https://grupoavanzaconsultores.es/ru-impuestos-todo-el-ano-online.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-10-26"
      },
      "https://grupoavanzaconsultores.es/ru-model-210-nerezidenty.html": {
@@ -1778,7 +1781,7 @@
      "https://grupoavanzaconsultores.es/ru-model-721-kriptovalyuta-za-rubezhom.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/ru-nalogovoe-rezidentstvo-pri-pereezde.html": {
@@ -1818,7 +1821,7 @@
      "https://grupoavanzaconsultores.es/ru-plusvalia-municipal-nerezident.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/ru-pokupka-nedvizhimosti-inostranec.html": {
@@ -1848,7 +1851,7 @@
      },
      "https://grupoavanzaconsultores.es/ru-tramites.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-09-30"
      },
      "https://grupoavanzaconsultores.es/ru-uregulirovanie-nalogov-inostranec.html": {
@@ -1858,7 +1861,7 @@
      },
      "https://grupoavanzaconsultores.es/ru.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-11-14"
      },
      "https://grupoavanzaconsultores.es/self-employed-autonomo-spain-foreigner.html": {
@@ -1917,7 +1920,7 @@
      },
      "https://grupoavanzaconsultores.es/tramites.html": {
       "http": 0,
-      "mirada": "2026-11-26",
+      "mirada": "2026-11-29",
       "rastreo": "2026-11-24"
      },
      "https://grupoavanzaconsultores.es/uk-pension-tax-spain-resident.html": {
@@ -2709,7 +2712,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/modelo-210-filing-service-spain.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-11-29",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3131,7 +3134,7 @@
     },
     "sitio": "sc-domain:grupoavanzaconsultores.es"
    },
-   "sha": "e006e399ce4773f0bc9629bc0d17fce9d1d04355",
+   "sha": "970bdcd3a445922c62f22f69d0fa589fbe184035",
    "urls": [
     "https://grupoavanzaconsultores.es/",
     "https://grupoavanzaconsultores.es/calendario-fiscal.html",
