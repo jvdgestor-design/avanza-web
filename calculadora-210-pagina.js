@@ -57,10 +57,7 @@
     d += fila('Tipo de gravamen (art. 25.1.a)', r.tipo + ' %');
     d += '<div class="calc-total"><dt>Cuota orientativa de este titular</dt><dd>' + esc(C.formatoEuros(r.cuotaCents)) + '</dd></div></dl>';
     d += '<p><strong>Plazo de presentación:</strong> ' + esc(r.plazo.texto) + '. <span class="calc-pe">Según el ' + esc(r.plazo.articulo) + '.</span></p>';
-    var hoy = new Date().toISOString().slice(0, 10);
-    if (r.plazo.hasta < hoy) {
-      d += '<p class="calc-av">Ese plazo ya ha terminado. Esta calculadora no calcula recargos, intereses ni sanciones.</p>';
-    }
+    d += '<p class="calc-pe">La fecha indicada es la del plazo general. Consulte el calendario de la Agencia Tributaria para confirmar el último día de presentación.</p>';
     if (r.avisos.length) {
       d += '<ul class="calc-av">'; r.avisos.forEach(function (a) { d += '<li>' + esc(a) + '</li>'; }); d += '</ul>';
     }
