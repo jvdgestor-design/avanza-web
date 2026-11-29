@@ -42,12 +42,12 @@
         liAntes: 'Liechtenstein is taxed at 19% and may deduct expenses only from 11 July 2021: for this year 24% has been applied and no expenses are deducted, as for a resident of any other country.',
         eeeImp: 'Iceland, Norway and Liechtenstein (the latter from 11 July 2021) are taxed at 19%, according to the criterion published by the Spanish Tax Agency on the effective exchange of information referred to in Article 25.1.a). Imputed income has no expenses to deduct.',
         ukUE: 'United Kingdom: up to 31 December 2020 (withdrawal from the European Union and transition period) the treatment of European Union residents applies, at 19%; from 2021, that of any other country.',
-        ukOtro: 'United Kingdom: from 1 January 2021 it is treated like any other country outside the European Union and the European Economic Area (24%, with no expenses deducted).',
+        ukOtro: 'United Kingdom: from 1 January 2021 it is treated like any other country outside the European Union and the European Economic Area. This calculation follows the Spanish Tax Agency’s published approach and applies 24% (for rental income, to gross income); any entitlement to deduct expenses in your case needs a separate review.',
         tit0imp: 'With 0% ownership there is no income to impute.',
         tit0alq: 'With 0% ownership there is no income to declare.',
         anioCurso: '{max} was the current tax year on the date the rules were read; check that the final number of days matches what actually happened.',
         gastosNoLI: 'The expenses you entered have not been deducted: until 10 July 2021 a resident of Liechtenstein is treated like a resident of any other country (gross amount, Article 24.1).',
-        gastosNo241: 'The expenses you entered have not been deducted: Article 24.1 sets the tax base at the gross amount for anyone not resident in the EU or the EEA.',
+        gastosNo241: 'The expenses you entered have not been deducted. This calculation follows the Spanish Tax Agency’s published approach for residents outside the EU/EEA: it applies the general rate to gross income. Any entitlement to deduct expenses in your case needs a separate review.',
         sinGastos: 'You have not entered any expenses: the result is calculated without deducting any.',
         excesoGastos: 'The expenses entered exceed the income: the tax base is zero. The calculator does not carry excess amounts over to other years or other properties; where interest and repair expenses exceed the income, Article 23.1.a).1 of Law 35/2006 provides for them to be applied over the following four years, and that is not calculated here.'
       },
@@ -67,8 +67,8 @@
         renta: 'Imputed income from the property', ingresos: 'Gross income', gastos: 'Expenses deducted',
         rendimiento: 'Net income (income less expenses)', titularidad: 'Ownership', base: 'Tax base of this owner',
         tipo: 'Tax rate (Art. 25.1.a)', cuota: 'Indicative tax for this owner', plazo: 'Filing deadline:',
-        segun: 'Under {art}.', vencido: 'That deadline has already passed. This calculator does not work out surcharges, interest or penalties.',
-        inhabil: 'If the last day is a non-working day, the deadline is extended to the next working day (Article 30.5 of Law 39/2015); check the Spanish Tax Agency’s taxpayer calendar.',
+        segun: 'Under {art}.',
+        inhabil: 'The date shown is the general deadline. Check the Spanish Tax Agency’s calendar to confirm the final filing date.',
         pie: 'Indicative result, calculated in your browser with the rules as read on {fecha}. It does not replace the tax return.'
       },
       meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -114,12 +114,12 @@
         liAntes: 'Liechtenstein wird erst ab dem 11.07.2021 mit 19 % besteuert und kann erst ab dann Ausgaben abziehen: Für dieses Jahr wurden 24 % angewandt und keine Ausgaben abgezogen, wie bei Ansässigen jedes anderen Landes.',
         eeeImp: 'Island, Norwegen und Liechtenstein (dieses ab dem 11.07.2021) werden mit 19 % besteuert, nach dem von der spanischen Steuerbehörde veröffentlichten Kriterium zum wirksamen Informationsaustausch des Artikels 25.1.a). Bei zugerechneten Einkünften gibt es keine abzugsfähigen Ausgaben.',
         ukUE: 'Vereinigtes Königreich: Bis zum 31.12.2020 (Austritt aus der Europäischen Union und Übergangszeitraum) gilt die Regelung für in der Europäischen Union Ansässige mit 19 %; ab 2021 die für jedes andere Land.',
-        ukOtro: 'Vereinigtes Königreich: Ab dem 01.01.2021 wird es wie jedes andere Land außerhalb der Europäischen Union und des Europäischen Wirtschaftsraums behandelt (24 %, ohne Ausgabenabzug).',
+        ukOtro: 'Vereinigtes Königreich: Ab dem 01.01.2021 wird es wie jedes andere Land außerhalb der Europäischen Union und des Europäischen Wirtschaftsraums behandelt. Diese Berechnung folgt der veröffentlichten Auffassung der spanischen Steuerbehörde und wendet 24 % an (bei Mieteinkünften auf die Bruttoeinnahmen); ob Sie in Ihrem Fall Ausgaben abziehen können, muss gesondert geprüft werden.',
         tit0imp: 'Bei einem Eigentumsanteil von 0 % gibt es keine zuzurechnenden Einkünfte.',
         tit0alq: 'Bei einem Eigentumsanteil von 0 % gibt es keine zu erklärenden Einkünfte.',
         anioCurso: '{max} war zum Zeitpunkt, zu dem die Vorschriften gelesen wurden, das laufende Steuerjahr; prüfen Sie, ob die endgültige Zahl der Tage den Tatsachen entspricht.',
         gastosNoLI: 'Die angegebenen Ausgaben wurden nicht abgezogen: Bis zum 10.07.2021 wird ein in Liechtenstein Ansässiger wie ein Ansässiger jedes anderen Landes behandelt (Bruttobetrag, Artikel 24.1).',
-        gastosNo241: 'Die angegebenen Ausgaben wurden nicht abgezogen: Nach Artikel 24.1 ist die Bemessungsgrundlage der Bruttobetrag für alle, die weder in der EU noch im EWR ansässig sind.',
+        gastosNo241: 'Die angegebenen Ausgaben wurden nicht abgezogen. Diese Berechnung folgt der veröffentlichten Auffassung der spanischen Steuerbehörde für Personen mit Wohnsitz außerhalb der EU/des EWR: Der allgemeine Steuersatz wird auf die Bruttoeinnahmen angewandt. Ob Sie in Ihrem Fall Ausgaben abziehen können, muss gesondert geprüft werden.',
         sinGastos: 'Sie haben keine Ausgaben angegeben: Es wird ohne Abzug gerechnet.',
         excesoGastos: 'Die angegebenen Ausgaben übersteigen die Einnahmen: Die Bemessungsgrundlage ist null. Der Rechner überträgt keine Überschüsse auf andere Jahre oder andere Immobilien; übersteigen Zins- und Reparaturausgaben die Einnahmen, sieht Artikel 23.1.a).1 des Gesetzes 35/2006 ihre Berücksichtigung in den vier folgenden Jahren vor, was hier nicht berechnet wird.'
       },
@@ -139,8 +139,8 @@
         renta: 'Zugerechnete Einkünfte aus der Immobilie', ingresos: 'Bruttoeinnahmen', gastos: 'Abgezogene Ausgaben',
         rendimiento: 'Ertrag (Einnahmen abzüglich Ausgaben)', titularidad: 'Eigentumsanteil', base: 'Bemessungsgrundlage dieses Eigentümers',
         tipo: 'Steuersatz (Art. 25.1.a)', cuota: 'Unverbindlicher Steuerbetrag dieses Eigentümers', plazo: 'Abgabefrist:',
-        segun: 'Nach {art}.', vencido: 'Diese Frist ist bereits abgelaufen. Dieser Rechner berechnet keine Zuschläge, Zinsen oder Sanktionen.',
-        inhabil: 'Fällt der letzte Tag auf einen arbeitsfreien Tag, verlängert sich die Frist bis zum nächsten Arbeitstag (Artikel 30.5 des Gesetzes 39/2015); prüfen Sie den Steuerkalender der spanischen Steuerbehörde.',
+        segun: 'Nach {art}.',
+        inhabil: 'Das angegebene Datum entspricht der allgemeinen Frist. Den letzten Abgabetag können Sie im Kalender der spanischen Steuerbehörde prüfen.',
         pie: 'Unverbindliches Ergebnis, in Ihrem Browser berechnet, nach den am {fecha} gelesenen Vorschriften. Es ersetzt nicht die Steuererklärung.'
       },
       fecha: function (d, m, a) { return (d < 10 ? '0' : '') + d + '.' + (m < 10 ? '0' : '') + m + '.' + a; },
@@ -236,7 +236,6 @@
     var p = textoPlazo(T, r.plazo);
     d += '<p><strong>' + esc(T.r.plazo) + '</strong> ' + esc(p.texto) + '. <span class="calc-pe">' + esc(rellena(T.r.segun, { art: p.articulo })) + '</span></p>';
     d += '<p class="calc-pe">' + esc(T.r.inhabil) + '</p>';
-    if (C.plazoTerminado(r.plazo, new Date().toISOString().slice(0, 10))) { d += '<p class="calc-av">' + esc(T.r.vencido) + '</p>'; }
     if (r.avisos.length) {
       d += '<ul class="calc-av">';
       r.avisos.forEach(function (a, i) { d += '<li>' + esc(textoAviso(T, (r.avisosCod || [])[i], a, C)) + '</li>'; });

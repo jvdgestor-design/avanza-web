@@ -156,7 +156,7 @@
   var UK_HASTA = 2020;
   function residenciaEfectiva(res, anio) { return res === 'UK' ? (anio <= UK_HASTA ? 'UE' : 'OTRO') : res; }
   var AVISO_UK_UE = 'Reino Unido: hasta el 31/12/2020 (salida de la Unión Europea y periodo transitorio) se aplica el régimen de los residentes en la Unión Europea, con el 19 %; desde 2021, el de cualquier otro país.';
-  var AVISO_UK_OTRO = 'Reino Unido: desde el 01/01/2021 se trata como cualquier otro país que no es de la Unión Europea ni del Espacio Económico Europeo (24 %, sin deducir gastos).';
+  var AVISO_UK_OTRO = 'Reino Unido: desde el 01/01/2021 se trata como cualquier otro país que no es de la Unión Europea ni del Espacio Económico Europeo. Este cálculo sigue el criterio publicado por la Agencia Tributaria y aplica el 24 % (en el alquiler, sobre los ingresos íntegros); la posible deducción de gastos en su caso requiere una revisión específica.';
   var AVISO_EEE_IMP = 'Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 %, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a). En la renta imputada no hay gastos que deducir.';
   var AVISO_EEE = 'Islandia, Noruega y Liechtenstein (este, desde el 11/07/2021) tributan al 19 % y pueden deducir gastos, según el criterio publicado por la Agencia Tributaria sobre el efectivo intercambio de información del artículo 25.1.a).';
   var AVISO_LI_ANTES = 'Liechtenstein tributa al 19 % y puede deducir gastos solo desde el 11/07/2021: para este año se ha aplicado el 24 % y no se deducen gastos, como a un residente de cualquier otro país.';
@@ -230,7 +230,7 @@
     if (!deduce && gastos > 0n) {
       avisos.push(liAntes
         ? 'Los gastos que ha indicado no se han deducido: hasta el 10/07/2021 el residente en Liechtenstein se trata como el de cualquier otro país (importe íntegro, artículo 24.1).'
-        : 'Los gastos que ha indicado no se han deducido: el artículo 24.1 fija la base en el importe íntegro para quien no reside en la UE ni en el EEE.');
+        : 'Los gastos indicados no se han deducido. Este cálculo sigue el criterio publicado por la Agencia Tributaria para residentes fuera de la UE/EEE: aplica el tipo general sobre los ingresos íntegros. La posible deducción de gastos en su caso requiere una revisión específica.');
       cods.push(liAntes ? 'gastosNoLI' : 'gastosNo241');
     }
     if (deduce && gastosVacios) { avisos.push('No ha indicado gastos: se calcula sin deducir ninguno.'); cods.push('sinGastos'); }
@@ -267,15 +267,8 @@
     return ent + (dec ? ',' + dec : '') + ' %';
   }
 
-  // ¿Ha terminado seguro el plazo? El último día nominal puede caer en inhábil y prorrogarse al primer hábil siguiente
-  // (art. 30.5 de la Ley 39/2015): solo se da por terminado cuando han pasado más de cuatro días naturales desde él.
-  function plazoTerminado(p, hoyISO) {
-    var h = new Date(p.hasta + 'T00:00:00Z'); h.setUTCDate(h.getUTCDate() + 4);
-    return hoyISO > h.toISOString().slice(0, 10);
-  }
-
   return {
-    plazoTerminado: plazoTerminado, residenciaEfectiva: residenciaEfectiva,
+    residenciaEfectiva: residenciaEfectiva,
     ANIO_MIN: ANIO_MIN, ANIO_MAX: ANIO_MAX, NORMA_LEIDA: NORMA_LEIDA,
     desde2012: desde2012, preguntaRevision: preguntaRevision, aplica11: aplica11, LI_DESDE: LI_DESDE, esBisiesto: esBisiesto, diasDelAnio: diasDelAnio, leeDecimal: leeDecimal,
     calculaImputada: calculaImputada, calculaAlquiler: calculaAlquiler,
