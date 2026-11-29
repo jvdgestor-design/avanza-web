@@ -31,7 +31,7 @@ p.calc-av{padding-left:0}
 .calc-err{color:#8E2F28}
 .calc-err a{color:inherit;text-decoration:underline}
 .norma-lista{padding-left:20px;margin-top:14px}
-.norma-lista li{margin-bottom:12px;line-height:1.6;text-align:justify;overflow-wrap:anywhere}
+.norma-lista li{margin-bottom:12px;line-height:1.6;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 @media(max-width:560px){.calc-dl div{flex-direction:column;gap:2px}.calc-dl dd{text-align:left;white-space:normal}.calc-aviso{padding:18px}#calc-resultado:not(:empty){padding:18px}#calc210 fieldset{padding:14px 14px 16px}}
 /* Lo que la página española lleva como estilo en línea */
 .calc-band{padding-top:56px}
