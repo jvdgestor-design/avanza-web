@@ -278,6 +278,18 @@ class Visibilidad(unittest.TestCase):
             self.assertEqual(vis.texto_de(r["content"]), "Final.")
             self.assertFalse(vis.medida_plan("Final.", r["content"])["citada"])
 
+    def test_respuesta_vacia_no_guarda_y_cuenta_el_gasto(self):
+        for texto in ("", "  \n "):
+            evs = [json.loads(l) for l in BUSQUEDA.splitlines()]
+            evs[3]["message"]["content"] = [{"type": "text", "text": texto}] if texto else []
+            evs[4]["result"] = texto
+            estado, c, parche = self._con(claude_plan.interpreta(flujo(*evs)))
+            with tempfile.TemporaryDirectory() as d, parche:
+                with self.assertRaises(RuntimeError):
+                    vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+                self.assertEqual(os.listdir(d), [])
+            self.assertGreater(estado.d["tokens"], 15000)
+
     def _fallida(self, texto):
         return flujo(
             {"type": "assistant", "message": {"content": [

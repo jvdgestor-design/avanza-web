@@ -350,6 +350,8 @@ class Claude:
             raise RuntimeError(f"respuesta cortada por max_tokens ({modelo})")
         if self.ultimo_stop != "end_turn":   # parcial o sin cierre: ni se clasifica ni se guarda (el gasto ya está sumado)
             raise RuntimeError(f"respuesta incompleta ({modelo}: {self.ultimo_stop})")
+        if not texto_de(r.get("content", [])).strip():
+            raise RuntimeError(f"respuesta vacía del plan ({modelo})")
         if busca and not r.get("busquedas_ok"):
             raise RuntimeError(f"ninguna búsqueda terminada sin error ({modelo})")
         return r.get("content", [])
