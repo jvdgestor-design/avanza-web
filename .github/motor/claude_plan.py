@@ -151,6 +151,8 @@ def interpreta(salida):
         stop = "max_tokens"
     else:
         stop = final.get("stop_reason") or ultimo
+    if stop == "end_turn" and ultimo not in (None, "end_turn"):
+        raise FalloPlan("cierre contradictorio con el ultimo mensaje del asistente", uso)
     # La respuesta es la terminal (el «result» de la CLI). Sin herramientas, todo lo escrito tiene que estar en ella: un
     # trozo fuera (p. ej. reparos antes de un «VEREDICTO: LIMPIO») haría que se aceptase una respuesta a medias.
     escrito = "".join(b["text"] for b in bloques if b["type"] == "text")

@@ -133,6 +133,19 @@ class Cierre(unittest.TestCase):
         s = resultado("parcial", None, subtype="error_max_turns", is_error=True)
         self.assertEqual(self._pide((s, 1, ""))["stop_reason"], "max_turns")
 
+    def test_cierre_contradictorio_no_vale(self):
+        for ultimo in ("refusal", "pause_turn"):
+            with self.assertRaises(claude_plan.FalloPlan) as cm:
+                self._pide((resultado("VEREDICTO: LIMPIO", stop="end_turn", stop_msg=ultimo), 0, ""))
+            self.assertEqual(cm.exception.uso["input_tokens"], 7)
+            evs = [json.loads(l) for l in BUSQUEDA.splitlines()]
+            evs[3]["message"]["stop_reason"] = ultimo
+            with self.assertRaises(claude_plan.FalloPlan) as cm:
+                claude_plan.interpreta(flujo(*evs))
+            self.assertEqual(cm.exception.uso["input_tokens"], 15004)
+        for ultimo in (None, "end_turn"):
+            self.assertEqual(self._pide((resultado(stop="end_turn", stop_msg=ultimo), 0, ""))["stop_reason"], "end_turn")
+
     def test_texto_fuera_del_resultado_no_vale(self):
         s = resultado("VEREDICTO: LIMPIO").splitlines()
         antes = json.dumps({"type": "assistant", "message": {"id": "a", "content": [
