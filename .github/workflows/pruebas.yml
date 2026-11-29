@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: c43e6af44ceb6e031a290f45ac7b522972f71fbe
+          ref: a79bfd02c2d193630b6fd11da66d22785c1c3597
           fetch-depth: 0
           persist-credentials: false
       - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
@@ -42,29 +42,13 @@ jobs:
         if: always()
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza c43e6af44ceb6e031a290f45ac7b522972f71fbe > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza a79bfd02c2d193630b6fd11da66d22785c1c3597 > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
           python3 .github/motor/boe_revisor.py --norma "LIVA" > o2.txt 2>&1; echo "SINCRED boe_revisor codigo $? $(tail -1 o2.txt | sed 's/^:://' )"
           python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/sin" --tarea radar > o3.txt 2>&1; echo "SINCRED visibilidad codigo $? $(tail -1 o3.txt | sed 's/^:://')"
-      - name: Radar real
-        if: always()
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          AVANZA_RADAR_N: "1"
-        run: |
-          set +e
-          python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/prueba-radar" --tarea radar > r.txt 2>&1; echo "RADAR codigo $?"
-          sed 's/^:://; s/^/RADAR /' r.txt | cut -c1-300; for f in radar-plan.csv estado.json; do sed "s/^/RADAR $f /" "$RUNNER_TEMP/prueba-radar/$f" | cut -c1-600; done
-      - name: BOE real
-        if: always()
-        env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: |
-          set +e
-          python3 .github/motor/boe_revisor.py --norma "Ley 27/2014" > b.txt 2>&1; echo "BOE codigo $? lineas $(wc -l < b.txt)"; sed 's/^:://; s/^/BOE /' b.txt | cut -c1-200 | tail -6
       - name: Revisor del motor real
         if: always()
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza c43e6af44ceb6e031a290f45ac7b522972f71fbe > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza a79bfd02c2d193630b6fd11da66d22785c1c3597 > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
