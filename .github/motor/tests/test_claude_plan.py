@@ -76,7 +76,8 @@ def resultado(texto="Hola.", stop="end_turn", stop_msg=None, **kw):
     if stop:
         fin["stop_reason"] = stop
     fin.update(kw)
-    return flujo({"type": "assistant", "message": {"content": [{"type": "text", "text": texto}],
+    return flujo({"type": "system", "subtype": "init", "tools": [], "mcp_servers": []},
+                 {"type": "assistant", "message": {"content": [{"type": "text", "text": texto}],
                                                    "stop_reason": stop_msg}}, fin)
 
 
@@ -93,6 +94,17 @@ class Cierre(unittest.TestCase):
             self._pide((resultado("VEREDICTO: LIMPIO"), 1, ""))
         self.assertEqual(cm.exception.uso["input_tokens"], 7)
         self.assertEqual(self._pide((resultado(), 0, ""))["stop_reason"], "end_turn")
+
+    def test_herramienta_o_mcp_de_mas_no_vale(self):
+        limpia = resultado("VEREDICTO: LIMPIO")
+        for mal in (limpia.replace('"tools": []', '"tools": ["Bash"]'),
+                    limpia.replace('"mcp_servers": []', '"mcp_servers": [{"name": "x"}]'),
+                    limpia.replace('"subtype": "init"', '"subtype": "otro"')):
+            with self.assertRaises(claude_plan.FalloPlan) as cm:
+                self._pide((mal, 0, ""))
+            self.assertEqual(cm.exception.uso["input_tokens"], 7)
+        self.assertEqual(claude_plan.de_mas(BUSQUEDA, ("WebSearch",)), "")
+        self.assertIn("WebSearch", claude_plan.de_mas(BUSQUEDA))
 
     def test_turnos_agotados_con_codigo_1(self):
         s = resultado("parcial", None, subtype="error_max_turns", is_error=True)

@@ -153,6 +153,23 @@ def interpreta(salida):
             "busquedas_ok": busquedas_ok}
 
 
+def de_mas(salida, herramientas=()):
+    """Lo que la sesión declara de más al arrancar (evento init de Claude Code): herramientas que no se han pedido o
+    servidores MCP. '' si nada. Sin evento init no se puede comprobar, y eso tampoco vale."""
+    for linea in salida.splitlines():
+        try:
+            ev = json.loads(linea)
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and ev.get("type") == "system" and ev.get("subtype") == "init":
+            if not isinstance(ev.get("tools"), list):
+                return "el arranque no declara sus herramientas"
+            sobra = sorted(set(map(str, ev["tools"])) - set(herramientas))
+            mcp = [str(m.get("name", m) if isinstance(m, dict) else m) for m in ev.get("mcp_servers") or []]
+            return f"herramientas o MCP no pedidos: {', '.join((sobra + mcp)[:8])}" if sobra or mcp else ""
+    return "sin evento de arranque"
+
+
 def _suma(a, b):
     """Suma dos «usage» (números, y los de server_tool_use dentro)."""
     r = dict(a)
@@ -184,6 +201,9 @@ def pide(modelo, sistema, usuario, max_tokens=8000, herramientas=(), max_turnos=
             resp = interpreta(r.stdout.decode("utf-8", "replace"))
             if r.returncode != 0 and resp["stop_reason"] != "max_turns":   # agotar los turnos puede salir con código 1
                 raise FalloPlan("Claude Code terminó con error aunque devolvió un resultado", resp["usage"])
+            sobra = de_mas(r.stdout.decode("utf-8", "replace"), herramientas)
+            if sobra:
+                raise FalloPlan(f"Claude Code: {sobra}", resp["usage"])
             resp["usage"] = _suma(gastado, resp["usage"])
             return resp
         except FalloPlan as e:
