@@ -5,32 +5,51 @@ on:
 permissions:
   contents: read
 jobs:
-  pruebas:
+  flujos:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: f59ffd78f942d981dc9e042c2cb12e40b4366995
+          ref: dd1098c673b962bc661767ed608892fb3fe8ee02
           fetch-depth: 0
           persist-credentials: false
-      - name: Pruebas sin secreto
+      - name: Claude Code
+        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
+      - name: Pruebas
         run: |
           set +e; mal=0
           for t in .github/motor/tests/test_*.py; do
             n=$(basename "$t"); python3 -B -m unittest discover -s .github/motor/tests -p "$n" > "$RUNNER_TEMP/o.txt" 2>&1; c=$?
-            echo "PRUEBA $n codigo $c $(grep -E '^Ran|^OK|^FAILED' "$RUNNER_TEMP/o.txt" | tr '\n' ' ')"
-            [ $c -ne 0 ] && { mal=1; grep -E '^(FAIL|ERROR):' "$RUNNER_TEMP/o.txt"; }
+            echo "PRUEBA $n codigo $c $(grep -E '^Ran|^OK$|^FAILED' "$RUNNER_TEMP/o.txt" | tr '\n' ' ')"; [ $c -ne 0 ] && mal=1
           done; exit $mal
-      - name: Claude Code
+      - name: Sin credencial
         if: always()
-        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
-      - name: Llamada minima por claude_plan
+        run: |
+          set +e
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza dd1098c673b962bc661767ed608892fb3fe8ee02 > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
+          python3 .github/motor/boe_revisor.py --norma "LIVA" > o2.txt 2>&1; echo "SINCRED boe_revisor codigo $? $(tail -1 o2.txt | sed 's/^:://' )"
+          python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/sin" --tarea radar > o3.txt 2>&1; echo "SINCRED visibilidad codigo $? $(tail -1 o3.txt | sed 's/^:://')"
+      - name: Radar real
+        if: always()
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          AVANZA_RADAR_N: "1"
+        run: |
+          set +e
+          python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/prueba-radar" --tarea radar > r.txt 2>&1; echo "RADAR codigo $?"
+          sed 's/^:://; s/^/RADAR /' r.txt | cut -c1-300; for f in radar-plan.csv estado.json; do sed "s/^/RADAR $f /" "$RUNNER_TEMP/prueba-radar/$f" | cut -c1-600; done
+      - name: BOE real
         if: always()
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          cd .github/motor && python3 -B -c "
-          import claude_plan
-          r = claude_plan.pide('claude-sonnet-5-5', 'Contesta solo con la palabra OK.', 'Di OK.', max_tokens=200)
-          print('LLAMADA stop', r['stop_reason'], '| texto', ''.join(b.get('text', '') for b in r['content'])[:40])"
+          set +e
+          python3 .github/motor/boe_revisor.py --norma "Ley 27/2014" > b.txt 2>&1; echo "BOE codigo $? lineas $(wc -l < b.txt)"; sed 's/^:://; s/^/BOE /' b.txt | cut -c1-200 | tail -6
+      - name: Revisor del motor real
+        if: always()
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set +e
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza dd1098c673b962bc661767ed608892fb3fe8ee02 > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
