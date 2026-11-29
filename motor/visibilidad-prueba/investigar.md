@@ -43,3 +43,9 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-11-13 · `asurate.com` · X04 (fr) · https://asurate.com/fr/modele-210-en-espagne-ce-que-tout-non-resident-proprietaire-dun-bien-doit-savoir/
 - 2026-11-13 · `immobilier-en-espagne.com` · X04 (fr) · https://immobilier-en-espagne.com/irnr-impot-espagne.html
 - 2026-11-13 · `taxadora.com` · X04 (fr) · https://taxadora.com/blog/tax-obligations-for-uk-citizens-with-property-in-spain/
+- 2026-11-29 · `billin.net` · X05 (ru) · https://www.billin.net/blog/modelo-210-irnr/
+- 2026-11-29 · `fieldfisher.com` · X05 (ru) · https://www.fieldfisher.com/es-es/locations/espana/actualidad/plazos-210-no-residentes-inmuebles
+- 2026-11-29 · `conversoriaecnae.es` · X05 (ru) · https://www.conversoriaecnae.es/blog/modelo-210-irnr-2026-guia-no-residentes
+- 2026-11-29 · `gct1profesionales.com` · X05 (ru) · https://www.gct1profesionales.com/guias/modelo-210-plazos
+- 2026-11-29 · `sfero.es` · X05 (ru) · https://sfero.es/blog/non-resident-property-tax-spain-2026/
+- 2026-11-29 · `in-diem.com` · X05 (ru) · https://www.in-diem.com/cuando-presentar-modelo-210-no-residente/
