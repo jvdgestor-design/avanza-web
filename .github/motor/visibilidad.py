@@ -43,7 +43,7 @@ import claude_plan  # noqa: E402
 MADRID = ZoneInfo("Europe/Madrid")
 REDACTOR = os.environ.get("AVANZA_MODELO_REDACTOR", "claude-sonnet-5-5")
 REVISOR = os.environ.get("AVANZA_MODELO_REVISOR_VIS", "claude-opus-5-5")
-TOPE_TOKENS = int(os.environ.get("AVANZA_TOPE_TOKENS", "1500000"))      # entrada + salida, por día (Madrid)
+TOPE_TOKENS = int(os.environ.get("AVANZA_TOPE_TOKENS", "200000"))       # entrada + salida, por día (Madrid)
 TOPE_BUSQUEDAS = int(os.environ.get("AVANZA_TOPE_BUSQUEDAS", "60"))     # búsquedas web por día
 RADAR_N = int(os.environ.get("AVANZA_RADAR_N", "3"))                    # consultas por ejecución
 # Aviso de gasto. ESTIMACIÓN: el motor no ve el saldo real de la consola; solo cuenta sus propios tokens y búsquedas

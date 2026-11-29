@@ -8,9 +8,9 @@
 name: Motor de visibilidad
 on:
   schedule:
-    # Cuatro pasadas al día (25/11): el plan lo comparte todo el despacho. 8:37, 12:37, 16:37 y 20:37 en Madrid en
-    # horario de invierno (UTC+1); en verano salen una hora más tarde. Se mide una semana en el medidor y se sube si sobra.
-    - cron: "37 7,11,15,19 * * *"
+    # Una pasada al día (Jose, 29/11): el plan lo comparte todo el despacho. 8:37 en Madrid en horario de invierno
+    # (UTC+1); en verano, 9:37. Se mide una semana y Jose decide si se sube.
+    - cron: "37 7 * * *"
   workflow_dispatch:
     inputs:
       tarea:
@@ -55,7 +55,7 @@ jobs:
       - name: Visibilidad
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          AVANZA_TOPE_TOKENS: "1500000"   # tope diario de tokens (todos los modelos, también el de la búsqueda)
+          AVANZA_TOPE_TOKENS: "200000"   # tope diario de tokens (todos los modelos, también el de la búsqueda)
           AVANZA_AVISO_FICHERO: ${{ runner.temp }}/aviso-gasto.txt
           TAREA: ${{ github.event.inputs.tarea || 'auto' }}
           EVENTO: ${{ github.event_name }}
