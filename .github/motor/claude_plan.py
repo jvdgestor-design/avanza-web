@@ -87,11 +87,13 @@ def interpreta(salida):
 
     Los resultados de WebSearch pasan a bloques «web_search_tool_result». En «citations» solo entran las URL del texto
     que están también en esos resultados (cita respaldada por la búsqueda); una URL que el modelo escribe sin que salga
-    en ellos queda en «urls_sin_respaldo» y no cuenta como fuente.
+    en ellos queda en «urls_sin_respaldo» y no cuenta como fuente. El texto y sus citas son solo los de la respuesta
+    final (lo escrito tras la última herramienta). «busquedas_ok»: búsquedas terminadas sin error.
 
     stop_reason: el del evento final; si la CLI no lo trae, el del último mensaje del asistente; si tampoco, None. Quien
     llama solo da por completa una respuesta con «end_turn»: la falta de motivo no vale como cierre."""
     bloques, ids_busqueda, stops, final, textos, ultimo = [], set(), [], None, [], None
+    busquedas_ok = 0
     for linea in salida.splitlines():
         linea = linea.strip()
         if not linea.startswith("{"):
@@ -112,11 +114,16 @@ def interpreta(salida):
                     bloque = {"type": "text", "text": b["text"], "citations": []}
                     textos.append((bloque, urls))
                     bloques.append(bloque)
-                elif b.get("type") == "tool_use" and b.get("name") == "WebSearch":
-                    ids_busqueda.add(b.get("id"))
+                elif b.get("type") == "tool_use":   # lo escrito antes de usar una herramienta no es la respuesta
+                    bloques, textos = [x for x in bloques if x["type"] != "text"], []
+                    if b.get("name") == "WebSearch":
+                        ids_busqueda.add(b.get("id"))
         elif tipo == "user":
             for b in (ev.get("message") or {}).get("content") or []:
                 if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in ids_busqueda:
+                    if b.get("is_error"):   # una búsqueda fallida no da fuentes ni cuenta como búsqueda hecha
+                        continue
+                    busquedas_ok += 1
                     bloques.append({"type": "web_search_tool_result", "content": [
                         {"type": "web_search_result", "url": u} for u in _urls_de_resultado(b.get("content"))]})
         elif tipo == "result":
@@ -140,7 +147,8 @@ def interpreta(salida):
     for bloque, urls in textos:
         bloque["citations"] = [{"url": u} for u in urls if u in resultados]
         bloque["urls_sin_respaldo"] = [u for u in urls if u not in resultados]
-    return {"content": bloques, "stop_reason": stop, "usage": uso, "num_turns": final.get("num_turns")}
+    return {"content": bloques, "stop_reason": stop, "usage": uso, "num_turns": final.get("num_turns"),
+            "busquedas_ok": busquedas_ok}
 
 
 def _suma(a, b):

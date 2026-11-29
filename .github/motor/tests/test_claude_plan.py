@@ -203,6 +203,48 @@ class Visibilidad(unittest.TestCase):
         r = claude_plan.interpreta(respaldada)
         self.assertTrue(vis.medida_plan(vis.texto_de(r["content"]), r["content"])["citada"])
 
+    def test_enlace_intermedio_no_es_cita(self):
+        nuestra = "https://grupoavanzaconsultores.es/x.html"
+        s = flujo(
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": "t1", "name": "WebSearch", "input": {}}], "stop_reason": None}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content":
+                'Links: [{"title":"A","url":"' + nuestra + '"}]'}]}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": f"Veo {nuestra}, sigo. Grupo Avanza."},
+                {"type": "tool_use", "id": "t2", "name": "WebSearch", "input": {}}], "stop_reason": None}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "content": "Links: []"}]}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": "Respuesta final."}],
+                                              "stop_reason": None}},
+            {"type": "result", "subtype": "success", "is_error": False, "stop_reason": "end_turn",
+             "result": "Respuesta final.", "usage": {}})
+        r = claude_plan.interpreta(s)
+        self.assertEqual(vis.texto_de(r["content"]), "Respuesta final.")
+        m = vis.medida_plan(vis.texto_de(r["content"]), r["content"])
+        self.assertEqual((m["citada"], m["mencion"], m["en_resultados"]), (False, False, True))
+        self.assertEqual(r["busquedas_ok"], 2)
+
+    def _fallida(self, texto):
+        return flujo(
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "id": "t1", "name": "WebSearch", "input": {}}], "stop_reason": None}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "is_error": True,
+                "content": 'error {"url":"https://grupoavanzaconsultores.es/x.html"}'}]}},
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": texto}], "stop_reason": None}},
+            {"type": "result", "subtype": "success", "is_error": False, "stop_reason": "end_turn", "result": texto,
+             "usage": {"input_tokens": 50, "output_tokens": 5}})
+
+    def test_busqueda_fallida_no_guarda_y_cuenta_el_gasto(self):
+        for texto in ("No he podido buscar.", "Fuente: https://grupoavanzaconsultores.es/x.html"):
+            r = claude_plan.interpreta(self._fallida(texto))
+            self.assertEqual((r["busquedas_ok"], vis.urls_de(r["content"])), (0, []))
+            self.assertFalse(vis.medida_plan(texto, r["content"])["citada"])
+            estado, c, parche = self._con(r)
+            with tempfile.TemporaryDirectory() as d, parche:
+                with self.assertRaises(RuntimeError):
+                    vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+                self.assertEqual(os.listdir(d), [])
+            self.assertGreaterEqual(estado.d["tokens"], 55)
+
     def test_dominio_por_host(self):
         self.assertTrue(vis.es_nuestro("https://www.grupoavanzaconsultores.es/a"))
         for u in ("https://otra.es/?u=grupoavanzaconsultores.es", "https://grupoavanzaconsultores.es.mal.com/",
