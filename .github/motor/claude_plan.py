@@ -9,7 +9,7 @@ BOE sigan leyendo la respuesta como antes.
 Seguridad: Claude Code corre sin ninguna herramienta (salvo WebSearch cuando se pide, para el radar), en modo
 restringido (sin ejecutar código, sin WebFetch, sin ajustes de usuario ni de proyecto, sin MCP), sin guardar la
 sesión y en una carpeta vacía; el texto va por la entrada estándar y nunca como orden. Al programa solo le llega
-el token del plan: la clave de API, los tokens de GitHub y la URL base se quitan de su entorno.
+el token del plan y lo imprescindible del sistema (lista blanca PASAN): ninguna otra clave del trabajo.
 """
 import json
 import os
@@ -19,8 +19,10 @@ import tempfile
 import time
 
 CLI = os.environ.get("AVANZA_CLAUDE_CLI", "claude")
-QUITAR = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "GH_TOKEN", "GITHUB_TOKEN",
-          "ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL")
+# Lo único que se pasa del entorno del trabajo al programa: cualquier otro secreto o variable se queda fuera.
+PASAN = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "TZ", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS", "HTTPS_PROXY",
+         "HTTP_PROXY", "NO_PROXY", "CLAUDE_CODE_OAUTH_TOKEN",
+         "SYSTEMROOT", "USERPROFILE", "TEMP", "TMP")
 RX_URL_BUSQUEDA = re.compile(r'"url"\s*:\s*"(https?://[^"\s]+)"')
 RX_URL_TEXTO = re.compile(r"https?://[^\s<>()\[\]\"'«»`]+")
 PASAJERO = ("overloaded", "529", "500", "502", "503", "internal server error", "timed out", "econnreset",
@@ -41,7 +43,7 @@ def hay_token():
 
 
 def _entorno(max_tokens):
-    env = {k: v for k, v in os.environ.items() if k not in QUITAR}
+    env = {k: v for k, v in os.environ.items() if k.upper() in PASAN}
     env.update({"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(max_tokens), "DISABLE_AUTOUPDATER": "1",
                 "DISABLE_TELEMETRY": "1", "DISABLE_ERROR_REPORTING": "1", "CLAUDE_CODE_DISABLE_TERMINAL_TITLE": "1"})
     return env

@@ -35,10 +35,23 @@ jobs:
           git fetch origin datos-motor:datos-motor
           git worktree add datos datos-motor
           mkdir -p datos/motor/visibilidad
-      - name: Claude Code (versión fija, de npm)
+      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
+        env:
+          GH_TOKEN: ""
+          VERSION: "2.1.332"
+          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
         run: |
-          npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
-          claude --version
+          set -euo pipefail
+          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
+          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
+          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
+          tar xzf c.tgz package/claude && rm c.tgz
+          "$d/package/claude" --version
+          "$d/package/claude" --help > ayuda.txt
+          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
+            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
+          done
+          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Visibilidad
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

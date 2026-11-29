@@ -122,12 +122,15 @@ class Seguridad(unittest.TestCase):
         self.assertEqual(o[o.index("--allowedTools") + 1], "WebSearch")
 
     def test_entorno_sin_otras_claves(self):
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k", "GH_TOKEN": "g", "GITHUB_TOKEN": "g",
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k", "GH_TOKEN": "g", "GITHUB_TOKEN": "g", "OTRO_SECRETO": "s",
+                                          "ANTHROPIC_BASE_URL": "u",
                                           "CLAUDE_CODE_OAUTH_TOKEN": "t"}):
             env = claude_plan._entorno(16000)
         self.assertNotIn("ANTHROPIC_API_KEY", env)
         self.assertNotIn("GH_TOKEN", env)
         self.assertNotIn("GITHUB_TOKEN", env)
+        self.assertNotIn("OTRO_SECRETO", env)
+        self.assertNotIn("ANTHROPIC_BASE_URL", env)
         self.assertEqual(env["CLAUDE_CODE_OAUTH_TOKEN"], "t")
         self.assertEqual(env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"], "16000")
 
