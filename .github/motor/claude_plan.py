@@ -95,7 +95,7 @@ def interpreta(salida):
     stop_reason: el del evento final; si la CLI no lo trae, el del último mensaje del asistente; si tampoco, None. Quien
     llama solo da por completa una respuesta con «end_turn»: la falta de motivo no vale como cierre."""
     bloques, ids_busqueda, stops, final, textos, ultimo = [], set(), [], None, [], None
-    busquedas_ok, pendientes = 0, set()
+    busquedas_ok, pendientes, usadas = 0, set(), 0
     for linea in salida.splitlines():
         linea = linea.strip()
         if not linea.startswith("{"):
@@ -120,6 +120,7 @@ def interpreta(salida):
                 elif b.get("type") == "tool_use":   # lo escrito antes de usar una herramienta no es la respuesta
                     bloques, textos = [x for x in bloques if x["type"] != "text"], []
                     pendientes.add(b.get("id"))
+                    usadas += 1
                     if b.get("name") == "WebSearch":
                         ids_busqueda.add(b.get("id"))
         elif tipo == "user":
@@ -150,8 +151,17 @@ def interpreta(salida):
         stop = "max_tokens"
     else:
         stop = final.get("stop_reason") or ultimo
-    if not any(b["type"] == "text" for b in bloques) and texto_final:
-        bloques.append({"type": "text", "text": texto_final, "citations": []})
+    # La respuesta es la terminal (el «result» de la CLI). Sin herramientas, todo lo escrito tiene que estar en ella: un
+    # trozo fuera (p. ej. reparos antes de un «VEREDICTO: LIMPIO») haría que se aceptase una respuesta a medias.
+    escrito = "".join(b["text"] for b in bloques if b["type"] == "text")
+    if not usadas and "".join(escrito.split()) != "".join(texto_final.split()) and stop == "end_turn":
+        raise FalloPlan("hay texto fuera de la respuesta final", uso)
+    bloques = [b for b in bloques if b["type"] != "text"]
+    textos = []
+    if texto_final:
+        bloque = {"type": "text", "text": texto_final, "citations": []}
+        bloques.append(bloque)
+        textos = [(bloque, list(dict.fromkeys(u.rstrip(".,;:") for u in RX_URL_TEXTO.findall(texto_final))))]
     resultados = {x["url"] for b in bloques if b["type"] == "web_search_tool_result" for x in b["content"]}
     for bloque, urls in textos:
         bloque["citations"] = [{"url": u} for u in urls if u in resultados]

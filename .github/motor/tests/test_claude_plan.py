@@ -32,7 +32,8 @@ BUSQUEDA = flujo(
         "Respuesta. Fuente: [AEAT](https://sede.agenciatributaria.gob.es/a.html) y https://grupoavanzaconsultores.es/x.html."}],
         "stop_reason": None}},
     {"type": "result", "subtype": "success", "is_error": False, "stop_reason": "end_turn", "num_turns": 2,
-     "result": "Respuesta.", "usage": {"input_tokens": 4, "output_tokens": 600, "server_tool_use": {"web_search_requests": 0}},
+     "result": "Respuesta. Fuente: [AEAT](https://sede.agenciatributaria.gob.es/a.html) y "
+               "https://grupoavanzaconsultores.es/x.html.", "usage": {"input_tokens": 4, "output_tokens": 600, "server_tool_use": {"web_search_requests": 0}},
      "modelUsage": {"claude-sonnet-5-5": {"inputTokens": 4, "outputTokens": 600, "cacheReadInputTokens": 1000,
                                           "cacheCreationInputTokens": 3000, "webSearchRequests": 0},
                     "claude-haiku-5-5": {"inputTokens": 15000, "outputTokens": 1100, "webSearchRequests": 1}}})
@@ -131,6 +132,16 @@ class Cierre(unittest.TestCase):
     def test_turnos_agotados_con_codigo_1(self):
         s = resultado("parcial", None, subtype="error_max_turns", is_error=True)
         self.assertEqual(self._pide((s, 1, ""))["stop_reason"], "max_turns")
+
+    def test_texto_fuera_del_resultado_no_vale(self):
+        s = resultado("VEREDICTO: LIMPIO").splitlines()
+        antes = json.dumps({"type": "assistant", "message": {"id": "a", "content": [
+            {"type": "text", "text": "1. Reparo."}], "stop_reason": None}})
+        with self.assertRaises(claude_plan.FalloPlan) as cm:
+            claude_plan.interpreta("\n".join(s[:1] + [antes] + s[1:]))
+        self.assertEqual(cm.exception.uso["input_tokens"], 7)
+        r = claude_plan.interpreta(resultado("VEREDICTO: LIMPIO"))
+        self.assertEqual(vis.texto_de(r["content"]), "VEREDICTO: LIMPIO")
 
     def test_sin_motivo_final(self):
         self.assertEqual(claude_plan.interpreta(resultado(stop=None, stop_msg="end_turn"))["stop_reason"], "end_turn")
@@ -288,6 +299,28 @@ class Visibilidad(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
                 self.assertEqual(os.listdir(d), [])
+            self.assertGreater(estado.d["tokens"], 15000)
+
+    def test_texto_anterior_no_suple_a_la_respuesta_terminal(self):
+        nuestra = "https://grupoavanzaconsultores.es/x.html"
+        for final in ("", "Final sin enlaces."):
+            evs = [json.loads(l) for l in BUSQUEDA.splitlines()]
+            res = evs[2]["message"]["content"][0]
+            res["content"] = res["content"].replace("https://foro.example.com/t/1", nuestra)
+            evs[3]["message"]["id"] = "anterior"
+            evs.insert(4, {"type": "assistant", "message": {
+                "id": "ultima", "stop_reason": "end_turn", "content": [{"type": "text", "text": final}] if final else []}})
+            evs[-1]["result"] = final
+            estado, c, parche = self._con(claude_plan.interpreta(flujo(*evs)))
+            with tempfile.TemporaryDirectory() as d, parche:
+                if final:
+                    vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+                    fila = vis.lee_radar(d)[0][0]
+                    self.assertEqual((fila["citada"], fila["en_resultados"]), ("no", "sí"))
+                else:
+                    with self.assertRaises(RuntimeError):
+                        vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+                    self.assertEqual(os.listdir(d), [])
             self.assertGreater(estado.d["tokens"], 15000)
 
     def _fallida(self, texto):
