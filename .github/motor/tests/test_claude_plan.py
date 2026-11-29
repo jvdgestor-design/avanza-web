@@ -302,6 +302,31 @@ class Visibilidad(unittest.TestCase):
             self.assertEqual(vis.texto_de(r["content"]), "Final.")
             self.assertFalse(vis.medida_plan("Final.", r["content"])["citada"])
 
+    def test_un_solo_proceso_por_comprobacion_del_tope(self):
+        mal = mock.Mock(stdout=resultado("", stop=None, subtype="error_during_execution", is_error=True).encode(),
+                        stderr=b"overloaded_error 529", returncode=1)
+        estado = vis.Estado("/no/existe/estado.json")
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_OAUTH_TOKEN": "t"}),                 mock.patch.object(claude_plan.time, "sleep"), mock.patch.object(vis, "TOPE_TOKENS", 200000),                 mock.patch.object(claude_plan.subprocess, "run", return_value=mal) as run:
+            estado.d["tokens"] = 170000
+            with self.assertRaises(RuntimeError):
+                vis.Claude("", estado, plan=True).pide("m", "s", "u")
+            self.assertEqual(run.call_count, 1)
+            self.assertGreater(estado.d["tokens"], 170000)
+            with self.assertRaises(vis.SinSaldo):
+                vis.Claude("", estado, plan=True).pide("m", "s", "u")
+            self.assertEqual(run.call_count, 1)
+
+    def test_a_mitad_del_tope_el_radar_deja_sitio_a_la_produccion(self):
+        for antes, llamadas in ((100000, 0), (99999, 1)):
+            estado, c, parche = self._con({})
+            estado.d["tokens"] = antes
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(vis, "TOPE_TOKENS", 200000),                     mock.patch.object(c, "pide", side_effect=vis.SinSaldo("x")) as pide:
+                try:
+                    vis.radar(c, estado, [{"id": "X", "idioma": "es", "pregunta": "p"}], d)
+                except vis.SinSaldo:
+                    pass
+            self.assertEqual(pide.call_count, llamadas)
+
     def test_respuesta_vacia_no_guarda_y_cuenta_el_gasto(self):
         for texto in ("", "  \n "):
             evs = [json.loads(l) for l in BUSQUEDA.splitlines()]

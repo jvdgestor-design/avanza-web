@@ -337,7 +337,7 @@ class Claude:
             r = claude_plan.pide(modelo, sistema, usuario, max_tokens=max_tokens,
                                  herramientas=("WebSearch",) if busca else (),
                                  max_turnos=int(busca[0].get("max_uses", 4)) + 2 if busca else 1,
-                                 timeout=int(min(600, restante)))
+                                 timeout=int(min(600, restante)), reintento=False)
         except claude_plan.FalloPlan as e:
             self.estado.suma(e.uso)
             texto = str(e).lower()
@@ -478,7 +478,7 @@ def radar(claude, estado, consultas, carpeta):
     hechas, fallidas = [], 0
     for _ in range(min(RADAR_N, n)):
         c = consultas[estado.d["radar_idx"] % n]
-        if estado.d["tokens"] > TOPE_TOKENS * 0.5 or not estado.queda(60000, 4):
+        if estado.d["tokens"] >= TOPE_TOKENS * 0.5 or not estado.queda(60000, 4):
             resumen("- Radar: se reserva el resto del tope de hoy para la producción")
             break
         estado.d["radar_idx"] += 1

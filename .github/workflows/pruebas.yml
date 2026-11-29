@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: a79bfd02c2d193630b6fd11da66d22785c1c3597
+          ref: 559a47507edb5f2930deb2a5dbc4924d95e7c14a
           fetch-depth: 0
           persist-credentials: false
       - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
@@ -42,7 +42,7 @@ jobs:
         if: always()
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza a79bfd02c2d193630b6fd11da66d22785c1c3597 > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza 559a47507edb5f2930deb2a5dbc4924d95e7c14a > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
           python3 .github/motor/boe_revisor.py --norma "LIVA" > o2.txt 2>&1; echo "SINCRED boe_revisor codigo $? $(tail -1 o2.txt | sed 's/^:://' )"
           python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/sin" --tarea radar > o3.txt 2>&1; echo "SINCRED visibilidad codigo $? $(tail -1 o3.txt | sed 's/^:://')"
       - name: Revisor del motor real
@@ -51,4 +51,4 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza a79bfd02c2d193630b6fd11da66d22785c1c3597 > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza 559a47507edb5f2930deb2a5dbc4924d95e7c14a > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
