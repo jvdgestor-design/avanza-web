@@ -11,11 +11,26 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: dd1098c673b962bc661767ed608892fb3fe8ee02
+          ref: 78ddc85d04d8f785391ceff24d6eeaf1a116636f
           fetch-depth: 0
           persist-credentials: false
-      - name: Claude Code
-        run: npm install -g --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
+      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
+        env:
+          GH_TOKEN: ""
+          VERSION: "2.1.332"
+          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
+          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
+          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
+          tar xzf c.tgz package/claude && rm c.tgz
+          "$d/package/claude" --version
+          "$d/package/claude" --help > ayuda.txt
+          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
+            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
+          done
+          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Pruebas
         run: |
           set +e; mal=0
@@ -27,7 +42,7 @@ jobs:
         if: always()
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza dd1098c673b962bc661767ed608892fb3fe8ee02 > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza 78ddc85d04d8f785391ceff24d6eeaf1a116636f > o1.txt 2>&1; echo "SINCRED revisor_motor codigo $? $(tail -1 o1.txt)"
           python3 .github/motor/boe_revisor.py --norma "LIVA" > o2.txt 2>&1; echo "SINCRED boe_revisor codigo $? $(tail -1 o2.txt | sed 's/^:://' )"
           python3 .github/motor/visibilidad.py --datos "$RUNNER_TEMP/sin" --tarea radar > o3.txt 2>&1; echo "SINCRED visibilidad codigo $? $(tail -1 o3.txt | sed 's/^:://')"
       - name: Radar real
@@ -52,4 +67,4 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           set +e
-          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza dd1098c673b962bc661767ed608892fb3fe8ee02 > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
+          python3 .github/motor/revisor_motor.py --repo . --base e006e399ce4773f0bc9629bc0d17fce9d1d04355 --cabeza 78ddc85d04d8f785391ceff24d6eeaf1a116636f > m.txt 2>&1; echo "MOTOR codigo $?"; sed 's/^:://; s/^/MOTOR /' m.txt | cut -c1-400
