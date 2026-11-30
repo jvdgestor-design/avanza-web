@@ -379,6 +379,11 @@
   "huella": "a7fb479aaa47",
   "titulo": "Modelo 210: spanische Steuern für Nichtansässige"
  },
+ "de-modelo-210-rechner-nichtansaessige.html": {
+  "desde": "2026-11-29",
+  "huella": "d698e43ed1a4",
+  "titulo": "Modelo-210-Rechner für Nichtansässige | Grupo Avanza"
+ },
  "de-modelo-720-auslandsvermoegen.html": {
   "desde": "2026-10-30",
   "huella": "93f60cda9fc6",
@@ -753,6 +758,11 @@
   "desde": "2026-10-30",
   "huella": "e406bb8a5ae6",
   "titulo": "Long-term residence in Spain: your taxes | Grupo Avanza"
+ },
+ "modelo-210-calculator-non-residents-spain.html": {
+  "desde": "2026-11-29",
+  "huella": "053f0526b070",
+  "titulo": "Modelo 210 calculator for non-residents | Grupo Avanza"
  },
  "modelo-210-filing-service-spain.html": {
   "desde": "2026-11-20",
