@@ -1,4 +1,4 @@
-# Motor de visibilidad por API · 30/11/2026 13:12
+# Motor de visibilidad por API · 01/12/2026 04:02
 
 Gasto de hoy: 0 tokens · 0 búsquedas (topes 1500000 / 60).
 
