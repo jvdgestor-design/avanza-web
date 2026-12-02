@@ -214,6 +214,15 @@ class SinSaldo(Exception):
     pass
 
 
+class SinCredito(SinSaldo):
+    """La API contesta «credit balance is too low»: no se reintenta y la ejecución termina en verde con aviso.
+    Recargar el crédito es decisión de Jose (pago)."""
+    pass
+
+
+SIN_CREDITO_TEXTO = "credit balance is too low"
+
+
 def _usd(t, b):
     return t / 1e6 * USD_POR_MTOK + b * USD_POR_BUSQUEDA
 
@@ -245,29 +254,49 @@ def vigila_gasto(estado, carpeta):
              f"tope de hoy {TOPE_TOKENS} tokens (crédito restante / días, mínimo {TOPE_MINIMO}). Estimación PROVISIONAL a {USD_POR_MTOK} US$/M tokens, "
              f"solo de este motor · motor/visibilidad/estado.json · {hoy}")
     anota("warning", linea[2:])
+    deja_aviso(carpeta, hoy, linea)
+
+
+def deja_aviso(carpeta, hoy, linea):
+    """Aplica el aviso en urgente.md y web.json y lo deja en AVANZA_AVISO_FICHERO para que el flujo lo reaplique sobre
+    la versión remota, en un paso aparte que no pone en riesgo el contador. El fichero lleva el día en la primera línea
+    y un aviso por línea detrás (el de gasto y el de sin crédito pueden caer en la misma ejecución)."""
     fichero = os.environ.get("AVANZA_AVISO_FICHERO")
-    if fichero:   # el flujo lo vuelve a aplicar sobre la versión remota, en un paso aparte que no pone en riesgo el contador
+    if fichero:
+        previas = []
+        if os.path.exists(fichero):
+            with open(fichero, encoding="utf-8") as f:
+                partes = f.read().split("\n")
+            if partes and partes[0] == hoy:
+                previas = [l for l in partes[1:] if l.strip() and l != linea]
         with open(fichero, "w", encoding="utf-8") as f:
-            f.write(hoy + "\n" + linea + "\n")
+            f.write(hoy + "\n" + "".join(l + "\n" for l in previas + [linea]))
     aplica_aviso(os.path.dirname(os.path.normpath(carpeta)), hoy, linea)
 
 
 AVISO_PREFIJO = "- AVISO GASTO MOTOR"
+AVISO_SIN_CREDITO = "- AVISO SIN CRÉDITO MOTOR"
 
 
-def _es_aviso_de(l, hoy):
-    return l.startswith(AVISO_PREFIJO) and l.rstrip().endswith(f"· {hoy}")
+def _prefijo(linea):
+    return AVISO_SIN_CREDITO if linea.startswith(AVISO_SIN_CREDITO) else AVISO_PREFIJO
+
+
+def _es_aviso_de(l, hoy, prefijo=AVISO_PREFIJO):
+    return l.startswith(prefijo) and l.rstrip().endswith(f"· {hoy}")
 
 
 def aplica_aviso(motor, hoy, linea):
-    """Añade la línea a motor/urgente.md y a la cola de motor/web.json, salvo que ya haya un aviso de gasto de ese día
-    (con esta cifra u otra). vigia.py rehace urgente.md cada hora desde esa cola: por eso va en los dos sitios."""
+    """Añade la línea a motor/urgente.md y a la cola de motor/web.json, salvo que ya haya un aviso del mismo tipo
+    (gasto o sin crédito) de ese día, con esta cifra u otra. vigia.py rehace urgente.md cada hora desde esa cola:
+    por eso va en los dos sitios."""
+    prefijo = _prefijo(linea)
     try:
         ruta_web = os.path.join(motor, "web.json")
         with open(ruta_web, encoding="utf-8") as f:
             web = json.load(f)
         cola = web.setdefault("cola", {}).setdefault(hoy, [])
-        if not any(_es_aviso_de(l, hoy) for l in cola):
+        if not any(_es_aviso_de(l, hoy, prefijo) for l in cola):
             cola.append(linea)
             with open(ruta_web, "w", encoding="utf-8") as f:
                 json.dump(web, f, ensure_ascii=False, indent=1, sort_keys=True)
@@ -276,7 +305,7 @@ def aplica_aviso(motor, hoy, linea):
     try:
         ruta = os.path.join(motor, "urgente.md")
         texto = open(ruta, encoding="utf-8").read() if os.path.exists(ruta) else "# Cola de trabajo del motor\n"
-        if any(_es_aviso_de(l, hoy) for l in texto.splitlines()):
+        if any(_es_aviso_de(l, hoy, prefijo) for l in texto.splitlines()):
             return
         cab = f"\n## {hoy}\n\n"
         if cab in texto:
@@ -312,6 +341,7 @@ class Claude:
             if herramientas:
                 cuerpo["tools"] = herramientas
             r = self._post(cuerpo)
+            self.estado.d.pop("sin_credito", None)   # la API vuelve a contestar: se quita la marca
             self.estado.suma(r.get("usage", {}))
             bloques.extend(r.get("content", []))
             self.ultimo_stop = r.get("stop_reason")
@@ -367,7 +397,10 @@ class Claude:
                 with urllib.request.urlopen(req, timeout=600) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                msg = f"API {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+                cuerpo_err = e.read().decode('utf-8', 'replace')
+                if SIN_CREDITO_TEXTO in cuerpo_err.lower():
+                    raise SinCredito("la API de Anthropic no tiene crédito (credit balance too low)")
+                msg = f"API {e.code}: {cuerpo_err[:300]}"
                 if e.code not in (429, 500, 502, 503, 529):
                     break
             except Exception as e:  # red, tiempo
@@ -837,14 +870,35 @@ def indice(carpeta, estado):
         citadas = sum(1 for r in ult.values() if r["citada"] == "sí")
         radar_txt = (f"Radar (indicador, {metodo}; no es la medición de la meta): "
                      f"{citadas} de {len(ult)} consultas citadas en su última tirada.")
+    sc = estado.d.get("sin_credito")
+    sin_credito_txt = (f"**SIN CRÉDITO** en la API desde {sc['desde']} (último intento {sc.get('ultimo', '?')}): "
+                       "radar y producción parados hasta que Jose recargue.\n\n") if sc else ""
     with open(os.path.join(carpeta, "INDICE.md"), "w", encoding="utf-8") as f:
-        f.write(f"# Motor de visibilidad por API · {ahora():%d/%m/%Y %H:%M}\n\n"
+        f.write(f"# Motor de visibilidad por API · {ahora():%d/%m/%Y %H:%M}\n\n{sin_credito_txt}"
                 f"Gasto de hoy: {estado.d['tokens']} tokens · {estado.d['busquedas']} búsquedas "
                 f"(topes {TOPE_TOKENS} / {TOPE_BUSQUEDAS}).\n\n{radar_txt}\n\n"
                 "Lo de listo/ lo publica la pasada de Claude (foros en el Chrome de Jose; web por PR) y lo mueve a "
                 "publicado/ con su línea en el parte. apartado/ = no pasó el repaso: no sale.\n"
                 "ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo que sea directorio o "
                 "foro gratuito de su reparto, a su cola.\n\n" + "\n".join(filas) + "\n")
+
+
+def marca_sin_credito(estado, carpeta, e):
+    """Sin crédito en la API: se anota en estado.json («sin_credito»), en el resumen y, una vez al día, en urgente.md
+    y web.json. No es un fallo del flujo: termina en verde con aviso. Recargar es decisión de Jose (pago)."""
+    hoy = estado.d["dia"]
+    marca = estado.d.setdefault("sin_credito", {"desde": ahora().strftime("%Y-%m-%d %H:%M")})
+    marca["ultimo"] = ahora().strftime("%Y-%m-%d %H:%M")
+    anota("warning", f"Motor de visibilidad SIN CRÉDITO desde {marca['desde']}: {e}. No se reintenta; "
+                     "recargar es decisión de Jose")
+    resumen(f"- SIN CRÉDITO en la API desde {marca['desde']}: radar y producción no corren hasta que se recargue")
+    if "prueba" in carpeta or marca.get("aviso") == hoy:
+        return
+    marca["aviso"] = hoy
+    linea = (f"{AVISO_SIN_CREDITO}: la API de Anthropic contesta «credit balance too low» desde {marca['desde']}; "
+             f"el radar X07-X09 y la producción no corren. Recargar es decisión de Jose · "
+             f"motor/visibilidad/estado.json · {hoy}")
+    deja_aviso(carpeta, hoy, linea)
 
 
 def main():
@@ -856,8 +910,11 @@ def main():
     a = ap.parse_args()
     if a.aplica_aviso:
         with open(a.aplica_aviso, encoding="utf-8") as f:
-            hoy, linea = f.read().split("\n")[:2]
-        aplica_aviso(os.path.dirname(os.path.normpath(a.datos)), hoy, linea)
+            partes = f.read().split("\n")
+        hoy = partes[0]
+        for linea in partes[1:]:
+            if linea.strip():
+                aplica_aviso(os.path.dirname(os.path.normpath(a.datos)), hoy, linea)
         return 0
     plan = claude_plan.hay_token()
     clave = "" if plan else os.environ.get("ANTHROPIC_API_KEY", "")
@@ -899,6 +956,8 @@ def main():
             except Exception as e:
                 anota("error", f"{p}: {type(e).__name__}: {una_linea(e)}")
                 fallo = True
+    except SinCredito as e:
+        marca_sin_credito(estado, a.datos, e)
     except SinSaldo as e:
         anota("warning", f"Motor de visibilidad parado: {e}")
     except Exception as e:
