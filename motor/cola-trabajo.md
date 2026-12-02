@@ -21,6 +21,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02
 - NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
 - MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-02
+- RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-02
 
 ## 2026-12-01
 
