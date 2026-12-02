@@ -309,6 +309,11 @@
   "huella": "e0a40151334b",
   "titulo": "Deutsche Rente bei Wohnsitz in Spanien"
  },
+ "de-erbschaft-schenkung-steuer-regionen-spanien.html": {
+  "desde": "2026-12-01",
+  "huella": "92527f77acea",
+  "titulo": "Erbschaft- und Schenkungsteuer in Spanien nach Region"
+ },
  "de-erbschaft-spanien-erben-ausland.html": {
   "desde": "2026-10-30",
   "huella": "498ea33f08dd",
@@ -418,6 +423,11 @@
   "desde": "2026-10-30",
   "huella": "3f34632fb3e8",
   "titulo": "Steuerliche Ansässigkeit beim Umzug nach Spanien"
+ },
+ "de-steuern-spanien-2027-nichtansaessige.html": {
+  "desde": "2026-12-01",
+  "huella": "fffbf708cc41",
+  "titulo": "Steuern in Spanien 2027 für Nichtansässige und Zugezogene"
  },
  "de-steuern-spanien-nacherklaeren.html": {
   "desde": "2026-10-30",
@@ -553,6 +563,16 @@
   "desde": "2026-10-30",
   "huella": "8fc0711a4f08",
   "titulo": "Donation d’argent depuis l’étranger vers l’Espagne"
+ },
+ "fr-droits-succession-donation-regions-espagne.html": {
+  "desde": "2026-12-01",
+  "huella": "db7d7cb28497",
+  "titulo": "Droits de succession et de donation en Espagne par région"
+ },
+ "fr-fiscalite-espagne-2027-non-residents.html": {
+  "desde": "2026-12-01",
+  "huella": "022b96e72c04",
+  "titulo": "Fiscalité espagnole en 2027 pour les non-résidents"
  },
  "fr-independant-autonomo-espagne.html": {
   "desde": "2026-11-08",
