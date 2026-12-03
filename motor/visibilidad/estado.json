@@ -1,9 +1,9 @@
 {
- "dia": "2026-12-02",
+ "dia": "2026-12-03",
  "tokens": 0,
  "busquedas": 0,
- "turno": 50,
- "radar_idx": 150,
+ "turno": 51,
+ "radar_idx": 153,
  "foro_vistos": {
   "12647": 97,
   "9261": 112,
@@ -156,6 +156,11 @@
   },
   {
    "dia": "2026-12-02",
+   "tokens": 0,
+   "busquedas": 0
+  },
+  {
+   "dia": "2026-12-03",
    "tokens": 0,
    "busquedas": 0
   }
