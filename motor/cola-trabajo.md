@@ -1,7 +1,18 @@
-<!-- dia 2026-12-02 -->
+<!-- dia 2026-12-03 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-03
+
+- NORMA · Ley 10/2010 = BOE-A-2010-6737 (BOE-A-2010-6737): fecha actualizada, 20261126 (antes: 20261022T114937Z). Revisar contra el BOE: constitucion-sociedad-limitada-extranjero-espana.html, de-sl-gruenden-spanien-auslaender.html, fr-creer-sl-espagne-etranger.html, ru-sozdanie-sl-ispaniya-inostranec.html, se · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
+- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261126 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
+- NORMA · BOE-A-2020-4859: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
+- GSC-SIN-INDEXAR · 3 de 203 URL del sitemap sin indexar en Google: buying-property-from-non-resident-spain.html, accounting-tax-service-spain.html, modelo-210-filing-service-spain.html · Search Console · 2026-12-03 (sigue desde 2026-11-05)
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 55 impr. pos. 19.8; «certificate of fiscal residence spain» 34 impr. pos. 22.6; «fiscal residence certificate spain» 27 impr. pos · spanish-tax-residence-certificate.html · 2026-12-03
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 50 impr. pos. 24.2 · certificado-residencia-fiscal-espana.html · 2026-12-03
+- MOTOR · yandex sin servicio desde 2026-11-26: Yandex recrawl: HTTP 504 · indexa.py · 2026-12-03
+- RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex recrawl: HTTP 504); lo pendiente sigue en cola · yandex · 2026-12-03
 
 ## 2026-12-02
 
@@ -40,12 +51,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · vence en 30 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-01
 - CADUCADO · vence en 30 días (31/12/2026): «использовалась в экономической деятельности, декларация за этот год подаётся не позднее 31 декабря 2026 года, а при оплате прямым дебетом — до 23 декабря (статьи 5.b и 13.6.a.2.º Прик» · ru.html · 2026-12-01
 - CADUCADO · vence en 30 días (31/12/2026): «de esta causa de disolución, hasta el cierre del ejercicio que se inicie en 2026: el 31 de diciembre de 2026 si el ejercicio coincide con el año natural (artículo 30 del Real Decreto-ley 7» · sl-con-perdidas-causa-de-disolucion.html · 2026-12-01
-
-## 2026-11-30
-
-- INFORME · informe de la semana listo en motor/informe-semanal.md: 4.364 impr. y 16 clics en Google, 15 consultas nuevas, 15 suben y 15 bajan · motor/informe-semanal.md · 2026-11-30
-- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 3.587 impr. y 15 clics en Google, 15 consultas nuevas, 15 suben  · informe · 2026-11-30
-- NORMA · Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, amazon-kdp-impuestos-espana.html, arraigo-residence-spain.html, asesoria-y-gestoria-en-leliana.html, autonomo-extranjero-en-esp · Vigilancia del BOE run 46458891852 · 2026-11-30
-- NORMA · Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261116 (antes: 20260623T112940Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, buying-property-from-non-resident-spain.html, calculadora-modelo-210-no-residentes.html, certificado-residencia-fiscal- · Vigilancia del BOE run 46458891852 · 2026-11-30
-- NORMA · BOE-A-2022-22128: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46458891852 · 2026-11-30
-- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46458891852 · 2026-11-30
