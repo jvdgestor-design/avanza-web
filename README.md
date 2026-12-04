@@ -64,4 +64,7 @@
 - [Aviso legal](https://grupoavanzaconsultores.es/aviso-legal.html)
 - [Política de privacidad](https://grupoavanzaconsultores.es/privacidad.html)
 - modelo-210-filing-service-spain.html — EN, servicio de presentación del Modelo 210 para no residentes (20/11/2026).
+- spanish-inheritance-tax-service-non-resident-heirs.html — EN, servicio de herencias para herederos no residentes (04/12/2026).
+- property-sale-tax-service-non-residents-spain.html — EN, servicio de venta de inmueble de no residente (04/12/2026).
+- de-steuererklaerung-spanien-deutsche-rentner-service.html — DE, servicio de IRPF para jubilados alemanes residentes (04/12/2026).
 - spanish-gift-tax-return-service.html — EN, servicio de declaración de donación de dinero desde el extranjero para residentes (20/11/2026).
