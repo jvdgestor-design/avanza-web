@@ -371,6 +371,13 @@
    "que": "Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261126 (antes: 20261110T0825",
    "visto": "2026-12-04"
   },
+  "NORMA|56ab624414fe": {
+   "avisado": "2026-12-04",
+   "fuente": "boe",
+   "primera": "2026-12-04",
+   "que": "Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261203 (antes: 20261110T0825",
+   "visto": "2026-12-04"
+  },
   "NORMA|60e55aab4872": {
    "avisado": "2026-11-25",
    "fuente": "boe",
@@ -440,6 +447,13 @@
    "primera": "2026-12-02",
    "que": "Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261201 (antes: 20260323T123132Z). Revisar contr",
    "visto": "2026-12-02"
+  },
+  "NORMA|9d1f9c97030f": {
+   "avisado": "2026-12-04",
+   "fuente": "boe",
+   "primera": "2026-12-04",
+   "que": "Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261203 (antes: 20261005T100626Z). Revisar contra el",
+   "visto": "2026-12-04"
   },
   "NORMA|a3798322507c": {
    "avisado": "2026-11-25",
@@ -511,11 +525,25 @@
    "que": "Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261125 (antes: 20260323T123132Z). Revisar contr",
    "visto": "2026-11-26"
   },
+  "NORMA|bf74ae0ebbe5": {
+   "avisado": "2026-12-04",
+   "fuente": "boe",
+   "primera": "2026-12-04",
+   "que": "BOE-A-2024-24099: cambio pendiente de revisar contra el BOE",
+   "visto": "2026-12-04"
+  },
   "NORMA|c2b9869a04b4": {
    "avisado": "2026-12-02",
    "fuente": "boe",
    "primera": "2026-12-02",
-   "que": "Real Decreto Legislativo 8/2015 = BOE-A-2015-11724 (BOE-A-2015-11724): fecha actualizada, 20261201 (antes: 20261111T0948",
+   "que": "BOE-A-2015-11724: cambio pendiente de revisar contra el BOE",
+   "visto": "2026-12-04"
+  },
+  "NORMA|c544b3c53300": {
+   "avisado": "2026-12-04",
+   "fuente": "boe",
+   "primera": "2026-12-04",
+   "que": "Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra",
    "visto": "2026-12-04"
   },
   "NORMA|ced2553b7732": {
@@ -663,7 +691,11 @@
    "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Herencia de no residentes: Valencia y España | Grupo Avanza», sin cambios desde 2026-10-30): «herencia no residente valencia» 44 impr. pos. 9.5; «herencia no residente alicante» 42 impr. pos. 17.9; «herencias no residentes valencia» 42 impr. po · herencia-en-espana-heredero-no-residente.html · 2026-12-04 (sigue desde 2026-11-27)",
    "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios desde 2026-10-30): «asesoría paterna» 57 impr. pos. 20.7; «asesoría laboral paterna» 53 impr. pos. 20.0 · contacto.html · 2026-12-04 (sigue desde 2026-11-27)",
    "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desde 2026-10-30): «291987 euros» 29 impr. pos. 11.6 · fr-succession-heritier-non-resident.html · 2026-12-04 (sigue desde 2026-11-27)",
-   "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Donación de padres a hijos en la Comunitat Valenciana (2026)», sin cambios desde 2026-10-30): «donaciones de padres a hijos en comunidad valenciana 2026» 26 impr. pos. 8.5 · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-04 (sigue desde 2026-11-27)"
+   "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Donación de padres a hijos en la Comunitat Valenciana (2026)», sin cambios desde 2026-10-30): «donaciones de padres a hijos en comunidad valenciana 2026» 26 impr. pos. 8.5 · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-04 (sigue desde 2026-11-27)",
+   "- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261203 (antes: 20261005T100626Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html · Vigilancia del BOE run 47274748376 · 2026-12-04",
+   "- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 47274748376 · 2026-12-04",
+   "- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261203 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47274748376 · 2026-12-04",
+   "- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 47274748376 · 2026-12-04"
   ]
  },
  "piezas": {
@@ -1344,8 +1376,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-erbschaft-spanien-erben-wohnsitz-spanien.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-erste-steuererklaerung-spanien.html": {
@@ -1404,12 +1437,12 @@
      },
      "https://grupoavanzaconsultores.es/de-kontakt.html": {
       "http": 0,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": "2026-11-26"
      },
      "https://grupoavanzaconsultores.es/de-modelo-210-nichtansaessige.html": {
       "http": 0,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-modelo-210-rechner-nichtansaessige.html": {
@@ -1420,7 +1453,7 @@
      },
      "https://grupoavanzaconsultores.es/de-modelo-720-auslandsvermoegen.html": {
       "http": 0,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-modelo-721-krypto-ausland.html": {
@@ -1436,14 +1469,15 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-schreiben-spanisches-finanzamt.html": {
-      "http": 0,
-      "mirada": "2026-11-30",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-selbststaendig-autonomo-spanien.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de-sl-gruenden-spanien-auslaender.html": {
@@ -1473,8 +1507,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/de.html": {
-      "http": 0,
-      "mirada": "2026-11-30",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/donacion-de-dinero-desde-el-extranjero.html": {
@@ -1483,9 +1518,10 @@
       "rastreo": "2026-11-23"
      },
      "https://grupoavanzaconsultores.es/donacion-de-padres-a-hijos-comunitat-valenciana.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
-      "rastreo": "2026-11-23"
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
+      "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/dutch-pension-tax-spain-resident.html": {
       "error": true,
@@ -1495,7 +1531,7 @@
      },
      "https://grupoavanzaconsultores.es/en-contact.html": {
       "http": 0,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/en-privacy.html": {
@@ -1516,15 +1552,14 @@
       "rastreo": "2026-12-01"
      },
      "https://grupoavanzaconsultores.es/family-reunification-spain.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
+      "http": 0,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/first-tax-return-spain-new-resident.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fiscalidad-no-residentes-y-extranjeros.html": {
@@ -1551,9 +1586,10 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-acheter-bien-immobilier-espagne.html": {
-      "http": 0,
-      "mirada": "2026-11-30",
-      "rastreo": "2026-11-16"
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
+      "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-acheter-vendeur-non-resident-modele-211.html": {
       "error": true,
@@ -1562,8 +1598,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-certificat-residence-fiscale.html": {
-      "http": 0,
-      "mirada": "2026-11-30",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-comptabilite-fiscalite-entreprise-espagne.html": {
@@ -1616,7 +1653,7 @@
      "https://grupoavanzaconsultores.es/fr-independant-autonomo-espagne.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-louer-bien-espagne-non-resident.html": {
@@ -1713,8 +1750,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-succession-heritier-resident-espagne.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-teletravail-espagne-employeur-etranger.html": {
@@ -1769,8 +1807,9 @@
       "rastreo": "2026-10-30"
      },
      "https://grupoavanzaconsultores.es/herencia-en-espana-heredero-residente.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/herencias-no-residentes-por-comunidad-autonoma.html": {
@@ -1790,8 +1829,9 @@
       "rastreo": "2026-12-01"
      },
      "https://grupoavanzaconsultores.es/inheritance-spain-resident-heir.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/irse-de-espana-impuestos-cambio-residencia.html": {
@@ -1943,7 +1983,7 @@
      "https://grupoavanzaconsultores.es/primera-renta-extranjero-espana.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/privacidad.html": {
@@ -1953,10 +1993,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/reagrupacion-familiar-espana.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-04",
+      "rastreo": "2026-11-29"
      },
      "https://grupoavanzaconsultores.es/regimen-impatriados-ley-beckham.html": {
       "http": 0,
@@ -1976,20 +2015,18 @@
      "https://grupoavanzaconsultores.es/remote-work-spain-foreign-employer.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/renew-employed-residence-work-permit-spain.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-04",
+      "rastreo": "2026-11-16"
      },
      "https://grupoavanzaconsultores.es/renovar-residencia-trabajo-cuenta-ajena.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-04",
+      "rastreo": "2026-11-24"
      },
      "https://grupoavanzaconsultores.es/renting-out-property-spain-non-resident.html": {
       "http": 0,
@@ -1999,7 +2036,7 @@
      "https://grupoavanzaconsultores.es/representante-fiscal-no-residentes-espana.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/residence-family-spanish-citizen.html": {
@@ -2013,10 +2050,9 @@
       "rastreo": "2026-12-01"
      },
      "https://grupoavanzaconsultores.es/residencia-larga-duracion-espana.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-04",
+      "rastreo": "2026-11-24"
      },
      "https://grupoavanzaconsultores.es/retribucion-del-administrador-de-una-sl.html": {
       "error": true,
@@ -2030,9 +2066,10 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/ru-darenie-deneg-iz-za-rubezha.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
-      "rastreo": "2026-10-29"
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
+      "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/ru-impuestos-todo-el-ano-online.html": {
       "error": true,
@@ -2068,15 +2105,15 @@
       "rastreo": "2026-12-03"
      },
      "https://grupoavanzaconsultores.es/ru-nasledstvo-v-ispanii-rezident.html": {
-      "http": 0,
-      "mirada": "2026-12-01",
+      "error": true,
+      "http": null,
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/ru-nie-tie-registraciya-ispaniya.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-11-30",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-04",
+      "rastreo": "2026-11-14"
      },
      "https://grupoavanzaconsultores.es/ru-otezd-iz-ispanii-nalogi.html": {
       "error": true,
@@ -2142,7 +2179,7 @@
      "https://grupoavanzaconsultores.es/self-employed-autonomo-spain-foreigner.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/selling-property-spain-non-resident.html": {
@@ -2181,7 +2218,7 @@
      "https://grupoavanzaconsultores.es/tax-representative-spain-non-resident.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/tax-residence-moving-to-spain.html": {
@@ -2192,7 +2229,7 @@
      "https://grupoavanzaconsultores.es/trabajar-remoto-espana-empresa-extranjera.html": {
       "error": true,
       "http": null,
-      "mirada": "2026-11-30",
+      "mirada": "2026-12-04",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/tramites.html": {

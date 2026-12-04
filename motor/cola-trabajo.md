@@ -14,6 +14,10 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios desde 2026-10-30): «asesoría paterna» 57 impr. pos. 20.7; «asesoría laboral paterna» 53 impr. pos. 20.0 · contacto.html · 2026-12-04 (sigue desde 2026-11-27)
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desde 2026-10-30): «291987 euros» 29 impr. pos. 11.6 · fr-succession-heritier-non-resident.html · 2026-12-04 (sigue desde 2026-11-27)
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Donación de padres a hijos en la Comunitat Valenciana (2026)», sin cambios desde 2026-10-30): «donaciones de padres a hijos en comunidad valenciana 2026» 26 impr. pos. 8.5 · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-04 (sigue desde 2026-11-27)
+- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261203 (antes: 20261005T100626Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html · Vigilancia del BOE run 47274748376 · 2026-12-04
+- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 47274748376 · 2026-12-04
+- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261203 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47274748376 · 2026-12-04
+- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 47274748376 · 2026-12-04
 
 ## 2026-12-03
 
