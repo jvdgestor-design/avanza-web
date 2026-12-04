@@ -379,3 +379,5 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-04 · `thevilahome.com` · X27 (ru) · https://www.thevilahome.com/blog/vender-piso-no-residente-retencion-3
 - 2026-12-04 · `luxorhaus.com` · X27 (ru) · https://luxorhaus.com/blog/vender-vivienda-no-residente-madrid
 - 2026-12-04 · `salamalegal.es` · X27 (ru) · https://salamalegal.es/impuesto-sobre-las-plusvalias-por-la-venta-de-propiedades-en-espana-como-se-calcula-y-como-reducirlo
+- 2026-12-04 · `vista-mundo.com` · X28 (es) · https://vista-mundo.com/es/blog/pensiones-reino-unido-espana-propiedad-sipp-qrops-trampa-fiscal-2026
+- 2026-12-04 · `smartcurrencyexchange.com` · X28 (es) · https://www.smartcurrencyexchange.com/news/retirement/retiring-in-spain-pension-planning/
