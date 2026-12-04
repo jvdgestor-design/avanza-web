@@ -1,4 +1,5 @@
-# Revisión de fondo contra el BOE (créditos de API, sin usos de Claude): para cada norma que la «Vigilancia
+# Revisión de fondo contra el BOE (desde el 25/11/2026 con el plan de Claude: Claude Code sin herramientas, secreto
+# CLAUDE_CODE_OAUTH_TOKEN; antes, créditos de API): para cada norma que la «Vigilancia
 # del BOE» da por actualizada, lee los artículos citados en el consolidado vigente y pide a Claude qué
 # afirmación de las páginas ya no casa. Informe en las anotaciones de cada trabajo.
 # A mano: gh workflow run boe-revision.yml --ref main -f normas="LIVA;Ley 13/1997"  (vacío = las pendientes)
@@ -84,8 +85,27 @@ jobs:
         norma: ${{ fromJson(needs.prepara.outputs.normas) }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
+        env:
+          GH_TOKEN: ""
+          VERSION: "2.1.332"
+          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
+          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
+          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
+          tar xzf c.tgz package/claude && rm c.tgz
+          "$d/package/claude" --version
+          "$d/package/claude" --help > ayuda.txt
+          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
+            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
+          done
+          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Páginas contra el texto vigente
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           NORMA: ${{ matrix.norma }}
         run: python3 .github/motor/boe_revisor.py --norma="$NORMA"

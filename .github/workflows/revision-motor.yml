@@ -1,5 +1,6 @@
 # Revisión del motor (11/11/2026, decisión de Jose): en cada PR de una rama claude/* a main, si cambia algo bajo
-# .github/, otro modelo (Sonnet, por la API de Claude) intenta tumbarlo; si no, sale bien sin llamar al modelo. El veredicto queda como estado del commit
+# .github/, otro modelo (Sonnet; desde el 25/11/2026 con el plan de Claude: Claude Code sin ninguna herramienta, secreto
+# CLAUDE_CODE_OAUTH_TOKEN) intenta tumbarlo; si no, sale bien sin llamar al modelo. El veredicto queda como estado del commit
 # «revision-motor», que no se puede borrar: primero «pending» y luego «success» o «failure», con el enlace a esta
 # ejecución. La fusión automática solo deja entrar un cambio del motor si todos los estados «revision-motor» de ese
 # commit acaban en «success», cada uno apuntando a una ejecución de ESTE flujo (pull_request_target, a la primera)
@@ -48,10 +49,27 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
         run: git -C main fetch -q origin "pull/$PR/head"
+      - name: Claude Code (versión fija, con su huella; sin guiones de instalación; nada de la rama)
+        env:
+          GH_TOKEN: ""
+          VERSION: "2.1.332"
+          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
+          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
+          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
+          tar xzf c.tgz package/claude && rm c.tgz
+          "$d/package/claude" --version
+          "$d/package/claude" --help > ayuda.txt
+          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
+            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
+          done
+          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Revisión adversarial del motor
         id: revision
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GH_TOKEN: ""
         run: |
           set +e
