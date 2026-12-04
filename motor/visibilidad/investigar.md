@@ -366,3 +366,16 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-11-18 · `xn--nuoasesores-2db.com` · X46 (fr) · https://www.xn--nuoasesores-2db.com/trabajadores-autonomos/nuevas-normas-de-cotizacion-de-autonomos-a-partir-de-2025/
 - 2026-11-18 · `boletinclaro.es` · X46 (fr) · https://boletinclaro.es/herramientas/tabla-cotizacion-autonomos-seguridad-social
 - 2026-11-18 · `agencianegociadora.com` · X46 (fr) · https://www.agencianegociadora.com/blog/cuota-de-autonomos-2026
+- 2026-12-04 · `flytorelocation.com` · X25 (de) · https://flytorelocation.com/es-es/vivienda-no-residente-espana-2026/
+- 2026-12-04 · `azurinvest.es` · X25 (de) · https://azurinvest.es/blog/impuestos-vender-casa-espana
+- 2026-12-04 · `inmohogaris.com` · X25 (de) · https://www.inmohogaris.com/guias/ganancia-patrimonial-venta-piso
+- 2026-12-04 · `diro.eu` · X25 (de) · https://diro.eu/de/immobilienverkauf-in-spanien-steuern-3-einbehalt-und-kommunale-wertzuwachssteuer
+- 2026-12-04 · `valenciamove.com` · X26 (fr) · https://valenciamove.com/fr/impot-non-residents-espagne/
+- 2026-12-04 · `spheremag.fr` · X26 (fr) · https://www.spheremag.fr/impot-immobilier-espagne-quel-impot-payer-en-cas-de-vente-de-bien-immobilier/
+- 2026-12-04 · `yald.es` · X26 (fr) · https://www.yald.es/en/tax/selling
+- 2026-12-04 · `tusimpuestos.org` · X27 (ru) · https://tusimpuestos.org/no-residentes/vender-vivienda-no-residente
+- 2026-12-04 · `solprop.es` · X27 (ru) · https://www.solprop.es/articulos/ganancia-patrimonial-no-residentes
+- 2026-12-04 · `precioviviendaalicante.es` · X27 (ru) · https://precioviviendaalicante.es/plusvalia-municipal-ganancia-patrimonial-vender-alicante/
+- 2026-12-04 · `thevilahome.com` · X27 (ru) · https://www.thevilahome.com/blog/vender-piso-no-residente-retencion-3
+- 2026-12-04 · `luxorhaus.com` · X27 (ru) · https://luxorhaus.com/blog/vender-vivienda-no-residente-madrid
+- 2026-12-04 · `salamalegal.es` · X27 (ru) · https://salamalegal.es/impuesto-sobre-las-plusvalias-por-la-venta-de-propiedades-en-espana-como-se-calcula-y-como-reducirlo
