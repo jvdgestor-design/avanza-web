@@ -1,6 +1,6 @@
-# Motor de visibilidad por API · 04/12/2026 12:13
+# Motor de visibilidad por API · 04/12/2026 20:40
 
-Gasto de hoy: 0 tokens · 0 búsquedas (topes 1500000 / 60).
+Gasto de hoy: 0 tokens · 0 búsquedas (topes 200000 / 60).
 
 Radar (indicador, Claude por API con búsqueda; no es la medición de la meta): 2 de 45 consultas citadas en su última tirada.
 
