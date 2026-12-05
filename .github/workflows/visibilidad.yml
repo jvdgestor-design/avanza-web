@@ -11,6 +11,10 @@ on:
     # Una pasada al día (Jose, 29/11): el plan lo comparte todo el despacho. 8:37 en Madrid en horario de invierno
     # (UTC+1); en verano, 9:37. Se mide una semana y Jose decide si se sube.
     - cron: "37 7 * * *"
+    # Respaldo (05/12/2026): ese día GitHub no lanzó la cita de las 8:37. Esta segunda hora (10:52 en invierno,
+    # 11:52 en verano) solo trabaja si hoy no hay aún radar en radar-plan.csv; si lo hay, acaba en segundos sin
+    # consumo. La misma comprobación vale para la de las 8:37 si GitHub la lanza tarde. A mano no se comprueba.
+    - cron: "52 9 * * *"
   workflow_dispatch:
     inputs:
       tarea:
@@ -35,7 +39,22 @@ jobs:
           git fetch origin datos-motor:datos-motor
           git worktree add datos datos-motor
           mkdir -p datos/motor/visibilidad
+      - name: ¿Ya hay radar hoy? (solo pasadas programadas)
+        id: hoy
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" != "schedule" ]; then echo "salta=no" >> "$GITHUB_OUTPUT"; echo "Pasada $EVENTO: trabaja"; exit 0; fi
+          if python3 .github/motor/radar_hoy.py datos/motor/visibilidad/radar-plan.csv; then
+            echo "salta=si" >> "$GITHUB_OUTPUT"
+            echo "### Motor de visibilidad: ya hay pasada correcta hoy; esta programada no hace nada" >> "$GITHUB_STEP_SUMMARY"
+          else
+            rc=$?
+            [ "$rc" -eq 1 ] || echo "::warning::radar_hoy.py salió con $rc; ante la duda, trabaja"
+            echo "salta=no" >> "$GITHUB_OUTPUT"
+          fi
       - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
+        if: steps.hoy.outputs.salta == 'no'
         env:
           GH_TOKEN: ""
           VERSION: "2.1.332"
@@ -53,6 +72,7 @@ jobs:
           done
           echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Visibilidad
+        if: steps.hoy.outputs.salta == 'no'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           AVANZA_TOPE_TOKENS: "200000"   # tope diario de tokens (todos los modelos, también el de la búsqueda)
@@ -69,7 +89,7 @@ jobs:
           fi
       - name: Guardar
         id: guardar
-        if: always()
+        if: always() && steps.hoy.outputs.salta != 'si'
         run: |
           cd datos
           # urgente.md y web.json los reaplica el paso siguiente sobre la versión remota: aquí se restauran
