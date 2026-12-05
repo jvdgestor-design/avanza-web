@@ -110,6 +110,38 @@ class SinCredito(unittest.TestCase):
         self.assertEqual(self.urgente().count(vis.AVISO_PREFIJO), 1)
         self.assertEqual(self.urgente().count(vis.AVISO_SIN_CREDITO), 1)
 
+    def test_401_con_la_frase_no_es_sin_credito(self):
+        # B1 del repaso del 02/12: solo un 400 invalid_request_error cuyo mensaje empieza por la frase es «sin crédito»
+        e = vis.Estado(os.path.join(self.carpeta, "estado.json"))
+        cuerpo = '{"type":"error","error":{"type":"authentication_error","message":"x: your credit balance is too low"}}'
+        with mock.patch.object(vis.urllib.request, "urlopen", side_effect=error_http(401, cuerpo)):
+            with self.assertRaises(RuntimeError) as cm:
+                vis.Claude("x", e).pide("m", "s", "u")
+        self.assertNotIsInstance(cm.exception, vis.SinSaldo)
+
+    def test_fallo_previo_no_se_oculta(self):
+        # B2: X07 falla por otro motivo y X08 por crédito, sin ninguna consulta buena: la ejecución sigue en rojo
+        llamadas = []
+
+        def respuesta(*a, **k):
+            llamadas.append(1)
+            if len(llamadas) == 1:
+                raise error_http(400, '{"type":"error","error":{"type":"invalid_request_error","message":"web search disabled"}}')
+            raise error_http(400, CUERPO)
+        with mock.patch.object(vis.urllib.request, "urlopen", side_effect=respuesta):
+            self.assertEqual(self.corre("radar"), 1)
+        self.assertIn("sin_credito", self.estado())
+
+    def test_aviso_se_reexporta_en_cada_ejecucion(self):
+        # B3: si el aviso de la primera ejecución no llegó a la rama, la segunda del mismo día vuelve a exportarlo
+        with mock.patch.object(vis.urllib.request, "urlopen", side_effect=sin_credito):
+            self.assertEqual(self.corre("radar"), 0)
+            os.remove(self.aviso)
+            self.assertEqual(self.corre("radar"), 0)
+        partes = open(self.aviso, encoding="utf-8").read().split("\n")
+        self.assertTrue(partes[1].startswith(vis.AVISO_SIN_CREDITO))
+        self.assertEqual(self.urgente().count(vis.AVISO_SIN_CREDITO), 1)
+
     def test_vuelve_el_credito_quita_la_marca(self):
         e = vis.Estado(os.path.join(self.carpeta, "estado.json"))
         e.d["sin_credito"] = {"desde": "2026-11-30 23:00"}

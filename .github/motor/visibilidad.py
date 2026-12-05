@@ -398,7 +398,13 @@ class Claude:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
                 cuerpo_err = e.read().decode('utf-8', 'replace')
-                if SIN_CREDITO_TEXTO in cuerpo_err.lower():
+                try:
+                    err = json.loads(cuerpo_err).get("error", {})
+                except (ValueError, AttributeError):
+                    err = {}
+                if (e.code == 400 and isinstance(err, dict)
+                        and err.get("type") == "invalid_request_error"
+                        and str(err.get("message", "")).strip().lower().startswith("your credit balance is too low")):
                     raise SinCredito("la API de Anthropic no tiene crédito (credit balance too low)")
                 msg = f"API {e.code}: {cuerpo_err[:300]}"
                 if e.code not in (429, 500, 502, 503, 529):
@@ -521,6 +527,9 @@ def radar(claude, estado, consultas, carpeta):
             bloques = claude.pide(REDACTOR, sistema, c["pregunta"], max_tokens=8000,
                                   herramientas=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 4}],
                                   busquedas=4)
+        except SinCredito as e:
+            e.fallo_radar_previo = bool(fallidas and not hechas)
+            raise
         except SinSaldo:
             raise
         except Exception as e:
@@ -892,7 +901,7 @@ def marca_sin_credito(estado, carpeta, e):
     anota("warning", f"Motor de visibilidad SIN CRÉDITO desde {marca['desde']}: {e}. No se reintenta; "
                      "recargar es decisión de Jose")
     resumen(f"- SIN CRÉDITO en la API desde {marca['desde']}: radar y producción no corren hasta que se recargue")
-    if "prueba" in carpeta or marca.get("aviso") == hoy:
+    if "prueba" in carpeta:
         return
     marca["aviso"] = hoy
     linea = (f"{AVISO_SIN_CREDITO}: la API de Anthropic contesta «credit balance too low» desde {marca['desde']}; "
@@ -957,6 +966,7 @@ def main():
                 anota("error", f"{p}: {type(e).__name__}: {una_linea(e)}")
                 fallo = True
     except SinCredito as e:
+        fallo = fallo or getattr(e, "fallo_radar_previo", False)
         marca_sin_credito(estado, a.datos, e)
     except SinSaldo as e:
         anota("warning", f"Motor de visibilidad parado: {e}")
