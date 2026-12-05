@@ -241,6 +241,10 @@
     d += '</ul>';
     d += '<p class="calc-pe">' + esc(rellena(T.r.pie, { fecha: fechaNorma(T, C) })) + '</p>';
     salida.innerHTML = d;
+    var presupuesto = $('calc-presupuesto-imputada');
+    if (r.supuesto === 'imputada' && presupuesto) {
+      salida.appendChild(presupuesto.content.cloneNode(true));
+    }
     salida.setAttribute('tabindex', '-1'); salida.focus();
   }
 
