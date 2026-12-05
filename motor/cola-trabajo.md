@@ -8,6 +8,9 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - MENCION-OK · mención nueva en www.comercioscomunitatvalenciana.com — datos sin fallos; enlaza a la web · www.comercioscomunitatvalenciana.com/va/productos/view/grupo-avanza-consultores/assessoria-fisca · 2026-12-05
 - GSC-NOINDEX · Google la ha sacado del índice · https://grupoavanzaconsultores.es/foreign-annuity-tax-spain.html · 2026-12-05
 - RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-05
+- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 47526627443 · 2026-12-05
+- NORMA · Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, buying-property-from-non-resident-spain.html, calculadora-modelo-210-no-residentes.html, certificado-residencia-fiscal- · Vigilancia del BOE run 47526627443 · 2026-12-05
+- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261204 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47526627443 · 2026-12-05
 
 ## 2026-12-04
 
