@@ -41,27 +41,20 @@
       var primero = $(r.errores[0].campo); if (primero) { primero.focus(); }
       return;
     }
-    var d = '<dl class="calc-dl">';
-    if (r.supuesto === 'imputada') {
-      d += fila(r.caso === 'sinCatastral' ? 'Valor tomado (mayor valor indicado)' : 'Valor catastral', C.formatoEuros(r.valorCents));
-      d += fila(r.anio >= 2023 ? 'Porcentaje aplicado (art. 85.1 y disposición adicional 55.ª, Ley 35/2006)' : 'Porcentaje aplicado (art. 85.1 Ley 35/2006)', r.porcentaje + ' %' + (r.caso === 'sinCatastral' ? ' sobre el 50 % del valor' : ''));
-      d += fila('Días a disposición', r.dias + ' de ' + r.diasAnio);
-      d += fila('Renta imputada del inmueble', C.formatoEuros(r.rentaCents));
-    } else {
-      d += fila('Ingresos íntegros', C.formatoEuros(r.ingresosCents));
-      d += fila('Gastos deducidos', C.formatoEuros(r.gastosAplicadosCents));
-      d += fila('Rendimiento (ingresos menos gastos)', C.formatoEuros(r.rendimientoCents));
-    }
-    d += fila('Titularidad', C.formatoPorcentaje(r.titularidadCentesimas));
-    d += fila('Base imponible de este titular', C.formatoEuros(r.baseCents));
-    d += fila('Tipo de gravamen (art. 25.1.a)', r.tipo + ' %');
-    d += '<div class="calc-total"><dt>Cuota orientativa de este titular</dt><dd>' + esc(C.formatoEuros(r.cuotaCents)) + '</dd></div></dl>';
+    var redondeo = Math.round(Number(r.cuotaCents) / 1000) * 10;
+    var aprox = redondeo < 10 ? 'menos de 10 €' : 'unos ' + String(redondeo).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
+    var d = '<dl class="calc-dl"><div class="calc-total"><dt>Cuota aproximada de este titular para ese año</dt><dd>' + esc(aprox) + '</dd></div></dl>';
     d += '<p><strong>Plazo de presentación:</strong> ' + esc(r.plazo.texto) + '. <span class="calc-pe">Según el ' + esc(r.plazo.articulo) + '.</span></p>';
     d += '<p class="calc-pe">La fecha indicada es la del plazo general. Consulte el calendario de la Agencia Tributaria para confirmar el último día de presentación.</p>';
     if (r.avisos.length) {
       d += '<ul class="calc-av">'; r.avisos.forEach(function (a) { d += '<li>' + esc(a) + '</li>'; }); d += '</ul>';
     }
-    d += '<p class="calc-pe">Resultado orientativo, calculado en su navegador con la norma leída el ' + esc(C.NORMA_LEIDA) + '. No sustituye a la declaración.</p>';
+    d += '<p><strong>Esta estimación no incluye:</strong></p><ul class="calc-av">'
+      + '<li>el recargo y los intereses si la declaración se presenta fuera de plazo;</li>'
+      + '<li>qué años siguen abiertos y cuáles ya no se le pueden exigir;</li>'
+      + '<li>las declaraciones de los demás titulares, si los hay;</li>'
+      + '<li>los cambios del valor catastral de un año a otro.</li></ul>';
+    d += '<p class="calc-pe">Estimación orientativa, calculada en su navegador con la norma leída el ' + esc(C.NORMA_LEIDA) + '. No sustituye a la declaración.</p>';
     salida.innerHTML = d;
     var presupuesto = $('calc-presupuesto-imputada');
     if (r.supuesto === 'imputada' && presupuesto) {

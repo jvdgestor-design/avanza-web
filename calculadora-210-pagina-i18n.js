@@ -69,7 +69,10 @@
         tipo: 'Tax rate (Art. 25.1.a)', cuota: 'Indicative tax for this owner', plazo: 'Filing deadline:',
         segun: 'Under {art}.',
         inhabil: 'The date shown is the general deadline. Check the Spanish Tax Agency’s calendar to confirm the final filing date.',
-        pie: 'Indicative result, calculated in your browser with the rules as read on {fecha}. It does not replace the tax return.'
+        aprox: 'Approximate tax for this owner for that year', unos: 'about €{x}', menos10: 'less than €10',
+        noInc: 'This estimate does not include:',
+        noIncLista: ['the surcharge and interest if the return is filed late;', 'which years are still open and which can no longer be claimed;', 'the returns of any other owners;', 'changes in the cadastral value from one year to the next.'],
+        pie: 'Indicative estimate, calculated in your browser with the rules as read on {fecha}. It does not replace the tax return.'
       },
       meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
       fecha: function (d, m, a, T) { return d + ' ' + T.meses[m - 1] + ' ' + a; },
@@ -141,7 +144,10 @@
         tipo: 'Steuersatz (Art. 25.1.a)', cuota: 'Unverbindlicher Steuerbetrag dieses Eigentümers', plazo: 'Abgabefrist:',
         segun: 'Nach {art}.',
         inhabil: 'Das angegebene Datum entspricht der allgemeinen Frist. Den letzten Abgabetag können Sie im Kalender der spanischen Steuerbehörde prüfen.',
-        pie: 'Unverbindliches Ergebnis, in Ihrem Browser berechnet, nach den am {fecha} gelesenen Vorschriften. Es ersetzt nicht die Steuererklärung.'
+        aprox: 'Ungefährer Steuerbetrag dieses Eigentümers für dieses Jahr', unos: 'etwa {x} €', menos10: 'weniger als 10 €',
+        noInc: 'Nicht in dieser Schätzung enthalten:',
+        noIncLista: ['der Zuschlag und die Zinsen, wenn die Erklärung verspätet eingereicht wird;', 'welche Jahre noch offen sind und welche nicht mehr verlangt werden können;', 'die Erklärungen weiterer Eigentümer, falls es sie gibt;', 'Änderungen des Katasterwerts von einem Jahr zum nächsten.'],
+        pie: 'Unverbindliche Schätzung, in Ihrem Browser berechnet, nach den am {fecha} gelesenen Vorschriften. Sie ersetzt nicht die Steuererklärung.'
       },
       fecha: function (d, m, a) { return (d < 10 ? '0' : '') + d + '.' + (m < 10 ? '0' : '') + m + '.' + a; },
       euros: function (ent, dec) { return ent.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec + ' €'; },
@@ -218,21 +224,10 @@
       var primero = $(r.errores[0].campo); if (primero) { primero.focus(); }
       return;
     }
-    var d = '<dl class="calc-dl">';
-    if (r.supuesto === 'imputada') {
-      d += fila(r.caso === 'sinCatastral' ? T.r.valorSin : T.r.valor, euros(T, r.valorCents));
-      d += fila(r.anio >= 2023 ? T.r.pctNuevo : T.r.pctAnt, T.pct(r.porcentaje.split(',')[0], r.porcentaje.split(',')[1] || '') + (r.caso === 'sinCatastral' ? T.r.sobre50 : ''));
-      d += fila(T.r.dias, r.dias + T.r.de + r.diasAnio);
-      d += fila(T.r.renta, euros(T, r.rentaCents));
-    } else {
-      d += fila(T.r.ingresos, euros(T, r.ingresosCents));
-      d += fila(T.r.gastos, euros(T, r.gastosAplicadosCents));
-      d += fila(T.r.rendimiento, euros(T, r.rendimientoCents));
-    }
-    d += fila(T.r.titularidad, porcentaje(T, r.titularidadCentesimas));
-    d += fila(T.r.base, euros(T, r.baseCents));
-    d += fila(T.r.tipo, T.pct(String(r.tipo), ''));
-    d += '<div class="calc-total"><dt>' + esc(T.r.cuota) + '</dt><dd>' + esc(euros(T, r.cuotaCents)) + '</dd></div></dl>';
+    var redondeo = Math.round(Number(r.cuotaCents) / 1000) * 10;
+    var miles = String(redondeo).replace(/\B(?=(\d{3})+(?!\d))/g, T === TXT.de ? '.' : ',');
+    var aprox = redondeo < 10 ? T.r.menos10 : rellena(T.r.unos, { x: miles });
+    var d = '<dl class="calc-dl"><div class="calc-total"><dt>' + esc(T.r.aprox) + '</dt><dd>' + esc(aprox) + '</dd></div></dl>';
     var p = textoPlazo(T, r.plazo);
     d += '<p><strong>' + esc(T.r.plazo) + '</strong> ' + esc(p.texto) + '. <span class="calc-pe">' + esc(rellena(T.r.segun, { art: p.articulo })) + '</span></p>';
     d += '<p class="calc-pe">' + esc(T.r.inhabil) + '</p>';
@@ -241,6 +236,9 @@
       r.avisos.forEach(function (a, i) { d += '<li>' + esc(textoAviso(T, (r.avisosCod || [])[i], a, C)) + '</li>'; });
       d += '</ul>';
     }
+    d += '<p><strong>' + esc(T.r.noInc) + '</strong></p><ul class="calc-av">';
+    T.r.noIncLista.forEach(function (x) { d += '<li>' + esc(x) + '</li>'; });
+    d += '</ul>';
     d += '<p class="calc-pe">' + esc(rellena(T.r.pie, { fecha: fechaNorma(T, C) })) + '</p>';
     salida.innerHTML = d;
     salida.setAttribute('tabindex', '-1'); salida.focus();
