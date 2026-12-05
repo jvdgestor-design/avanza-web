@@ -211,6 +211,19 @@
     };
   }
 
+  function calculaHorquillaImputada(entradas) {
+    var minimo = calculaImputada(Object.assign({}, entradas, { caso: 'revisado' }));
+    if (!minimo.ok) { return minimo; }
+    var maximo = calculaImputada(Object.assign({}, entradas, { caso: 'normal' }));
+    return {
+      ok: true, supuesto: 'imputada', minimoCents: minimo.cuotaCents, maximoCents: maximo.cuotaCents
+    };
+  }
+
+  function redondeaDecenas(centimos) {
+    return divRedondeo(centimos, 1000n) * 10n;
+  }
+
   function calculaAlquiler(e) {
     e = e || {};
     var errores = [], avisos = [], cods = [];
@@ -271,7 +284,8 @@
     residenciaEfectiva: residenciaEfectiva,
     ANIO_MIN: ANIO_MIN, ANIO_MAX: ANIO_MAX, NORMA_LEIDA: NORMA_LEIDA,
     desde2012: desde2012, preguntaRevision: preguntaRevision, aplica11: aplica11, LI_DESDE: LI_DESDE, esBisiesto: esBisiesto, diasDelAnio: diasDelAnio, leeDecimal: leeDecimal,
-    calculaImputada: calculaImputada, calculaAlquiler: calculaAlquiler,
+    calculaImputada: calculaImputada, calculaHorquillaImputada: calculaHorquillaImputada,
+    calculaAlquiler: calculaAlquiler, redondeaDecenas: redondeaDecenas,
     formatoEuros: formatoEuros, formatoPorcentaje: formatoPorcentaje
   };
 });
