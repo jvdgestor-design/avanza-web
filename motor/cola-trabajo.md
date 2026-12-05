@@ -1,7 +1,13 @@
-<!-- dia 2026-12-04 -->
+<!-- dia 2026-12-05 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-05
+
+- MENCION-OK · mención nueva en www.comercioscomunitatvalenciana.com — datos sin fallos; enlaza a la web · www.comercioscomunitatvalenciana.com/va/productos/view/grupo-avanza-consultores/assessoria-fisca · 2026-12-05
+- GSC-NOINDEX · Google la ha sacado del índice · https://grupoavanzaconsultores.es/foreign-annuity-tax-spain.html · 2026-12-05
+- RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-05
 
 ## 2026-12-04
 
@@ -29,23 +35,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 50 impr. pos. 24.2 · certificado-residencia-fiscal-espana.html · 2026-12-03
 - MOTOR · yandex sin servicio desde 2026-11-26: Yandex recrawl: HTTP 504 · indexa.py · 2026-12-03
 - RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex recrawl: HTTP 504); lo pendiente sigue en cola · yandex · 2026-12-03
-
-## 2026-12-02
-
-- CADUCADO · VENCIDO (30/11/2026): «Im Amtsblatt (BOE) war bis 30. November 2026 keine endgültige spanische Umsetzung oder endgültige Verordnung feststellbar.» · de-steuern-spanien-2027-nichtansaessige.html · 2026-12-02
-- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Real Decreto 1624/1992 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: gestoria-autonomos-valencia.html · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- NORMA · Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261201 (antes: 20260323T123132Z). Revisar contra el BOE: buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, fr-acheter-bien-immobilier-espagne.html · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Real Decreto 2064/1995 (BOE-A-1996-1579): fecha actualizada, 20261120 (antes: 20260715T081134Z). Revisar contra el BOE: alta-de-autonomo-en-valencia.html · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- NORMA · Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261201 (antes: 20261009T082721Z). Revisar contra el BOE: aplazar-una-deuda-con-hacienda.html, arraigo-residence-spain.html, asesoria-fiscal-valencia.html, asesoria-y-gestoria-en-burjassot.html, asesoria-y-gestoria-en-valencia.ht · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Real Decreto Legislativo 2/2004 = BOE-A-2004-4214 (BOE-A-2004-4214): fecha actualizada, 20261201 (antes: 20261007T094129Z). Revisar contra el BOE: asesoria-y-gestoria-en-burjassot.html, asesoria-y-gestoria-en-leliana.html, de-plusvalia-wertzuwachssteuer-nichtansaessige.html, de-steuern-spanien-2027- · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, amazon-kdp-impuestos-espana.html, arraigo-residence-spain.html, asesoria-y-gestoria-en-leliana.html, autonomo-extranjero-en-esp · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, asesoria-contable-valencia.html, beckham-law-spain-special-tax-regime.html, certificado-residencia-fiscal-espana.html, de-beckham · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · Ley 22/2009 = BOE-A-2009-20375 (BOE-A-2009-20375): fecha actualizada, 20261118 (antes: 20260626T073729Z). Revisar contra el BOE: asesoria-fiscal-valencia.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-erbschaft-schenkung-steuer-regionen-spanien.html, de-er · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · BOE-A-2014-12328: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- NORMA · BOE-A-2014-9626: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- NORMA · BOE-A-2015-10565: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- NORMA · BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02
-- NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 46767016696 · 2026-12-02 (sigue desde 2026-11-25)
-- MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-02
-- RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-02

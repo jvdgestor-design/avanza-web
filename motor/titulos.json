@@ -179,6 +179,11 @@
   "huella": "ceebf5d9cf66",
   "titulo": "Autónomo en dos países de la UE: A1 y residencia fiscal"
  },
+ "autonomo-registration-service-spain.html": {
+  "desde": "2026-12-04",
+  "huella": "589d257871d0",
+  "titulo": "Autónomo registration in Spain | Grupo Avanza"
+ },
  "aviso-legal.html": {
   "desde": "2026-10-30",
   "huella": "9d97e0af236f",
@@ -194,14 +199,19 @@
   "huella": "43b27032fb39",
   "titulo": "Beckham Law Spain: requirements and Modelo 149 application"
  },
+ "beckham-regime-application-service-spain.html": {
+  "desde": "2026-12-04",
+  "huella": "84cf94f833c3",
+  "titulo": "Beckham Law application in Spain | Grupo Avanza"
+ },
  "buying-property-from-non-resident-spain.html": {
   "desde": "2026-11-04",
   "huella": "e930d0e709ea",
   "titulo": "Buying from a non-resident in Spain: 3% and form 211"
  },
  "buying-property-spain-foreigner.html": {
-  "desde": "2026-10-30",
-  "huella": "1369c6110fb3",
+  "desde": "2026-12-05",
+  "huella": "08546570daf0",
   "titulo": "Buying property in Spain as a foreigner: taxes"
  },
  "calculadora-modelo-210-no-residentes.html": {
@@ -240,8 +250,8 @@
   "titulo": "Comprar a un no residente: retención 3 % y modelo 211"
  },
  "comprar-vivienda-en-espana-extranjero.html": {
-  "desde": "2026-10-30",
-  "huella": "eec532b502d3",
+  "desde": "2026-12-05",
+  "huella": "74aa5a67f421",
   "titulo": "Comprar vivienda en España siendo extranjero: impuestos"
  },
  "constitucion-de-sociedades-y-tramites.html": {
@@ -324,6 +334,11 @@
   "huella": "e81d9f8d7785",
   "titulo": "Erbschaftsteuer Spanien bei Wohnsitz in Spanien | Avanza"
  },
+ "de-erbschaftsteuer-service-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "9befa7e1fe6f",
+  "titulo": "Spanische Erbschaftsteuer erklären lassen | Grupo Avanza"
+ },
  "de-erste-steuererklaerung-spanien.html": {
   "desde": "2026-11-05",
   "huella": "d097f8303399",
@@ -389,6 +404,11 @@
   "huella": "d698e43ed1a4",
   "titulo": "Modelo-210-Rechner für Nichtansässige | Grupo Avanza"
  },
+ "de-modelo-210-service-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "6ecf503b5492",
+  "titulo": "Modelo 210 erstellen und einreichen lassen | Grupo Avanza"
+ },
  "de-modelo-720-auslandsvermoegen.html": {
   "desde": "2026-10-30",
   "huella": "93f60cda9fc6",
@@ -414,6 +434,26 @@
   "huella": "2d8da8bab936",
   "titulo": "Selbständig in Spanien als Autónomo | Grupo Avanza"
  },
+ "de-service-autonomo-anmeldung-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "2f21d7a5b799",
+  "titulo": "Anmeldung als Autónomo in Spanien | Grupo Avanza"
+ },
+ "de-service-beckham-regelung-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "be5966b09cd9",
+  "titulo": "Antrag auf die Beckham-Regelung in Spanien | Grupo Avanza"
+ },
+ "de-service-immobilienverkauf-nichtansaessige-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "3219ab3895e5",
+  "titulo": "Immobilienverkauf in Spanien aus dem Ausland | Grupo Avanza"
+ },
+ "de-service-steueransaessigkeit-spanien.html": {
+  "desde": "2026-12-04",
+  "huella": "9c7c6e8f36ac",
+  "titulo": "Steuerliche Ansässigkeit bei Zu- und Wegzug | Grupo Avanza"
+ },
  "de-sl-gruenden-spanien-auslaender.html": {
   "desde": "2026-11-07",
   "huella": "09b3aff4312b",
@@ -423,6 +463,11 @@
   "desde": "2026-10-30",
   "huella": "3f34632fb3e8",
   "titulo": "Steuerliche Ansässigkeit beim Umzug nach Spanien"
+ },
+ "de-steuererklaerung-spanien-deutsche-rentner-service.html": {
+  "desde": "2026-12-04",
+  "huella": "d937bf48a113",
+  "titulo": "Steuererklärung Spanien für deutsche Rentner | Grupo Avanza"
  },
  "de-steuern-spanien-2027-nichtansaessige.html": {
   "desde": "2026-12-01",
@@ -503,6 +548,11 @@
   "desde": "2026-11-26",
   "huella": "236d0dfec16f",
   "titulo": "Foreign annuity tax in Spain | Grupo Avanza"
+ },
+ "foreign-pension-tax-return-service-spain.html": {
+  "desde": "2026-12-04",
+  "huella": "29df5d92fe07",
+  "titulo": "Foreign pension tax return in Spain | Grupo Avanza"
  },
  "form-720-spain-assets-abroad.html": {
   "desde": "2026-10-30",
@@ -658,6 +708,41 @@
   "desde": "2026-10-30",
   "huella": "33b9166b870f",
   "titulo": "Retraite italienne et résidence en Espagne"
+ },
+ "fr-service-declaration-pension-etrangere-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "3ff1dfd32830",
+  "titulo": "Déclarer une pension étrangère en Espagne | Grupo Avanza"
+ },
+ "fr-service-declaration-succession-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "f1b4f937aa49",
+  "titulo": "Confier sa déclaration de succession en Espagne | Avanza"
+ },
+ "fr-service-inscription-autonomo-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "47fddc30f993",
+  "titulo": "Inscription comme autónomo en Espagne | Grupo Avanza"
+ },
+ "fr-service-modele-210-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "5ad94668aa33",
+  "titulo": "Faire préparer et déposer le Modelo 210 | Grupo Avanza"
+ },
+ "fr-service-regime-impatries-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "e7caf01818d0",
+  "titulo": "Demande du régime des impatriés en Espagne | Grupo Avanza"
+ },
+ "fr-service-residence-fiscale-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "3a0d0e04a2c3",
+  "titulo": "Résidence fiscale en Espagne : arrivée et départ"
+ },
+ "fr-service-vente-immobiliere-non-resident-espagne.html": {
+  "desde": "2026-12-04",
+  "huella": "ece3c02f8f88",
+  "titulo": "Vente en Espagne par un non-résident | Grupo Avanza"
  },
  "fr-succession-heritier-non-resident.html": {
   "desde": "2026-10-30",
@@ -889,6 +974,11 @@
   "huella": "3420e7086074",
   "titulo": "Política de privacidad | Grupo Avanza Consultores"
  },
+ "property-sale-tax-service-non-residents-spain.html": {
+  "desde": "2026-12-04",
+  "huella": "ef16b72c6955",
+  "titulo": "Property sale tax service for non-residents | Grupo Avanza"
+ },
  "reagrupacion-familiar-espana.html": {
   "desde": "2026-10-30",
   "huella": "c3e6cd995022",
@@ -1040,8 +1130,8 @@
   "titulo": "Plusvalía в Испании для нерезидента: продажа, наследство"
  },
  "ru-pokupka-nedvizhimosti-inostranec.html": {
-  "desde": "2026-10-30",
-  "huella": "6b48992ab787",
+  "desde": "2026-12-05",
+  "huella": "9cb0543be92e",
   "titulo": "Покупка жилья в Испании иностранцем: налоги"
  },
  "ru-prodazha-nedvizhimosti-nerezident.html": {
@@ -1078,6 +1168,26 @@
   "desde": "2026-10-30",
   "huella": "71db3437c4a7",
   "titulo": "Привести налоги в порядок в Испании | Grupo Avanza"
+ },
+ "ru-usluga-model-210-nerezidenty.html": {
+  "desde": "2026-12-04",
+  "huella": "c303783aec09",
+  "titulo": "Подготовка декларации Modelo 210 в Испании | Grupo Avanza"
+ },
+ "ru-usluga-nalog-na-nasledstvo-ispaniya.html": {
+  "desde": "2026-12-04",
+  "huella": "5e4fbf136978",
+  "titulo": "Декларация по налогу на наследство в Испании | Grupo Avanza"
+ },
+ "ru-usluga-nalogovoe-rezidentstvo-ispaniya.html": {
+  "desde": "2026-12-04",
+  "huella": "9adf2142d56f",
+  "titulo": "Налоговое резидентство при переезде в Испанию | Grupo Avanza"
+ },
+ "ru-usluga-prodazha-nedvizhimosti-nerezident.html": {
+  "desde": "2026-12-04",
+  "huella": "6e598542efa3",
+  "titulo": "Налог при продаже жилья нерезидентом | Grupo Avanza"
  },
  "ru-vnzh-semya-grazhdanina-ispanii.html": {
   "desde": "2026-10-27",
@@ -1119,15 +1229,30 @@
   "huella": "08a2fbdef56e",
   "titulo": "Spanish gift tax return service in English | Grupo Avanza"
  },
+ "spanish-inheritance-tax-service-non-resident-heirs.html": {
+  "desde": "2026-12-04",
+  "huella": "3c29ba038248",
+  "titulo": "Inheritance tax service for heirs abroad | Grupo Avanza"
+ },
  "spanish-nationality-by-residence.html": {
   "desde": "2026-10-30",
   "huella": "47b0825656ed",
   "titulo": "Spanish nationality by residence and tax | Grupo Avanza"
  },
+ "spanish-sl-setup-service-for-foreigners.html": {
+  "desde": "2026-12-04",
+  "huella": "d2644e87a023",
+  "titulo": "Spanish SL setup for foreign founders | Grupo Avanza"
+ },
  "spanish-tax-residence-certificate.html": {
   "desde": "2026-11-05",
   "huella": "d31e13444a71",
   "titulo": "Tax certificate in Spain: tax residence and foreign forms"
+ },
+ "spanish-tax-residence-service.html": {
+  "desde": "2026-12-04",
+  "huella": "efb69069412f",
+  "titulo": "Spanish tax residence service for moves | Grupo Avanza"
  },
  "tax-representative-spain-non-resident.html": {
   "desde": "2026-11-04",
