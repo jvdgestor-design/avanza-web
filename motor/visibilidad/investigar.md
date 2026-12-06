@@ -397,3 +397,10 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-05 · `bensaid-avocats.fr` · X31 (fr) · https://www.bensaid-avocats.fr/convention-fiscale-france-espagne/
 - 2026-12-05 · `alexis-germe-avocat.com` · X31 (fr) · https://www.alexis-germe-avocat.com/bordeaux/convention-fiscale-france-espagne/
 - 2026-12-05 · `kohenavocats.com` · X31 (fr) · https://kohenavocats.com/es/pension-privada-complementaria-francia-viviendo-espana-donde-tributa-retencion-convenio-reclamar/
+- 2026-12-06 · `impatriados.com` · X33 (es) · https://impatriados.com/modelo-149-ley-beckham-aeat-plazos-documentacion/
+- 2026-12-06 · `ustaxconsultants.es` · X34 (en) · https://ustaxconsultants.es/spains-beckham-law-special-impatriate-regime/
+- 2026-12-06 · `beckhamlaw.eu` · X34 (en) · https://beckhamlaw.eu/
+- 2026-12-06 · `asesorlex.com` · X34 (en) · https://www.asesorlex.com/blog/793-regimen-de-impatriados-en-el-irpf.html
+- 2026-12-06 · `accessfinancial.com` · X35 (de) · https://accessfinancial.com/de/glossar/beckham-law/
+- 2026-12-06 · `fiscalify.es` · X35 (de) · https://fiscalify.es/ley-beckham
+- 2026-12-06 · `taxencadenado.com` · X35 (de) · https://taxencadenado.com/blog/fiscalidad-espana/ley-beckham-espana-requisitos
