@@ -215,8 +215,8 @@
   "titulo": "Buying property in Spain as a foreigner: taxes"
  },
  "calculadora-modelo-210-no-residentes.html": {
-  "desde": "2026-11-16",
-  "huella": "f97c3af416a0",
+  "desde": "2026-12-06",
+  "huella": "ae2f658de0c4",
   "titulo": "Calculadora orientativa del modelo 210 para no residentes"
  },
  "calendario-fiscal.html": {
@@ -400,14 +400,14 @@
   "titulo": "Modelo 210: spanische Steuern für Nichtansässige"
  },
  "de-modelo-210-rechner-nichtansaessige.html": {
-  "desde": "2026-11-29",
-  "huella": "d698e43ed1a4",
+  "desde": "2026-12-06",
+  "huella": "e91e4ba16c22",
   "titulo": "Modelo-210-Rechner für Nichtansässige | Grupo Avanza"
  },
  "de-modelo-210-service-spanien.html": {
-  "desde": "2026-12-04",
-  "huella": "6ecf503b5492",
-  "titulo": "Modelo 210 erstellen und einreichen lassen | Grupo Avanza"
+  "desde": "2026-12-06",
+  "huella": "67d9cfa99c5f",
+  "titulo": "Modelo 210 in Spanien einreichen lassen | Grupo Avanza"
  },
  "de-modelo-720-auslandsvermoegen.html": {
   "desde": "2026-10-30",
@@ -865,14 +865,14 @@
   "titulo": "Long-term residence in Spain: your taxes | Grupo Avanza"
  },
  "modelo-210-calculator-non-residents-spain.html": {
-  "desde": "2026-11-29",
-  "huella": "053f0526b070",
+  "desde": "2026-12-06",
+  "huella": "5f4bb3963a3d",
   "titulo": "Modelo 210 calculator for non-residents | Grupo Avanza"
  },
  "modelo-210-filing-service-spain.html": {
-  "desde": "2026-11-20",
-  "huella": "71521813f075",
-  "titulo": "Modelo 210 filing service for non-residents | Grupo Avanza"
+  "desde": "2026-12-06",
+  "huella": "75da31f91803",
+  "titulo": "File Modelo 210 in Spain from abroad | Grupo Avanza"
  },
  "modelo-210-no-residentes.html": {
   "desde": "2026-10-30",
@@ -1230,9 +1230,9 @@
   "titulo": "Spanish gift tax return service in English | Grupo Avanza"
  },
  "spanish-inheritance-tax-service-non-resident-heirs.html": {
-  "desde": "2026-12-04",
-  "huella": "3c29ba038248",
-  "titulo": "Inheritance tax service for heirs abroad | Grupo Avanza"
+  "desde": "2026-12-06",
+  "huella": "3611c0fcfb57",
+  "titulo": "File Spanish inheritance tax from abroad | Grupo Avanza"
  },
  "spanish-nationality-by-residence.html": {
   "desde": "2026-10-30",

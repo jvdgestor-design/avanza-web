@@ -1,7 +1,11 @@
-<!-- dia 2026-12-05 -->
+<!-- dia 2026-12-06 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-06
+
+(nada nuevo)
 
 ## 2026-12-05
 
@@ -27,14 +31,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 47274748376 · 2026-12-04
 - NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261203 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47274748376 · 2026-12-04
 - NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 47274748376 · 2026-12-04
-
-## 2026-12-03
-
-- NORMA · Ley 10/2010 = BOE-A-2010-6737 (BOE-A-2010-6737): fecha actualizada, 20261126 (antes: 20261022T114937Z). Revisar contra el BOE: constitucion-sociedad-limitada-extranjero-espana.html, de-sl-gruenden-spanien-auslaender.html, fr-creer-sl-espagne-etranger.html, ru-sozdanie-sl-ispaniya-inostranec.html, se · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
-- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261126 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
-- NORMA · BOE-A-2020-4859: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 47034233358 · 2026-12-03 (sigue desde 2026-11-26)
-- GSC-SIN-INDEXAR · 3 de 203 URL del sitemap sin indexar en Google: buying-property-from-non-resident-spain.html, accounting-tax-service-spain.html, modelo-210-filing-service-spain.html · Search Console · 2026-12-03 (sigue desde 2026-11-05)
-- GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 55 impr. pos. 19.8; «certificate of fiscal residence spain» 34 impr. pos. 22.6; «fiscal residence certificate spain» 27 impr. pos · spanish-tax-residence-certificate.html · 2026-12-03
-- GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 50 impr. pos. 24.2 · certificado-residencia-fiscal-espana.html · 2026-12-03
-- MOTOR · yandex sin servicio desde 2026-11-26: Yandex recrawl: HTTP 504 · indexa.py · 2026-12-03
-- RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex recrawl: HTTP 504); lo pendiente sigue en cola · yandex · 2026-12-03
