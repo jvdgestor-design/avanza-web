@@ -5,7 +5,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 
 ## 2026-12-06
 
-(nada nuevo)
+- NORMA · Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, buying-property-from-non-resident-spain.html, certificado-residencia-fiscal-espana.html, comprar-inmueble-a-no-resident · Vigilancia del BOE run 47657865115 · 2026-12-06
 
 ## 2026-12-05
 
