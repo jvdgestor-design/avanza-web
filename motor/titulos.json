@@ -9,6 +9,11 @@
   "huella": "e9a2b7732017",
   "titulo": "Accounting and tax services in Spain | Grupo Avanza"
  },
+ "alicante-costa-blanca-property-tax-service.html": {
+  "desde": "2026-12-06",
+  "huella": "6408250137e4",
+  "titulo": "Alicante and Costa Blanca property tax for non-residents | Grupo Avanza"
+ },
  "alquiler-vivienda-espana-no-residente.html": {
   "desde": "2026-11-04",
   "huella": "77ea0a22e2fa",
@@ -449,6 +454,11 @@
   "huella": "3219ab3895e5",
   "titulo": "Immobilienverkauf in Spanien aus dem Ausland | Grupo Avanza"
  },
+ "de-service-schenkungsteuer-spanien.html": {
+  "desde": "2026-12-06",
+  "huella": "c3133ce5aaf0",
+  "titulo": "Schenkungsteuererklärung in Spanien auf Deutsch | Avanza"
+ },
  "de-service-steueransaessigkeit-spanien.html": {
   "desde": "2026-12-04",
   "huella": "9c7c6e8f36ac",
@@ -708,6 +718,11 @@
   "desde": "2026-10-30",
   "huella": "33b9166b870f",
   "titulo": "Retraite italienne et résidence en Espagne"
+ },
+ "fr-service-declaration-donation-espagne.html": {
+  "desde": "2026-12-06",
+  "huella": "04039b02dbe1",
+  "titulo": "Déclaration de donation en Espagne en français | Avanza"
  },
  "fr-service-declaration-pension-etrangere-espagne.html": {
   "desde": "2026-12-04",
