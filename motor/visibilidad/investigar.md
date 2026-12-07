@@ -419,3 +419,15 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-07 · `neoretos.com` · X38 (es) · https://www.neoretos.com/es/post/crear-una-sociedad-en-espa%C3%B1a
 - 2026-12-07 · `macrosuma.es` · X38 (es) · https://www.macrosuma.es/post/constituir-una-sociedad-en-espana-siendo-no-residente
 - 2026-12-07 · `asesor.legal` · X38 (es) · https://asesor.legal/constituir-una-sociedad-en-espana-si-eres-extranjero-pasos-legales-y-errores-comunes-2026/
+- 2026-12-08 · `guiajuridica.es` · X39 (en) · https://guiajuridica.es/crear-sl-espana/
+- 2026-12-08 · `vbilc.com` · X39 (en) · https://vbilc.com/how-to-create-a-company-in-spain-as-a-non-resident-foreigner-complete-guide-2025/
+- 2026-12-08 · `slideshare.net` · X39 (en) · https://www.slideshare.net/slideshow/create-sl-in-spain/25017537
+- 2026-12-08 · `pomogator.eu` · X40 (de) · https://pomogator.eu/es/espana/negocio/constitucion-sl/
+- 2026-12-08 · `seguassessors.com` · X40 (de) · https://seguassessors.com/crear-empresa-2026/
+- 2026-12-08 · `spainassist.com` · X40 (de) · https://spainassist.com/firmengruendung/
+- 2026-12-08 · `rb-abogados.eu` · X40 (de) · https://rb-abogados.eu/services/firmengruendung-in-spanien/
+- 2026-12-08 · `gruendungskanzlei.eu` · X40 (de) · https://gruendungskanzlei.eu/firmengruendung-spanien
+- 2026-12-08 · `fljordan.es` · X41 (fr) · https://fljordan.es/fr/guide-3-business-setup.html
+- 2026-12-08 · `immobilierespagne.com` · X41 (fr) · https://immobilierespagne.com/comment-creer-une-entreprise-en-espagne/
+- 2026-12-08 · `bca-advisers.com` · X41 (fr) · http://bca-advisers.com/creation-entreprise-espagne
+- 2026-12-08 · `ounti.com` · X41 (fr) · https://ounti.com/es/blog/sociedad-limitada-4
