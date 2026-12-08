@@ -277,7 +277,7 @@
   </div>
   <div class="field">
     <label for="f-caso">¿Qué trámite o consulta necesitas?</label>
-    <textarea id="f-caso" name="caso" rows="4" required placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
+    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">¿Cómo nos has conocido? <span class="field__opc">(opcional)</span></label>
@@ -297,50 +297,8 @@
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>Esta consulta ya nos ha llegado (referencia <span data-envio-ref></span>). No hace falta enviarla otra vez. Si quieres preguntar otra cosa, cambia el texto y envíala.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>No podemos confirmar la recepción de tu consulta. Tu texto sigue en el formulario. Antes de repetir el envío, escríbenos por <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> o por <a href="mailto:avanza@grupoavanzaconsultores.es">correo electrónico</a>.</p>
+  <p class="form__nota" data-validacion-error role="alert" tabindex="-1" hidden></p>
 </form>
-<script>
-(function(){
-  if (window.__avanzaPortada) return; window.__avanzaPortada = 1;
-  document.addEventListener('submit', function(e){
-    if (window.__avanzaEnvio) return;
-    var f = e.target;
-    if (!f || !f.classList || !f.classList.contains('form')) return;
-    if (!window.fetch || !window.URLSearchParams || !window.FormData) return;
-    if (f.action.indexOf('script.google.com') === -1) return;
-    e.preventDefault();
-    if (f.getAttribute('aria-busy') === 'true') return;
-    f.setAttribute('aria-busy', 'true');
-    var b = f.querySelector('button[type=submit]');
-    var textoBoton = b ? b.textContent : '';
-    var aviso = f.querySelector('[data-envio-error]');
-    if (aviso) aviso.hidden = true;
-    if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
-    var datos = new FormData(f);
-    var origen = datos.get('origen') || 'sin indicar';
-    datos.set('pagina', window.location.pathname);
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + ' · Nos conoció por: ' + origen + ']');
-    var cuerpo = new URLSearchParams(datos);
-    var finalizado = false;
-    function mostrarAviso(){
-      if (finalizado) return;
-      finalizado = true;
-      clearTimeout(espera);
-      f.removeAttribute('aria-busy');
-      if (b) { b.disabled = false; b.textContent = textoBoton; }
-      if (aviso) { aviso.hidden = false; aviso.focus(); }
-    }
-    var espera = setTimeout(mostrarAviso, 20000);
-    fetch(f.action, { method: 'POST', mode: 'no-cors', body: cuerpo })
-      .then(function(){
-        if (finalizado) return;
-        finalizado = true;
-        clearTimeout(espera);
-        window.location.href = 'gracias.html';
-      })
-      .catch(mostrarAviso);
-  });
-})();
-</script>
     </div>
   </div>
 </section>
@@ -413,6 +371,7 @@
 </script>
 <script>(function(){var h=document.querySelector(".hero__logo"),t=document.querySelector(".trust");if(h){var d=document.createElement("div");d.className="marca";d.innerHTML='<img src="img/logo-avanza.svg" alt="Grupo Avanza Consultores" width="227" height="283">';h.insertBefore(d,h.firstChild);}if(h&&t)h.appendChild(t);})();</script>
 <script src="medicion-consentimiento.js"></script>
-<script src="envio-consulta-es.js" data-solo-perfil></script>
+<script src="validar-consulta.js"></script>
+<script src="envio-consulta-es.js"></script>
 </body>
 </html>
