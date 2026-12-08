@@ -6,7 +6,8 @@
 <title>Immobilien und Erbschaft in Alicante | Grupo Avanza</title>
 <meta name="description" content="Steuerliche Hilfe für Eigentümer und Erben mit Wohnsitz im Ausland. Für Immobilien in Alicante und an der Costa Blanca. Schriftlich auf Deutsch aus Paterna.">
 <link rel="canonical" href="https://grupoavanzaconsultores.es/de-steuerberatung-immobilien-alicante-costa-blanca.html">
-<link rel="alternate" hreflang="de" href="https://grupoavanzaconsultores.es/alicante-costa-blanca-property-tax-service.html">
+<link rel="alternate" hreflang="en" href="https://grupoavanzaconsultores.es/alicante-costa-blanca-property-tax-service.html">
+<link rel="alternate" hreflang="de" href="https://grupoavanzaconsultores.es/de-steuerberatung-immobilien-alicante-costa-blanca.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#1F3763">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -106,6 +107,40 @@
     <div class="foot__legal"><div>© 2026 Grupo Avanza Consultores</div><div><a href="de-impressum.html">Impressum</a> · <a href="de-datenschutz.html">Datenschutz</a> · <a href="de-cookies.html">Cookies</a></div></div>
   </div>
 </footer>
+<script>
+(function(){
+  var d=document.documentElement;
+  var mq=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var tb=document.getElementById('topbar');
+  if(tb){
+    var onScroll=function(){ tb.classList.toggle('is-stuck', window.scrollY>8); };
+    onScroll(); window.addEventListener('scroll',onScroll,{passive:true});
+  }
+  var bt=document.querySelector('.navtoggle'), nv=document.getElementById('topnav');
+  if(bt&&nv){
+    d.classList.add('js-nav');
+    bt.addEventListener('click',function(){
+      var open=bt.getAttribute('aria-expanded')==='true';
+      bt.setAttribute('aria-expanded', String(!open));
+      nv.classList.toggle('is-open', !open);
+      bt.setAttribute('aria-label', open ? 'Menü öffnen' : 'Menü schließen');
+    });
+    nv.addEventListener('click',function(e){
+      if(e.target.tagName==='A'){ bt.setAttribute('aria-expanded','false'); bt.setAttribute('aria-label', "Menü öffnen"); nv.classList.remove('is-open'); }
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&nv.classList.contains('is-open')){ bt.setAttribute('aria-expanded','false'); bt.setAttribute('aria-label', "Menü öffnen"); nv.classList.remove('is-open'); bt.focus(); }
+    });
+  }
+  if(mq.matches || !('IntersectionObserver' in window)) return;
+  d.classList.add('js-reveal');
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{rootMargin:'0px 0px -8% 0px', threshold:0.08});
+  document.querySelectorAll('.band, .trust > div, .card, .step, .guias li, .creds li').forEach(function(el){ el.classList.add('rv'); io.observe(el); });
+})();
+</script>
+
 <script>(function(){var h=document.querySelector(".hero__logo");if(h){var d=document.createElement("div");d.className="marca";d.innerHTML='<img src="img/logo-avanza.svg" alt="Grupo Avanza Consultores" width="227" height="283">';h.insertBefore(d,h.firstChild);}})();</script>
 </body>
 </html>
