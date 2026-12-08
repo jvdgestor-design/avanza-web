@@ -21,6 +21,10 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · vence en 23 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-08 (sigue desde 2026-12-01)
 - CADUCADO · vence en 23 días (31/12/2026): «использовалась в экономической деятельности, декларация за этот год подаётся не позднее 31 декабря 2026 года (ст.» · ru.html · 2026-12-08 (sigue desde 2026-12-01)
 - CADUCADO · vence en 23 días (31/12/2026): «de esta causa de disolución, hasta el cierre del ejercicio que se inicie en 2026: el 31 de diciembre de 2026 si el ejercicio coincide con el año natural (artículo 30 del Real Decreto-ley 7» · sl-con-perdidas-causa-de-disolucion.html · 2026-12-08 (sigue desde 2026-12-01)
+- CADUCADO · vence en 23 días (31/12/2026): «fiktive Einkünfte anzusetzen sind, endet die Frist für Abgabe und Zahlung für 2025 am 31. Dezember 2026.» · de-modelo-210-service-spanien.html · 2026-12-08
+- CADUCADO · vence en 23 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income applies to your Spanish property.» · modelo-210-filing-service-spain.html · 2026-12-08
+- YANDEX-ENVIO · 16 URL en la cola de recrawl; quedan 217 pendientes · Yandex Webmaster · 2026-12-08
+- RESUELTO · ya no aparece (MOTOR): yandex sin servicio desde 2026-11-26: Yandex: sin respuesta en 120 s · yandex · 2026-12-08
 
 ## 2026-12-07
 
