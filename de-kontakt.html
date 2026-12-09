@@ -59,6 +59,10 @@
       <option value="Otro">Sonstiges</option>
     </select>
   </div>
+  <div class="field" style="flex-direction:row;align-items:flex-start;gap:10px">
+    <input id="f-colab" type="checkbox" style="width:auto;flex:none;margin:3px 0 0;padding:0">
+    <label for="f-colab" style="font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink-soft)">Falls ich über den Link einer Partner-Website gekommen bin, bin ich einverstanden, dass der Name dieser Website vermerkt wird, damit ihre Provision gezahlt werden kann.</label>
+  </div>
   <div class="form__pie">
     <button class="btn btn--primary" type="submit">Anfrage senden</button>
     <p class="form__nota">Ihre Anfrage wird persönlich beantwortet. Ihre Daten verwenden wir zur Bearbeitung Ihrer Anfrage und, falls Sie es angeben, um zu erfahren, wie Sie uns gefunden haben; kommen Sie über eine unserer Anzeigen, wird auch das vermerkt: <a href="de-datenschutz.html">Datenschutzerklärung</a>.</p>
@@ -164,7 +168,18 @@
         if (conocio) datos.set('como_nos_conocio', conocio);
       }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    // Enlace de una web colaboradora (convenio con Compare Expat Money, 12/2026): solo se lee la marca del enlace
+    // si la persona marca la casilla de consentimiento (LSSI art. 22.2); si no la marca, no se lee ni se envía.
+    var colaborador = '';
+    try {
+      var casillaColab = document.getElementById('f-colab');
+      var qc = (casillaColab && casillaColab.checked) ? new URLSearchParams(window.location.search) : null;
+      if (qc && qc.get('origen') !== 'anuncio' && qc.get('utm_source') === 'compareexpatmoney') {
+        colaborador = ' · Enlace de colaborador: Compare Expat Money';
+        datos.set('utm_source', 'compareexpatmoney');
+      }
+    } catch (err) {}
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;

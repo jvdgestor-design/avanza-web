@@ -93,7 +93,18 @@
         if (conocio) datos.set('como_nos_conocio', conocio);
       }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    // Enlace de una web colaboradora (convenio con Compare Expat Money, 12/2026): solo se lee la marca del enlace
+    // si la persona marca la casilla de consentimiento (LSSI art. 22.2); si no la marca, no se lee ni se envía.
+    var colaborador = '';
+    try {
+      var casillaColab = document.getElementById('f-colab');
+      var qc = (casillaColab && casillaColab.checked) ? new URLSearchParams(window.location.search) : null;
+      if (qc && qc.get('origen') !== 'anuncio' && qc.get('utm_source') === 'compareexpatmoney') {
+        colaborador = ' · Enlace de colaborador: Compare Expat Money';
+        datos.set('utm_source', 'compareexpatmoney');
+      }
+    } catch (err) {}
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
