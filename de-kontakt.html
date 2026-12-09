@@ -105,7 +105,8 @@
   if (!leerEnvio()) guardarEnvio({ id: nuevaClave(), h: '' });
   // Quien llega por el enlace de Compare Expat Money encuentra marcada esa opción; puede cambiarla.
   try {
-    if (new URLSearchParams(window.location.search).get('utm_source') === 'compareexpatmoney') {
+    var qp = new URLSearchParams(window.location.search);
+    if (qp.get('origen') !== 'anuncio' && qp.get('utm_source') === 'compareexpatmoney') {
       var selOrigen = document.getElementById('f-origen');
       if (selOrigen && !selOrigen.value) selOrigen.value = 'Compare Expat Money';
     }
