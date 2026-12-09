@@ -14,6 +14,9 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-12-02)
 - NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
 - YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 67 pendientes · Yandex Webmaster · 2026-12-09
+- CADUCADO · vence en 22 días (31/12/2026): «Hasta el 31 de diciembre de 2026.» · modelo-210-no-residentes.html · 2026-12-09
+- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261209 (antes: 20261005T100626Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html · Vigilancia del BOE run 48373614652 · 2026-12-09
+- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261209 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 48373614652 · 2026-12-09
 
 ## 2026-12-08
 

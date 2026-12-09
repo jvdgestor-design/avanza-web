@@ -220,8 +220,8 @@
   "titulo": "Buying property in Spain as a foreigner: taxes"
  },
  "calculadora-modelo-210-no-residentes.html": {
-  "desde": "2026-12-06",
-  "huella": "ae2f658de0c4",
+  "desde": "2026-12-09",
+  "huella": "95a4b19c4fad",
   "titulo": "Calculadora orientativa del modelo 210 para no residentes"
  },
  "calendario-fiscal.html": {
@@ -230,9 +230,9 @@
   "titulo": "Calendario fiscal de autónomos y empresas | Grupo Avanza"
  },
  "cambiar-de-asesoria.html": {
-  "desde": "2026-10-30",
-  "huella": "7ab042ded1d0",
-  "titulo": "Cambiar de gestoría o asesoría | Autónomos y pymes"
+  "desde": "2026-12-09",
+  "huella": "5871cab323c1",
+  "titulo": "Cambiar de asesoría o gestoría siendo autónomo | Grupo Avanza"
  },
  "capitalizar-el-paro-pago-unico.html": {
   "desde": "2026-10-30",
@@ -750,9 +750,9 @@
   "titulo": "Inscription comme autónomo en Espagne | Grupo Avanza"
  },
  "fr-service-modele-210-espagne.html": {
-  "desde": "2026-12-04",
-  "huella": "5ad94668aa33",
-  "titulo": "Faire préparer et déposer le Modelo 210 | Grupo Avanza"
+  "desde": "2026-12-09",
+  "huella": "469f5d453efa",
+  "titulo": "Conseiller fiscal pour le Modelo 210 en Espagne | Grupo Avanza"
  },
  "fr-service-regime-impatries-espagne.html": {
   "desde": "2026-12-04",
@@ -790,9 +790,9 @@
   "titulo": "Vendre un bien en Espagne en tant que non-résident"
  },
  "fr.html": {
-  "desde": "2026-11-06",
-  "huella": "1f086f214beb",
-  "titulo": "Fiscalité espagnole : résidents et non-résidents"
+  "desde": "2026-12-09",
+  "huella": "628926b4a021",
+  "titulo": "Conseiller fiscal en Espagne pour non-résidents | Grupo Avanza"
  },
  "french-pension-tax-spain-resident.html": {
   "desde": "2026-10-30",
@@ -869,6 +869,11 @@
   "huella": "13eba90ced46",
   "titulo": "Italian pension and living in Spain: where it is taxed"
  },
+ "iva-anual-autonomos-2027.html": {
+  "desde": "2026-12-09",
+  "huella": "5114fc9659f0",
+  "titulo": "IVA anual para autónomos desde 2027 | Grupo Avanza"
+ },
  "leaving-spain-tax-residence.html": {
   "desde": "2026-10-30",
   "huella": "48db0cd9e20b",
@@ -895,14 +900,14 @@
   "titulo": "Modelo 210 calculator for non-residents | Grupo Avanza"
  },
  "modelo-210-filing-service-spain.html": {
-  "desde": "2026-12-06",
-  "huella": "75da31f91803",
-  "titulo": "File Modelo 210 in Spain from abroad | Grupo Avanza"
+  "desde": "2026-12-09",
+  "huella": "81bbb14cfe95",
+  "titulo": "Modelo 210 tax adviser for non-residents in Spain | Grupo Avanza"
  },
  "modelo-210-no-residentes.html": {
-  "desde": "2026-10-30",
-  "huella": "b6e7eb6a9da5",
-  "titulo": "Modelo 210 para no residentes: gestión y plazos 2026"
+  "desde": "2026-12-09",
+  "huella": "883058bce310",
+  "titulo": "Modelo 210 para no residentes: plazos y renta imputada 2025"
  },
  "modelo-210-non-resident-tax-spain.html": {
   "desde": "2026-10-30",
