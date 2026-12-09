@@ -32,14 +32,6 @@
     r.hidden = !ref;
   }
   if (!leerEnvio()) guardarEnvio({ id: nuevaClave(), h: '' });
-  // Quien llega por el enlace de Compare Expat Money encuentra marcada esa opción; puede cambiarla.
-  try {
-    var qp = new URLSearchParams(window.location.search);
-    if (qp.get('origen') !== 'anuncio' && qp.get('utm_source') === 'compareexpatmoney') {
-      var selOrigen = document.getElementById('f-origen');
-      if (selOrigen && !selOrigen.value) selOrigen.value = 'Compare Expat Money';
-    }
-  } catch (err) {}
   var enVuelo = false;
   // Al volver con Atrás: el botón queda libre y, si es la misma consulta ya confirmada, se dice.
   window.addEventListener('pageshow', function(){
@@ -101,16 +93,7 @@
         if (conocio) datos.set('como_nos_conocio', conocio);
       }
     } catch (err) {}
-    // Enlace de una web colaboradora (convenio con Compare Expat Money, 12/2026): se anota aunque no sea anuncio.
-    var colaborador = '';
-    try {
-      var qc = new URLSearchParams(window.location.search);
-      if (qc.get('origen') !== 'anuncio' && qc.get('utm_source') === 'compareexpatmoney') {
-        colaborador = ' · Enlace de colaborador: Compare Expat Money';
-        datos.set('utm_source', 'compareexpatmoney');
-      }
-    } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
