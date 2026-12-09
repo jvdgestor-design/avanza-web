@@ -45,7 +45,7 @@
   <div class="field">
     <label for="f-caso">Quelle est votre demande ?</label>
     <p class="form__nota" id="f-caso-aide">Pour une succession, précisez la date du décès, le pays où vivait le défunt ainsi que la nature et la localisation des biens en Espagne. Pour un courrier de l’administration fiscale, indiquez la date de réception ou d’ouverture et le délai qui y figure.</p>
-    <textarea id="f-caso" aria-describedby="f-caso-aide" name="caso" rows="4" required placeholder="Votre demande, votre pays de résidence et l’année ou la date concernée. Si vous avez reçu une notification, indiquez le délai qui y figure."></textarea>
+    <textarea id="f-caso" aria-describedby="f-caso-aide" name="caso" rows="4" required minlength="20" placeholder="Votre demande, votre pays de résidence et l’année ou la date concernée. Si vous avez reçu une notification, indiquez le délai qui y figure."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">Comment nous avez-vous connus ? <span class="field__opc">(facultatif)</span></label>
@@ -65,7 +65,9 @@
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>Nous avons déjà reçu cette demande (référence <span data-envio-ref></span>). Inutile de l’envoyer à nouveau. Si vous souhaitez poser une autre question, modifiez le texte et envoyez-le.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>Nous ne pouvons pas confirmer la réception de votre demande. Votre texte reste dans le formulaire. Vous pouvez cliquer de nouveau sur «&nbsp;Envoyer la demande&nbsp;». Si cela ne fonctionne toujours pas, écrivez-nous sur <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> ou par <a href="mailto:avanza@grupoavanzaconsultores.es">courriel</a>.</p>
+  <p class="form__nota" data-validacion-error role="alert" tabindex="-1" hidden></p>
 </form>
+<script src="validar-consulta.js"></script>
 <script>
 (function(){
   if (window.__avanzaEnvio) return; window.__avanzaEnvio = 1;
@@ -120,6 +122,9 @@
     if (f.action.indexOf('script.google.com') === -1) return;
     e.preventDefault();
     if (f.getAttribute('aria-busy') === 'true') return;
+    var datos = new FormData(f);
+    var validacion = window.avanzaValidacion;
+    if (validacion && !validacion.preparar(f, datos)) return;
     f.setAttribute('aria-busy', 'true');
     var b = f.querySelector('button[type=submit]');
     var textoBoton = TEXTO_BOTON;
@@ -127,7 +132,6 @@
     if (aviso) aviso.hidden = true;
     pintarRecibido(f, '');
     if (b) { b.disabled = true; b.textContent = 'Envoi en cours…'; }
-    var datos = new FormData(f);
     var conocio = datos.get('origen') || '';
     var h = resumen([datos.get('nombre'), datos.get('contacto'), datos.get('caso'), conocio].join('\n'));
     var envio = leerEnvio() || { id: nuevaClave(), h: '' };
@@ -164,14 +168,14 @@
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
-    function mostrarAviso(){
+    function mostrarAviso(rechazo){
       if (finalizado) return;
       finalizado = true;
       enVuelo = false;
       clearTimeout(espera);
       f.removeAttribute('aria-busy');
       if (b) { b.disabled = false; b.textContent = textoBoton; }
-      if (aviso) { aviso.hidden = false; aviso.focus(); }
+      if (!rechazo && aviso) { aviso.hidden = false; aviso.focus(); }
     }
     var espera = setTimeout(mostrarAviso, 20000);
     var limite = Date.now() + 20000;
@@ -202,6 +206,11 @@
     }
     function confirmar(j){
       if (finalizado) return;
+      if (j && j.ok === false && j.motivo === 'rechazado' && validacion) {
+        mostrarAviso(true);
+        validacion.rechazar(f);
+        return;
+      }
       if (!j || j.ok !== true || !REF_VALIDA.test(j.ref || '') || (envio.ref && envio.ref !== j.ref)) { mostrarAviso(); return; }
       finalizado = true;
       enVuelo = false;

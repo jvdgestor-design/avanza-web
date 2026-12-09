@@ -96,7 +96,7 @@
   </div>
   <div class="field">
     <label for="f-caso">¿Qué trámite o consulta necesitas?</label>
-    <textarea id="f-caso" name="caso" rows="4" required placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
+    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">¿Cómo nos has conocido? <span class="field__opc">(opcional)</span></label>
@@ -116,7 +116,9 @@
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>Esta consulta ya nos ha llegado (referencia <span data-envio-ref></span>). No hace falta enviarla otra vez. Si quieres preguntar otra cosa, cambia el texto y envíala.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>No hemos podido confirmar la recepción de tu consulta. Tu texto sigue en el formulario. Puedes volver a pulsar «Enviar consulta». Si sigue sin funcionar, escríbenos por <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> o por <a href="mailto:avanza@grupoavanzaconsultores.es">correo electrónico</a>.</p>
+  <p class="form__nota" data-validacion-error role="alert" tabindex="-1" hidden></p>
 </form>
+<script src="validar-consulta.js"></script>
 <script src="envio-consulta-es.js"></script>
     </div>
     <aside class="card">
