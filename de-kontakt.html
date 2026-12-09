@@ -44,7 +44,7 @@
   </div>
   <div class="field">
     <label for="f-caso">Wobei benötigen Sie Unterstützung?</label>
-    <textarea id="f-caso" name="caso" rows="4" required placeholder="Ihr Anliegen, Wohnsitzland und betroffenes Jahr oder Datum. Bei einem behördlichen Schreiben nennen Sie bitte die dort angegebene Frist."></textarea>
+    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Ihr Anliegen, Wohnsitzland und betroffenes Jahr oder Datum. Bei einem behördlichen Schreiben nennen Sie bitte die dort angegebene Frist."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">Wie haben Sie uns gefunden? <span class="field__opc">(freiwillig)</span></label>
@@ -64,7 +64,9 @@
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>Diese Anfrage ist bereits bei uns eingegangen (Referenz <span data-envio-ref></span>). Sie müssen sie nicht erneut senden. Wenn Sie etwas anderes fragen möchten, ändern Sie den Text und senden Sie ihn ab.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>Der Eingang Ihrer Anfrage konnte nicht bestätigt werden. Ihr Text bleibt im Formular erhalten. Sie können erneut auf „Anfrage senden“ klicken. Funktioniert es weiterhin nicht, schreiben Sie uns per <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> oder <a href="mailto:avanza@grupoavanzaconsultores.es">E-Mail</a>.</p>
+  <p class="form__nota" data-validacion-error role="alert" tabindex="-1" hidden></p>
 </form>
+<script src="validar-consulta.js"></script>
 <script>
 (function(){
   if (window.__avanzaEnvio) return; window.__avanzaEnvio = 1;
@@ -119,6 +121,9 @@
     if (f.action.indexOf('script.google.com') === -1) return;
     e.preventDefault();
     if (f.getAttribute('aria-busy') === 'true') return;
+    var datos = new FormData(f);
+    var validacion = window.avanzaValidacion;
+    if (validacion && !validacion.preparar(f, datos)) return;
     f.setAttribute('aria-busy', 'true');
     var b = f.querySelector('button[type=submit]');
     var textoBoton = TEXTO_BOTON;
@@ -126,7 +131,6 @@
     if (aviso) aviso.hidden = true;
     pintarRecibido(f, '');
     if (b) { b.disabled = true; b.textContent = 'Wird gesendet…'; }
-    var datos = new FormData(f);
     var conocio = datos.get('origen') || '';
     var h = resumen([datos.get('nombre'), datos.get('contacto'), datos.get('caso'), conocio].join('\n'));
     var envio = leerEnvio() || { id: nuevaClave(), h: '' };
@@ -163,14 +167,14 @@
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
-    function mostrarAviso(){
+    function mostrarAviso(rechazo){
       if (finalizado) return;
       finalizado = true;
       enVuelo = false;
       clearTimeout(espera);
       f.removeAttribute('aria-busy');
       if (b) { b.disabled = false; b.textContent = textoBoton; }
-      if (aviso) { aviso.hidden = false; aviso.focus(); }
+      if (!rechazo && aviso) { aviso.hidden = false; aviso.focus(); }
     }
     var espera = setTimeout(mostrarAviso, 20000);
     var limite = Date.now() + 20000;
@@ -201,6 +205,11 @@
     }
     function confirmar(j){
       if (finalizado) return;
+      if (j && j.ok === false && j.motivo === 'rechazado' && validacion) {
+        mostrarAviso(true);
+        validacion.rechazar(f);
+        return;
+      }
       if (!j || j.ok !== true || !REF_VALIDA.test(j.ref || '') || (envio.ref && envio.ref !== j.ref)) { mostrarAviso(); return; }
       finalizado = true;
       enVuelo = false;
