@@ -1,6 +1,4 @@
 (function(){
-  // En portada solo gestiona el formulario de una entrada comprobada por el enlace de perfil.
-  if (document.currentScript.hasAttribute('data-solo-perfil') && !window.avanzaPerfilAnuncio) return;
   if (window.__avanzaEnvio) return; window.__avanzaEnvio = 1;
   // Clave aleatoria del envío, sin datos de la consulta. Se reutiliza en cada reintento del mismo texto.
   var CLAVE_ENVIO = 'avanza_envio', REF_VALIDA = /^W[0-9a-f]{12}$/, TEXTO_BOTON = 'Enviar consulta', envioMemoria = null;
@@ -53,6 +51,9 @@
     if (f.action.indexOf('script.google.com') === -1) return;
     e.preventDefault();
     if (f.getAttribute('aria-busy') === 'true') return;
+    var datos = new FormData(f);
+    var validacion = window.avanzaValidacion;
+    if (validacion && !validacion.preparar(f, datos)) return;
     f.setAttribute('aria-busy', 'true');
     var b = f.querySelector('button[type=submit]');
     var textoBoton = TEXTO_BOTON;
@@ -60,7 +61,6 @@
     if (aviso) aviso.hidden = true;
     pintarRecibido(f, '');
     if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
-    var datos = new FormData(f);
     var conocio = datos.get('origen') || '';
     var h = resumen([datos.get('nombre'), datos.get('contacto'), datos.get('caso'), conocio].join('\n'));
     var envio = leerEnvio() || { id: nuevaClave(), h: '' };
@@ -97,14 +97,14 @@
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
-    function mostrarAviso(){
+    function mostrarAviso(rechazo){
       if (finalizado) return;
       finalizado = true;
       enVuelo = false;
       clearTimeout(espera);
       f.removeAttribute('aria-busy');
       if (b) { b.disabled = false; b.textContent = textoBoton; }
-      if (aviso) { aviso.hidden = false; aviso.focus(); }
+      if (!rechazo && aviso) { aviso.hidden = false; aviso.focus(); }
     }
     var espera = setTimeout(mostrarAviso, 20000);
     var limite = Date.now() + 20000;
@@ -135,6 +135,11 @@
     }
     function confirmar(j){
       if (finalizado) return;
+      if (j && j.ok === false && j.motivo === 'rechazado' && validacion) {
+        mostrarAviso(true);
+        validacion.rechazar(f);
+        return;
+      }
       if (!j || j.ok !== true || !REF_VALIDA.test(j.ref || '') || (envio.ref && envio.ref !== j.ref)) { mostrarAviso(); return; }
       finalizado = true;
       enVuelo = false;

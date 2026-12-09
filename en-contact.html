@@ -44,7 +44,7 @@
   </div>
   <div class="field">
     <label for="f-caso">What do you need help with?</label>
-    <textarea id="f-caso" name="caso" rows="4" required placeholder="Your case, your country of residence and the year or date concerned. If you have received a letter from the authorities, please give the deadline it states."></textarea>
+    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Your case, your country of residence and the year or date concerned. If you have received a letter from the authorities, please give the deadline it states."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">How did you find us? <span class="field__opc">(optional)</span></label>
@@ -70,7 +70,9 @@
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>We have already received this enquiry (reference <span data-envio-ref></span>). There is no need to send it again. If you want to ask something else, change the text and send it.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>We could not confirm that your enquiry was received. Your text stays in the form. You can press “Send enquiry” again. If it still does not work, write to us by <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> or <a href="mailto:avanza@grupoavanzaconsultores.es">email</a>.</p>
+  <p class="form__nota" data-validacion-error role="alert" tabindex="-1" hidden></p>
 </form>
+<script src="validar-consulta.js"></script>
 <script>
 (function(){
   if (window.__avanzaEnvio) return; window.__avanzaEnvio = 1;
@@ -149,6 +151,9 @@
     if (f.action.indexOf('script.google.com') === -1) return;
     e.preventDefault();
     if (f.getAttribute('aria-busy') === 'true') return;
+    var datos = new FormData(f);
+    var validacion = window.avanzaValidacion;
+    if (validacion && !validacion.preparar(f, datos)) return;
     f.setAttribute('aria-busy', 'true');
     var b = f.querySelector('button[type=submit]');
     var textoBoton = TEXTO_BOTON;
@@ -156,7 +161,6 @@
     if (aviso) aviso.hidden = true;
     pintarRecibido(f, '');
     if (b) { b.disabled = true; b.textContent = 'Sending…'; }
-    var datos = new FormData(f);
     var conocio = datos.get('origen') || '';
     var directorio = nombreDirectorio(datos);
     var h = resumenDe(datos, directorio);
@@ -195,14 +199,14 @@
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
-    function mostrarAviso(){
+    function mostrarAviso(rechazo){
       if (finalizado) return;
       finalizado = true;
       enVuelo = false;
       clearTimeout(espera);
       f.removeAttribute('aria-busy');
       if (b) { b.disabled = false; b.textContent = textoBoton; }
-      if (aviso) { aviso.hidden = false; aviso.focus(); }
+      if (!rechazo && aviso) { aviso.hidden = false; aviso.focus(); }
     }
     var espera = setTimeout(mostrarAviso, 20000);
     var limite = Date.now() + 20000;
@@ -233,6 +237,11 @@
     }
     function confirmar(j){
       if (finalizado) return;
+      if (j && j.ok === false && j.motivo === 'rechazado' && validacion) {
+        mostrarAviso(true);
+        validacion.rechazar(f);
+        return;
+      }
       if (!j || j.ok !== true || !REF_VALIDA.test(j.ref || '') || (envio.ref && envio.ref !== j.ref)) { mostrarAviso(); return; }
       finalizado = true;
       enVuelo = false;
