@@ -451,3 +451,11 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-09 · `simulgestion.fr` · X44 (en) · https://simulgestion.fr/es/cuota-autonomos/
 - 2026-12-09 · `factucheck.com` · X44 (en) · https://factucheck.com/cuota-autonomos/
 - 2026-12-09 · `padillaasociados.es` · X44 (en) · https://padillaasociados.es/cuota-de-autonomos/
+- 2026-12-10 · `tools.occ.center` · X45 (de) · https://tools.occ.center/calculadora-autonomos
+- 2026-12-10 · `globaltool.eu` · X45 (de) · https://globaltool.eu/calcular/cuota-autonomo-2026/
+- 2026-12-10 · `hilivsolution.com` · X45 (de) · https://www.hilivsolution.com/blog/articles/autonomo-visa-spain
+- 2026-12-10 · `uc3m.es` · X46 (fr) · https://www.uc3m.es/uc3m/media/uc3m/doc/archivo/doc_-faq-como-ser-autonomo-siendo-extranjero/como-ser-autonomo-siendo-extranjero.pdf
+- 2026-12-10 · `blog.sadapaz.com` · X46 (fr) · https://blog.sadapaz.com/como-darse-de-alta-como-autonomo-en-espana-siendo-extranjero-guia-completa/
+- 2026-12-10 · `conversoriaecnae.es` · X47 (ru) · https://www.conversoriaecnae.es/tramites/nie-nif-para-trabajar-autonomo
+- 2026-12-10 · `blog.alegra.com` · X47 (ru) · https://blog.alegra.com/es/herramientas/calculadora-de-cuota-de-autonomos/
+- 2026-12-10 · `mktweb360.com` · X47 (ru) · https://www.mktweb360.com/cuota-autonomos-2026-todo-lo-que-tienes-que-saber/
