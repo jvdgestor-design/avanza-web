@@ -1,7 +1,17 @@
-<!-- dia 2026-12-09 -->
+<!-- dia 2026-12-10 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-10
+
+- NORMA · Ley 10/2010 = BOE-A-2010-6737 (BOE-A-2010-6737): fecha actualizada, 20261126 (antes: 20261022T114937Z). Revisar contra el BOE: constitucion-sociedad-limitada-extranjero-espana.html, de-sl-gruenden-spanien-auslaender.html, fr-creer-sl-espagne-etranger.html, ru-sozdanie-sl-ispaniya-inostranec.html, se · Vigilancia del BOE run 48373614652 · 2026-12-10 (sigue desde 2026-11-26)
+- NORMA · BOE-A-2020-4859: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48373614652 · 2026-12-10 (sigue desde 2026-11-26)
+- MOTOR · bing ha fallado: Bing GetUrlInfo falla en todas las URL · indexa.py · 2026-12-10
+- GSC-SIN-INDEXAR · 25 de 234 URL del sitemap sin indexar en Google: iva-anual-autonomos-2027.html, buying-property-from-non-resident-spain.html, modelo-210-filing-service-spain.html, spanish-inheritance-tax-service-non-resident-heirs.html, property-sale-tax-service-non-residents-spain.html … · Search Console · 2026-12-10 (sigue desde 2026-11-05)
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 43 impr. pos. 14.3; «certificate of fiscal residence spain» 27 impr. pos. 19.1; «tax residency certificate spain» 23 impr. pos. 2 · spanish-tax-residence-certificate.html · 2026-12-10 (sigue desde 2026-12-03)
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 42 impr. pos. 23.7 · certificado-residencia-fiscal-espana.html · 2026-12-10 (sigue desde 2026-12-03)
+- YANDEX-ENVIO · 85 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-10
 
 ## 2026-12-09
 
@@ -40,8 +50,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · vence en 23 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income applies to your Spanish property.» · modelo-210-filing-service-spain.html · 2026-12-08
 - YANDEX-ENVIO · 16 URL en la cola de recrawl; quedan 217 pendientes · Yandex Webmaster · 2026-12-08
 - RESUELTO · ya no aparece (MOTOR): yandex sin servicio desde 2026-11-26: Yandex: sin respuesta en 120 s · yandex · 2026-12-08
-
-## 2026-12-07
-
-- INFORME · informe de la semana listo en motor/informe-semanal.md: 228 impr. y 3 clics en Google, 0 consultas nuevas, 2 suben y 15 bajan · motor/informe-semanal.md · 2026-12-07
-- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 4.364 impr. y 16 clics en Google, 15 consultas nuevas, 15 suben  · informe · 2026-12-07
