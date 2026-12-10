@@ -242,7 +242,7 @@
    "avisado": "2026-12-10",
    "fuente": "gsc",
    "primera": "2026-11-05",
-   "que": "25 de 234 URL del sitemap sin indexar en Google: iva-anual-autonomos-2027.html, buying-property-from-non-resident-spain.",
+   "que": "23 de 234 URL del sitemap sin indexar en Google: iva-anual-autonomos-2027.html, buying-property-from-non-resident-spain.",
    "visto": "2026-12-10"
   },
   "GSC-TITULO|certificado-residencia-fiscal-espana.html": {
@@ -305,7 +305,7 @@
    "avisado": "2026-12-10",
    "fuente": "indexa:bing",
    "primera": "2026-12-10",
-   "que": "bing ha fallado: Bing GetUrlInfo falla en todas las URL",
+   "que": "bing ha fallado: [Errno 104] Connection reset by peer",
    "visto": "2026-12-10"
   },
   "NORMA|0e82ff681b5a": {
@@ -371,6 +371,13 @@
    "que": "Ley 6/2014 = BOE-A-2014-9626 (BOE-A-2014-9626): fecha actualizada, 20261116 (antes: 20261113T093224Z). Revisar contra el",
    "visto": "2026-12-10"
   },
+  "NORMA|423f63166dcf": {
+   "avisado": "2026-12-10",
+   "fuente": "boe",
+   "primera": "2026-12-10",
+   "que": "Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra",
+   "visto": "2026-12-10"
+  },
   "NORMA|468ea956d39f": {
    "avisado": "2026-12-05",
    "fuente": "boe",
@@ -419,6 +426,13 @@
    "primera": "2026-11-25",
    "que": "Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisa",
    "visto": "2026-11-27"
+  },
+  "NORMA|61c7a74f020e": {
+   "avisado": "2026-12-10",
+   "fuente": "boe",
+   "primera": "2026-12-10",
+   "que": "Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Rev",
+   "visto": "2026-12-10"
   },
   "NORMA|716cfb230bac": {
    "avisado": "2026-11-25",
@@ -469,6 +483,13 @@
    "que": "BOE-A-2015-11724: cambio pendiente de revisar contra el BOE",
    "visto": "2026-12-01"
   },
+  "NORMA|89c72c7c21cd": {
+   "avisado": "2026-12-10",
+   "fuente": "boe",
+   "primera": "2026-12-10",
+   "que": "BOE-A-2014-1368 (BOE-A-2014-1368): fecha actualizada, 20261210 (antes: 20261110T133710Z). Revisar contra el BOE: de-erbs",
+   "visto": "2026-12-10"
+  },
   "NORMA|958aabf2b29a": {
    "avisado": "2026-11-25",
    "fuente": "boe",
@@ -510,6 +531,13 @@
    "primera": "2026-11-25",
    "que": "BOE-A-2020-4859: cambio pendiente de revisar contra el BOE",
    "visto": "2026-11-26"
+  },
+  "NORMA|a39cecf0faa1": {
+   "avisado": "2026-12-10",
+   "fuente": "boe",
+   "primera": "2026-12-10",
+   "que": "BOE-A-2015-11430: cambio pendiente de revisar contra el BOE",
+   "visto": "2026-12-10"
   },
   "NORMA|a8c398ec062e": {
    "avisado": "2026-12-02",
@@ -746,7 +774,7 @@
    "avisado": "2026-12-10",
    "fuente": "yandex-envio",
    "primera": "2026-12-10",
-   "que": "85 URL en la cola de recrawl; quedan 0 pendientes",
+   "que": "32 URL en la cola de recrawl; quedan 0 pendientes",
    "visto": "2026-12-10"
   }
  },
@@ -794,7 +822,11 @@
    "- GSC-SIN-INDEXAR · 25 de 234 URL del sitemap sin indexar en Google: iva-anual-autonomos-2027.html, buying-property-from-non-resident-spain.html, modelo-210-filing-service-spain.html, spanish-inheritance-tax-service-non-resident-heirs.html, property-sale-tax-service-non-residents-spain.html … · Search Console · 2026-12-10 (sigue desde 2026-11-05)",
    "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 43 impr. pos. 14.3; «certificate of fiscal residence spain» 27 impr. pos. 19.1; «tax residency certificate spain» 23 impr. pos. 2 · spanish-tax-residence-certificate.html · 2026-12-10 (sigue desde 2026-12-03)",
    "- GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 42 impr. pos. 23.7 · certificado-residencia-fiscal-espana.html · 2026-12-10 (sigue desde 2026-12-03)",
-   "- YANDEX-ENVIO · 85 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-10"
+   "- YANDEX-ENVIO · 85 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-10",
+   "- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 48637105891 · 2026-12-10",
+   "- NORMA · Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: gestoria-autonomos-valencia.html, iva-anual-autonomos-2027.html · Vigilancia del BOE run 48637105891 · 2026-12-10",
+   "- NORMA · BOE-A-2014-1368 (BOE-A-2014-1368): fecha actualizada, 20261210 (antes: 20261110T133710Z). Revisar contra el BOE: de-erbschaft-schenkung-steuer-regionen-spanien.html, fr-droits-succession-donation-regions-espagne.html · Vigilancia del BOE run 48637105891 · 2026-12-10",
+   "- NORMA · BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48637105891 · 2026-12-10"
   ]
  },
  "piezas": {
@@ -1471,8 +1503,8 @@
      },
      "https://grupoavanzaconsultores.es/de-ansaessigkeitsbescheinigung-spanien.html": {
       "http": 0,
-      "mirada": "2026-12-06",
-      "rastreo": ""
+      "mirada": "2026-12-10",
+      "rastreo": "2026-12-10"
      },
      "https://grupoavanzaconsultores.es/de-beckham-regelung-spanien.html": {
       "error": true,
@@ -1671,7 +1703,7 @@
      },
      "https://grupoavanzaconsultores.es/de-steueransaessigkeit-umzug-spanien.html": {
       "http": 0,
-      "mirada": "2026-12-06",
+      "mirada": "2026-12-10",
       "rastreo": "2026-12-04"
      },
      "https://grupoavanzaconsultores.es/de-steuerberatung-immobilien-alicante-costa-blanca.html": {
@@ -1692,7 +1724,7 @@
      },
      "https://grupoavanzaconsultores.es/de-steuern-spanien-nacherklaeren.html": {
       "http": 0,
-      "mirada": "2026-12-06",
+      "mirada": "2026-12-10",
       "rastreo": "2026-12-04"
      },
      "https://grupoavanzaconsultores.es/de-wegzug-spanien-steuern.html": {
@@ -1888,7 +1920,7 @@
      },
      "https://grupoavanzaconsultores.es/fr-modele-720-avoirs-etranger.html": {
       "http": 0,
-      "mirada": "2026-12-06",
+      "mirada": "2026-12-10",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/fr-modele-721-cryptomonnaies-etranger.html": {
@@ -2090,10 +2122,9 @@
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/italian-pension-tax-spain-resident.html": {
-      "error": true,
-      "http": null,
-      "mirada": "2026-12-06",
-      "rastreo": ""
+      "http": 0,
+      "mirada": "2026-12-10",
+      "rastreo": "2026-11-07"
      },
      "https://grupoavanzaconsultores.es/iva-anual-autonomos-2027.html": {
       "http": 0,
@@ -2206,7 +2237,7 @@
      },
      "https://grupoavanzaconsultores.es/pension-estados-unidos-residente-en-espana.html": {
       "http": 0,
-      "mirada": "2026-12-06",
+      "mirada": "2026-12-10",
       "rastreo": ""
      },
      "https://grupoavanzaconsultores.es/pension-francesa-residente-en-espana.html": {
@@ -2556,7 +2587,7 @@
      },
      "https://grupoavanzaconsultores.es/us-social-security-pension-tax-spain-resident.html": {
       "http": 0,
-      "mirada": "2026-12-06",
+      "mirada": "2026-12-10",
       "rastreo": "2026-12-04"
      },
      "https://grupoavanzaconsultores.es/vender-inmueble-en-espana-no-residente.html": {
@@ -2683,7 +2714,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/autonomo-registration-service-spain.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -2707,13 +2738,13 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/beckham-regime-application-service-spain.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
      },
      "https://grupoavanzaconsultores.es/buying-property-from-non-resident-spain.html": {
-      "cobertura": "Descubierta: actualmente sin indexar",
+      "cobertura": "Google no reconoce esta URL",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -2989,7 +3020,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/de-service-beckham-regelung-spanien.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3001,7 +3032,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/de-service-schenkungsteuer-spanien.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3025,10 +3056,10 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/de-steuerberatung-immobilien-alicante-costa-blanca.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Enviada e indexada",
       "mirada": "2026-12-10",
       "regresion": false,
-      "verdict": "NEUTRAL"
+      "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/de-steuererklaerung-spanien-deutsche-rentner-service.html": {
       "cobertura": "Enviada e indexada",
@@ -3061,10 +3092,10 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/digital-nomad-tax-service-spain.html": {
-      "cobertura": "Descubierta: actualmente sin indexar",
+      "cobertura": "Enviada e indexada",
       "mirada": "2026-12-10",
       "regresion": false,
-      "verdict": "NEUTRAL"
+      "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/donacion-de-dinero-desde-el-extranjero.html": {
       "cobertura": "Enviada e indexada",
@@ -3331,7 +3362,7 @@
       "verdict": "NEUTRAL"
      },
      "https://grupoavanzaconsultores.es/fr-service-declaration-succession-espagne.html": {
-      "cobertura": "Descubierta: actualmente sin indexar",
+      "cobertura": "Google no reconoce esta URL",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3349,7 +3380,7 @@
       "verdict": "NEUTRAL"
      },
      "https://grupoavanzaconsultores.es/fr-service-regime-impatries-espagne.html": {
-      "cobertura": "Descubierta: actualmente sin indexar",
+      "cobertura": "Google no reconoce esta URL",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3475,7 +3506,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/iva-anual-autonomos-2027.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3511,7 +3542,7 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/modelo-210-filing-service-spain.html": {
-      "cobertura": "Descubierta: actualmente sin indexar",
+      "cobertura": "Google no reconoce esta URL",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3841,13 +3872,13 @@
       "verdict": "PASS"
      },
      "https://grupoavanzaconsultores.es/ru-usluga-model-210-nerezidenty.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
      },
      "https://grupoavanzaconsultores.es/ru-usluga-nalog-na-nasledstvo-ispaniya.html": {
-      "cobertura": "Google no reconoce esta URL",
+      "cobertura": "Descubierta: actualmente sin indexar",
       "mirada": "2026-12-10",
       "regresion": false,
       "verdict": "NEUTRAL"
@@ -3981,7 +4012,7 @@
     },
     "sitio": "sc-domain:grupoavanzaconsultores.es"
    },
-   "sha": "96168e3f3b6855d621452abd69125a396b7d0618",
+   "sha": "65cbd8c0a9a5aaa07463f7fb0272530ef1d92329",
    "urls": [
     "https://grupoavanzaconsultores.es/",
     "https://grupoavanzaconsultores.es/calendario-fiscal.html",

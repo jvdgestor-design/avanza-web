@@ -12,6 +12,10 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 43 impr. pos. 14.3; «certificate of fiscal residence spain» 27 impr. pos. 19.1; «tax residency certificate spain» 23 impr. pos. 2 · spanish-tax-residence-certificate.html · 2026-12-10 (sigue desde 2026-12-03)
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Certificado de residencia fiscal en España: cómo pedirlo», sin cambios desde 2026-11-05): «certificado de residencia fiscal» 42 impr. pos. 23.7 · certificado-residencia-fiscal-espana.html · 2026-12-10 (sigue desde 2026-12-03)
 - YANDEX-ENVIO · 85 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-10
+- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 48637105891 · 2026-12-10
+- NORMA · Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: gestoria-autonomos-valencia.html, iva-anual-autonomos-2027.html · Vigilancia del BOE run 48637105891 · 2026-12-10
+- NORMA · BOE-A-2014-1368 (BOE-A-2014-1368): fecha actualizada, 20261210 (antes: 20261110T133710Z). Revisar contra el BOE: de-erbschaft-schenkung-steuer-regionen-spanien.html, fr-droits-succession-donation-regions-espagne.html · Vigilancia del BOE run 48637105891 · 2026-12-10
+- NORMA · BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48637105891 · 2026-12-10
 
 ## 2026-12-09
 
