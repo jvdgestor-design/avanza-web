@@ -670,14 +670,14 @@
   "titulo": "Modelo 210 : revenus des non-résidents en Espagne"
  },
  "fr-modele-720-avoirs-etranger.html": {
-  "desde": "2026-10-30",
-  "huella": "0ebe83f9309f",
-  "titulo": "Modelo 720 : déclarer ses avoirs à l’étranger"
+  "desde": "2026-12-11",
+  "huella": "6503c7167951",
+  "titulo": "Modelo 720 pour 2026 : avoirs à l’étranger et délai"
  },
  "fr-modele-721-cryptomonnaies-etranger.html": {
-  "desde": "2026-11-16",
-  "huella": "e4e31334d32f",
-  "titulo": "Modelo 721 : déclarer ses cryptomonnaies à l’étranger"
+  "desde": "2026-12-11",
+  "huella": "8c1e9831cf8d",
+  "titulo": "Modelo 721 pour 2026 : cryptomonnaies à l’étranger et délai"
  },
  "fr-plusvalia-municipale-non-resident.html": {
   "desde": "2026-11-16",
@@ -910,9 +910,9 @@
   "titulo": "Modelo 210 para no residentes: plazos y renta imputada 2025"
  },
  "modelo-210-non-resident-tax-spain.html": {
-  "desde": "2026-10-30",
-  "huella": "a3e4e3a7e938",
-  "titulo": "Form 210 (Modelo 210) for Non-Residents | Grupo Avanza"
+  "desde": "2026-12-11",
+  "huella": "02f84d952d65",
+  "titulo": "Modelo 210 in Spain | 2027 deadlines for non-residents"
  },
  "modelo-210-woning-spanje-documenten.html": {
   "desde": "2026-11-13",
@@ -925,14 +925,14 @@
   "titulo": "Modelo 347 de operaciones con terceros | Grupo Avanza"
  },
  "modelo-720-bienes-en-el-extranjero.html": {
-  "desde": "2026-10-30",
-  "huella": "ef18b9e0a859",
-  "titulo": "Modelo 720: bienes en el extranjero si vives en España"
+  "desde": "2026-12-11",
+  "huella": "c3caa276d017",
+  "titulo": "Modelo 720 de 2026: bienes en el extranjero y plazo"
  },
  "modelo-721-criptomonedas-extranjero.html": {
-  "desde": "2026-11-05",
-  "huella": "3ccc022201af",
-  "titulo": "Modelo 721: criptomonedas en el extranjero y plazo"
+  "desde": "2026-12-11",
+  "huella": "30479ba2530a",
+  "titulo": "Modelo 721 de 2026: criptomonedas en el extranjero y plazo"
  },
  "nacionalidad-espanola-por-residencia.html": {
   "desde": "2026-10-30",
@@ -1115,14 +1115,14 @@
   "titulo": "Форма 210 для нерезидентов: подача из-за границы"
  },
  "ru-model-720-imushchestvo-za-rubezhom.html": {
-  "desde": "2026-10-30",
-  "huella": "95d9fad9f351",
-  "titulo": "Форма 720: имущество за рубежом у резидента Испании"
+  "desde": "2026-12-11",
+  "huella": "8fc43fad7f39",
+  "titulo": "Форма 720 за 2026 год: имущество за рубежом и срок подачи"
  },
  "ru-model-721-kriptovalyuta-za-rubezhom.html": {
-  "desde": "2026-11-16",
-  "huella": "bbe1f675ee4b",
-  "titulo": "Модель 721 в Испании: криптовалюта за рубежом и срок"
+  "desde": "2026-12-11",
+  "huella": "428205ce3c40",
+  "titulo": "Форма 721 за 2026 год: криптовалюта за рубежом и срок подачи"
  },
  "ru-nalogovoe-rezidentstvo-pri-pereezde.html": {
   "desde": "2026-10-30",

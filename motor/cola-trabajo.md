@@ -17,6 +17,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Donación de padres a hijos en la Comunitat Valenciana (2026)», sin cambios desde 2026-10-30): «donaciones de padres a hijos en comunidad valenciana 2026» 21 impr. pos. 8.0 · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-11 (sigue desde 2026-11-27)
 - YANDEX-ENVIO · 11 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-11
 - RESUELTO · ya no aparece (MOTOR): bing ha fallado: [Errno 104] Connection reset by peer · bing · 2026-12-11
+- CADUCADO · VENCIDO (20/10/2026): «the first three quarters of 2026 kept their original deadlines of 20 April, 20 July and 20 October 2026 respectively.» · modelo-210-non-resident-tax-spain.html · 2026-12-11
+- GSC-NOINDEX · Google la ha sacado del índice · https://grupoavanzaconsultores.es/accounting-tax-service-spain.html · 2026-12-11
 
 ## 2026-12-10
 
