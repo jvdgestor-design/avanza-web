@@ -192,8 +192,10 @@
     var anuncio = '', campana = '';
     try {
       var qs = new URLSearchParams(window.location.search);
-      if (qs.get('origen') === 'anuncio') {
-        anuncio = ' · Llegó por: anuncio de Google';
+      var bing = window.avanzaAnuncioBing && window.avanzaAnuncioBing(qs);
+      if (bing || qs.get('origen') === 'anuncio') {
+        anuncio = ' · Llegó por: anuncio de ' + (bing ? 'Bing' : 'Google');
+        if (bing) qs.set('utm_source', 'bing');
         var marcas = [];
         ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(k){
           var v = qs.get(k) || '';
@@ -208,7 +210,7 @@
     var colaborador = '';
     try {
       var qc = new URLSearchParams(window.location.search);
-      if (qc.get('origen') !== 'anuncio' && qc.get('utm_source') === 'compareexpatmoney') {
+      if (!anuncio && qc.get('utm_source') === 'compareexpatmoney') {
         colaborador = ' · Enlace de colaborador: Compare Expat Money';
         datos.set('utm_source', 'compareexpatmoney');
       }
