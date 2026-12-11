@@ -110,7 +110,8 @@
         datos.set('utm_source', 'compareexpatmoney');
       }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    var idiomaOrigen = /^ru(?:-[a-z0-9-]+)?\.html$/.test(desde) ? ' · Idioma de origen: ru' : '';
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Idioma del formulario: ' + datos.get('idioma_formulario') + idiomaOrigen + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
