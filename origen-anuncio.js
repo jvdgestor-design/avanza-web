@@ -1,13 +1,23 @@
 /* Atribución de anuncios sin cookies ni almacenamiento: si la visita llega con
-   ?origen=anuncio (sufijo de URL de la campaña de Google Ads), se pasa ese dato
+   ?origen=anuncio, se pasa ese dato
    a los enlaces de los cuatro formularios de contacto (ES, EN, FR y DE), junto con el nombre
    de la campaña: utm_source, utm_medium, utm_campaign y utm_content, y se añade «(ref. Ads)» al texto
    precargado de WhatsApp (Avanza y Anna; solo a los enlaces que ya traen texto)
-   y al asunto de los enlaces de correo. No hace nada en las visitas que no vienen de un anuncio. */
+   y al asunto de los enlaces de correo. Para Bing Ads, basta con pasar al formulario inglés
+   la fuente de la campaña; no se reenvía el identificador de clic de Microsoft. */
 (function () {
+  function esBing(q) {
+    var fuente = (q.get('utm_source') || '').toLowerCase();
+    var medio = (q.get('utm_medium') || '').toLowerCase();
+    return !!q.get('msclkid') || /^(bing|microsoft)$/.test(fuente) &&
+      (q.get('origen') === 'anuncio' || /^(cpc|ppc|paidsearch|paid-search)$/.test(medio));
+  }
+  window.avanzaAnuncioBing = esBing;
   try {
     var q = new URLSearchParams(window.location.search);
-    if (q.get('origen') !== 'anuncio') return;
+    var marcado = q.get('origen') === 'anuncio';
+    var bing = esBing(q);
+    if (!marcado && !bing) return;
     var utm = [];
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
       var v = q.get(k); if (v && /^[A-Za-z0-9_.-]{1,60}$/.test(v)) utm.push([k, v]);
@@ -18,12 +28,15 @@
       var h = a.getAttribute('href');
       if (contacto.test(h)) {
         var u = new URL(h, window.location.href);
+        var contactoIngles = u.pathname.split('/').pop() === 'en-contact.html';
+        if (!marcado && !contactoIngles) return;
         u.searchParams.set('origen', 'anuncio');
         utm.forEach(function (kv) { u.searchParams.set(kv[0], kv[1]); });
+        if (bing && contactoIngles) u.searchParams.set('utm_source', 'bing');
         a.setAttribute('href', u.pathname.split('/').pop() + u.search + u.hash);
-      } else if (/^https:\/\/wa\.me\/(34614365547|34642457458)/.test(h) && h.indexOf('ref.%20Ads') === -1) {
+      } else if (marcado && /^https:\/\/wa\.me\/(34614365547|34642457458)/.test(h) && h.indexOf('ref.%20Ads') === -1) {
         if (/[?&]text=[^&#]*$/.test(h)) a.setAttribute('href', h + marca);
-      } else if (/^mailto:/.test(h) && h.indexOf('ref.%20Ads') === -1) {
+      } else if (marcado && /^mailto:/.test(h) && h.indexOf('ref.%20Ads') === -1) {
         if (/[?&]subject=/.test(h)) a.setAttribute('href', h.replace(/([?&]subject=[^&#]*)/, '$1' + marca));
         else a.setAttribute('href', h + (h.indexOf('?') === -1 ? '?' : '&') + 'subject=' + marca.replace(/^%20/, ''));
       }
