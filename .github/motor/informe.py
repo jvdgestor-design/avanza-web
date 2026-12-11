@@ -143,7 +143,8 @@ def seccion_gsc(sitio, cab, hoy, consultas_obj, abre):
     if sin:
         lineas += ["", f"Páginas que tenían impresiones y esta semana no: {len(sin)} — "
                    + ", ".join((u[len(indexa.BASE):] or "/") for u in sin[:10]) + (" …" if len(sin) > 10 else "")]
-    resumen = {"clics": g(tot1, "clics") or 0, "impr": g(tot1, "impr") or 0, "nuevas": len(nuevas),
+    resumen = {"clics": g(tot1, "clics") or 0, "impr": g(tot1, "impr") or 0, "impr_antes": g(tot0, "impr") or 0,
+               "nuevas": len(nuevas),
                "suben": len(suben), "bajan": len(bajan)}
     return lineas + [""], resumen
 
@@ -269,5 +270,12 @@ def ejecuta(cola, raiz, entorno=None, abre=None, token_gsc=None):
            f"{resumen.get('suben', 0)} suben y {resumen.get('bajan', 0)} bajan"
            + (f"; NO CALCULABLE: {', '.join(fallos)}" if fallos else ""))
     cola.aviso("INFORME", que, "motor/informe-semanal.md", fuente="informe", clave=f"INFORME|{hoy.isoformat()}")
+    # Aviso de caída (11/12/2026, tras la caída de Google del 28/11): impresiones de la semana un 30 % o más por
+    # debajo de la anterior, con un mínimo de 100 en la anterior para no avisar por ruido.
+    antes, ahora = resumen.get("impr_antes", 0), resumen.get("impr", 0)
+    if antes >= 100 and ahora <= 0.7 * antes:
+        cola.aviso("CAIDA", f"Google: impresiones de la semana {_num(ahora)} frente a {_num(antes)} "
+                   f"({_delta(ahora, antes)}); mirar Search Console antes de publicar más",
+                   "motor/informe-semanal.md", fuente="informe-caida", clave=f"CAIDA|{hoy.isoformat()}", urgente=True)
     cola.revisada("informe")
     return texto, fallos
