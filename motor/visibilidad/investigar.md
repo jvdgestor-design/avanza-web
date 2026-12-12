@@ -472,3 +472,14 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-11 · `cs-lamata.de` · X03 (de) · https://cs-lamata.de/st210.htm
 - 2026-12-11 · `mikenaumannimmobilien.com` · X03 (de) · https://www.mikenaumannimmobilien.com/de/modelo-210-die-nicht-resident-steuererklarung-fur-ihre-immobilie-in-spanien/4/6913/
 - 2026-12-11 · `meridiano.villas` · X03 (de) · https://meridiano.villas/modelo-210-nicht-residenten-steuer/
+- 2026-12-12 · `ahedo.es` · X04 (fr) · https://ahedo.es/blog/guia-completa-del-modelo-210-para-no-residentes-en-espana/
+- 2026-12-12 · `cabanarentals.es` · X04 (fr) · https://cabanarentals.es/fiscalidad-alquiler-vacacional-no-residentes/
+- 2026-12-12 · `holidu.fr` · X04 (fr) · https://www.holidu.fr/magazine/location-de-vacances-espagne-fiscalite-non-residents
+- 2026-12-12 · `holaimmobilier.com` · X04 (fr) · https://holaimmobilier.com/impot-non-residents-espagne-irnr/
+- 2026-12-12 · `fideso.com` · X04 (fr) · https://fideso.com/fr/for/non-resident-property-owners
+- 2026-12-12 · `lawyerssolicitorsjavea.com` · X04 (fr) · https://lawyerssolicitorsjavea.com/impot-non-residents-espagne-modelo-210/
+- 2026-12-12 · `rankia.com` · X06 (es) · https://www.rankia.com/blog/gestion-patrimonial-asset-allocation/7579898-cambio-residencia-fiscal-mitos-requisitos-exit-tax
+- 2026-12-12 · `blogfiscal.cronicatributaria.ief.es` · X06 (es) · https://blogfiscal.cronicatributaria.ief.es/el-discutido-tema-de-la-residencia-fiscal-de-las-personas-fisicas/
+- 2026-12-12 · `kontora.es` · X06 (es) · https://kontora.es/guias/residencia-fiscal-espana/
+- 2026-12-12 · `derechoabogados.es` · X06 (es) · https://www.derechoabogados.es/leyes/irpf/articulo-9/
+- 2026-12-12 · `estrategeos.com` · X06 (es) · https://estrategeos.com/blog/ley-beckham-2026-regimen-impatriados/
