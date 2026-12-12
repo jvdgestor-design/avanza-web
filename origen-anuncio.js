@@ -4,7 +4,8 @@
    de la campaña: utm_source, utm_medium, utm_campaign y utm_content, y se añade «(ref. Ads)» al texto
    precargado de WhatsApp (Avanza y Anna; solo a los enlaces que ya traen texto)
    y al asunto de los enlaces de correo. Para Bing Ads, basta con pasar al formulario inglés
-   la fuente de la campaña; no se reenvía el identificador de clic de Microsoft. */
+   la fuente de la campaña; no se reenvía el identificador de clic de Microsoft.
+   El origen intermedio del servicio EN del 210 a su guía de venta solo llega al formulario inglés. */
 (function () {
   function esBing(q) {
     var fuente = (q.get('utm_source') || '').toLowerCase();
@@ -16,8 +17,10 @@
   try {
     var q = new URLSearchParams(window.location.search);
     var marcado = q.get('origen') === 'anuncio';
-    var bing = esBing(q);
-    if (!marcado && !bing) return;
+    var pasoGuiaVenta = window.location.pathname === '/selling-property-spain-non-resident.html' &&
+      q.get('origen') === 'anuncio-guia';
+    var bing = esBing(q) || pasoGuiaVenta && q.get('utm_source') === 'bing';
+    if (!marcado && !bing && !pasoGuiaVenta) return;
     var utm = [];
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
       var v = q.get(k); if (v && /^[A-Za-z0-9_.-]{1,60}$/.test(v)) utm.push([k, v]);
@@ -34,6 +37,13 @@
         utm.forEach(function (kv) { u.searchParams.set(kv[0], kv[1]); });
         if (bing && contactoIngles) u.searchParams.set('utm_source', 'bing');
         a.setAttribute('href', u.pathname.split('/').pop() + u.search + u.hash);
+      } else if (window.location.pathname === '/modelo-210-filing-service-spain.html' &&
+                 /^selling-property-spain-non-resident\.html(?:[?#]|$)/.test(h)) {
+        var guia = new URL(h, window.location.href);
+        guia.searchParams.set('origen', 'anuncio-guia');
+        utm.forEach(function (kv) { guia.searchParams.set(kv[0], kv[1]); });
+        if (bing) guia.searchParams.set('utm_source', 'bing');
+        a.setAttribute('href', guia.pathname.split('/').pop() + guia.search + guia.hash);
       } else if (marcado && /^https:\/\/wa\.me\/(34614365547|34642457458)/.test(h) && h.indexOf('ref.%20Ads') === -1) {
         if (/[?&]text=[^&#]*$/.test(h)) a.setAttribute('href', h + marca);
       } else if (marcado && /^mailto:/.test(h) && h.indexOf('ref.%20Ads') === -1) {
