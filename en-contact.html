@@ -44,7 +44,8 @@
   </div>
   <div class="field">
     <label for="f-caso">What do you need help with?</label>
-    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Your case, your country of residence and the year or date concerned. If you have received a letter from the authorities, please give the deadline it states."></textarea>
+    <p class="form__nota" id="f-caso-help">Please use at least 20 characters and leave out any links.</p>
+    <textarea id="f-caso" aria-describedby="f-caso-help" name="caso" rows="4" required minlength="20" placeholder="Your case, your country of residence and the year or date concerned. If you have received a letter from the authorities, please give the deadline it states."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">How did you find us? <span class="field__opc">(optional)</span></label>
