@@ -400,9 +400,9 @@
   "titulo": "Kontakt | Grupo Avanza Consultores"
  },
  "de-modelo-210-nichtansaessige.html": {
-  "desde": "2026-10-30",
-  "huella": "a7fb479aaa47",
-  "titulo": "Modelo 210: spanische Steuern für Nichtansässige"
+  "desde": "2026-12-12",
+  "huella": "49518784d136",
+  "titulo": "Modelo 210 in Spanien: Fristen 2027"
  },
  "de-modelo-210-rechner-nichtansaessige.html": {
   "desde": "2026-12-06",
@@ -415,14 +415,14 @@
   "titulo": "Modelo 210 in Spanien einreichen lassen | Grupo Avanza"
  },
  "de-modelo-720-auslandsvermoegen.html": {
-  "desde": "2026-10-30",
-  "huella": "93f60cda9fc6",
-  "titulo": "Modelo 720: Auslandsvermögen in Spanien melden"
+  "desde": "2026-12-12",
+  "huella": "39aa5e3bf523",
+  "titulo": "Modelo 720 für 2026: Auslandsvermögen und Frist"
  },
  "de-modelo-721-krypto-ausland.html": {
-  "desde": "2026-11-16",
-  "huella": "be33303ca6f9",
-  "titulo": "Modelo 721: Krypto im Ausland in Spanien melden"
+  "desde": "2026-12-12",
+  "huella": "5c75d8317a29",
+  "titulo": "Modelo 721 für 2026: Krypto im Ausland und Frist"
  },
  "de-plusvalia-wertzuwachssteuer-nichtansaessige.html": {
   "desde": "2026-11-16",
@@ -575,14 +575,14 @@
   "titulo": "Foreign pension tax return in Spain | Grupo Avanza"
  },
  "form-720-spain-assets-abroad.html": {
-  "desde": "2026-10-30",
-  "huella": "592bc79d0dc4",
-  "titulo": "Form 720 Spain: declaring assets abroad as a resident"
+  "desde": "2026-12-12",
+  "huella": "a025526fdc1b",
+  "titulo": "Form 720 Spain 2026: assets abroad and deadline"
  },
  "form-721-spain-crypto-abroad.html": {
-  "desde": "2026-11-05",
-  "huella": "7fd5e7d105bf",
-  "titulo": "Form 721 Spain: crypto abroad, threshold and deadline"
+  "desde": "2026-12-12",
+  "huella": "4b07edd97d14",
+  "titulo": "Form 721 Spain 2026: crypto abroad and deadline"
  },
  "fr-acheter-bien-immobilier-espagne.html": {
   "desde": "2026-10-30",
@@ -924,6 +924,11 @@
   "huella": "f5dfca39d55d",
   "titulo": "Modelo 347 de operaciones con terceros | Grupo Avanza"
  },
+ "modelo-714-patrimonio-2026-comunitat-valenciana.html": {
+  "desde": "2026-12-11",
+  "huella": "624cd2efc7e4",
+  "titulo": "Modelo 714 y Patrimonio 2026 en la Comunitat Valenciana"
+ },
  "modelo-720-bienes-en-el-extranjero.html": {
   "desde": "2026-12-11",
   "huella": "c3caa276d017",
@@ -1089,10 +1094,15 @@
   "huella": "6e83049c1281",
   "titulo": "Autónomo в Испании и другой стране ЕС: A1 и резидентство"
  },
+ "ru-autonomo-ispaniya.html": {
+  "desde": "2026-12-12",
+  "huella": "beb36e15aa32",
+  "titulo": "Регистрация autónomo в Испании и tarifa plana"
+ },
  "ru-darenie-deneg-iz-za-rubezha.html": {
-  "desde": "2026-10-30",
-  "huella": "f99018a3e62a",
-  "titulo": "Налог на дарение денег из-за границы в Испании (Валенсия)"
+  "desde": "2026-12-12",
+  "huella": "c44da25f3abc",
+  "titulo": "Налог на дарение в Испании при получении денег из-за рубежа"
  },
  "ru-dolgosrochnyy-vnzh-ispaniya.html": {
   "desde": "2026-10-27",
@@ -1303,6 +1313,11 @@
   "desde": "2026-11-06",
   "huella": "7b892b4b7437",
   "titulo": "Trámites fiscales para extranjeros en España | Grupo Avanza"
+ },
+ "trimestrales-enero-2027.html": {
+  "desde": "2026-12-11",
+  "huella": "adf21cd33506",
+  "titulo": "Trimestrales de enero de 2027 en España"
  },
  "uk-pension-tax-spain-resident.html": {
   "desde": "2026-11-06",

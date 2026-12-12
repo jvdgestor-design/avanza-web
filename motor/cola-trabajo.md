@@ -1,7 +1,14 @@
-<!-- dia 2026-12-11 -->
+<!-- dia 2026-12-12 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-12
+
+- CADUCADO · vence en 20 días (01/01/2027): «y del cierre anual de 2026 Los plazos generales en territorio común empiezan el 1 de enero de 2027.» · trimestrales-enero-2027.html · 2026-12-12
+- YANDEX-ENVIO · 100 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-12
+- RESUELTO · ya no aparece (CADUCADO): vence en 20 días (31/12/2026): «Tätigkeit genutzt haben, müssen Sie das Modelo 210 für die fiktiven Einkünfte bis zum 31 · de-modelo-210-nichtansaessige.html · 2026-12-12
+- RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-12
 
 ## 2026-12-11
 
@@ -33,18 +40,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: gestoria-autonomos-valencia.html, iva-anual-autonomos-2027.html · Vigilancia del BOE run 48637105891 · 2026-12-10
 - NORMA · BOE-A-2014-1368 (BOE-A-2014-1368): fecha actualizada, 20261210 (antes: 20261110T133710Z). Revisar contra el BOE: de-erbschaft-schenkung-steuer-regionen-spanien.html, fr-droits-succession-donation-regions-espagne.html · Vigilancia del BOE run 48637105891 · 2026-12-10
 - NORMA · BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48637105891 · 2026-12-10
-
-## 2026-12-09
-
-- PRESENCIA · PASAMOS A SALIR en el listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-09
-- CADUCADO · VENCIDO (30/11/2026): «Im Amtsblatt (BOE) war bis 30. November 2026 keine endgültige spanische Umsetzung oder endgültige Verordnung feststellbar.» · de-steuern-spanien-2027-nichtansaessige.html · 2026-12-09 (sigue desde 2026-12-02)
-- NORMA · Real Decreto 1624/1992 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: gestoria-autonomos-valencia.html · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
-- NORMA · Ley 27/2014 = BOE-A-2014-12328 (BOE-A-2014-12328): fecha actualizada, 20261123 (antes: 20260903T092741Z). Revisar contra el BOE: asesoria-contable-valencia.html, constitucion-sociedad-limitada-extranjero-espana.html, de-sl-gruenden-spanien-auslaender.html, fr-creer-sl-espagne-etranger.html, gestion- · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
-- NORMA · Ley 6/2014 = BOE-A-2014-9626 (BOE-A-2014-9626): fecha actualizada, 20261116 (antes: 20261113T093224Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
-- NORMA · Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261119 (antes: 20260925T080815Z). Revisar contra el BOE: cambiar-de-asesoria.html, carta-de-hacienda-requerimiento.html, de-schreiben-spanisches-finanzamt.html, fr-courrier-agence-fiscale.html, letter-from-spanish-tax-agency.htm · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
-- NORMA · BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-12-02)
-- NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 48099375532 · 2026-12-09 (sigue desde 2026-11-25)
-- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 67 pendientes · Yandex Webmaster · 2026-12-09
-- CADUCADO · vence en 22 días (31/12/2026): «Hasta el 31 de diciembre de 2026.» · modelo-210-no-residentes.html · 2026-12-09
-- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261209 (antes: 20261005T100626Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html · Vigilancia del BOE run 48373614652 · 2026-12-09
-- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261209 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 48373614652 · 2026-12-09
