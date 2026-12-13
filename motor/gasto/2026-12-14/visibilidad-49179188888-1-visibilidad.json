@@ -1,0 +1,47 @@
+{
+ "flujo": "visibilidad",
+ "dia": "2026-12-14",
+ "usd": 0.203568,
+ "ejecucion": "49179188888",
+ "intento": "1",
+ "trabajo": "visibilidad",
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)",
+ "llamadas": [
+  {
+   "modelo": "claude-sonnet-5-5",
+   "clase": "redaccion",
+   "entrada": 7021,
+   "salida": 2775,
+   "cache": 0,
+   "busquedas": 0,
+   "usd": 0.041792
+  },
+  {
+   "modelo": "claude-opus-5-5",
+   "clase": "revision",
+   "entrada": 7699,
+   "salida": 2015,
+   "cache": 0,
+   "busquedas": 0,
+   "usd": 0.071096
+  },
+  {
+   "modelo": "claude-sonnet-5-5",
+   "clase": "redaccion",
+   "entrada": 8258,
+   "salida": 234,
+   "cache": 0,
+   "busquedas": 0,
+   "usd": 0.018856
+  },
+  {
+   "modelo": "claude-opus-5-5",
+   "clase": "revision",
+   "entrada": 7706,
+   "salida": 2050,
+   "cache": 0,
+   "busquedas": 0,
+   "usd": 0.071824
+  }
+ ]
+}
