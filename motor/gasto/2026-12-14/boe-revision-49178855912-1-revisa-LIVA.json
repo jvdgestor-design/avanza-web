@@ -1,0 +1,20 @@
+{
+ "flujo": "boe-revision",
+ "dia": "2026-12-14",
+ "usd": 0.2545,
+ "ejecucion": "49178855912",
+ "intento": "1",
+ "trabajo": "revisa-LIVA",
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)",
+ "llamadas": [
+  {
+   "modelo": "claude-opus-5-5",
+   "clase": "revision",
+   "entrada": 50070,
+   "salida": 2711,
+   "cache": 0,
+   "busquedas": 0,
+   "usd": 0.2545
+  }
+ ]
+}
