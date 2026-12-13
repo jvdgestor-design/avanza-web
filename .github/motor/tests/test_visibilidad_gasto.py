@@ -131,6 +131,17 @@ class PorLaAPI(unittest.TestCase):
         self.assertEqual(p.llamadas[0]["clase"], "redaccion")
         self.assertEqual(self.estado.d["tokens"], 1500)
 
+    def test_por_la_api_no_manda_el_tope_de_tokens(self):
+        # prueba real del 14/12/2026: el radar gastó 202.350 tokens (0,10 US$) y el tope viejo de tokens paró el motor
+        c, _ = self.claude()
+        self.estado.d["tokens"] = vis.TOPE_TOKENS * 5
+        with mock.patch.object(vis.Claude, "_post", return_value=respuesta("hola", vis.REDACTOR)) as post:
+            c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
+        post.assert_called_once()
+        self.estado.d["busquedas"] = vis.TOPE_BUSQUEDAS     # el de búsquedas sí sigue
+        with self.assertRaises(vis.SinSaldo):
+            c.pide(vis.MECANICO, "s", "u", max_tokens=1000, busquedas=4, clase="mecanica")
+
     def test_al_80_solo_revision(self):
         c, p = self.claude(previo_dia=gasto.TOPE_DIA * 0.8)
         with mock.patch.object(vis.Claude, "_post", return_value=respuesta("VEREDICTO: LIMPIO", vis.REVISOR)) as post:

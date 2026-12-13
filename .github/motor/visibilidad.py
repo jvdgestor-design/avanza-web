@@ -191,7 +191,9 @@ class Estado:
         self.d["busquedas"] += int((uso.get("server_tool_use") or {}).get("web_search_requests", 0) or 0)
 
     def queda(self, tokens=0, busquedas=0):
-        return self.d["tokens"] + tokens <= TOPE_TOKENS and self.d["busquedas"] + busquedas <= TOPE_BUSQUEDAS
+        """tokens=None: no se mira el tope de tokens (por la API manda el tope en US$ de gasto.py)."""
+        return (tokens is None or self.d["tokens"] + tokens <= TOPE_TOKENS) \
+            and self.d["busquedas"] + busquedas <= TOPE_BUSQUEDAS
 
     def guarda(self):
         h = self.d["historico"]
@@ -280,14 +282,14 @@ class Claude:
             raise ValueError("por la API hace falta el presupuesto común (gasto.py)")
 
     def pide(self, modelo, sistema, usuario, max_tokens=8000, herramientas=None, busquedas=0, clase="redaccion"):
-        if not self.estado.queda(0 if not self.plan else 30000, busquedas):
+        if not self.estado.queda(30000 if self.plan else None, busquedas):
             raise SinSaldo(f"tope diario alcanzado ({self.estado.d['tokens']} tokens, {self.estado.d['busquedas']} búsquedas)")
         if self.plan:
             return self._pide_plan(modelo, sistema, usuario, max_tokens, herramientas)
         mensajes = [{"role": "user", "content": usuario}]
         bloques = []
         for _vuelta in range(4):  # pause_turn de las herramientas de servidor
-            if _vuelta and not self.estado.queda(0, busquedas):
+            if _vuelta and not self.estado.queda(None, busquedas):
                 raise SinSaldo("tope diario de búsquedas alcanzado a media consulta")
             if time.time() - INICIO > PLAZO:
                 raise SinSaldo("plazo de la ejecución agotado")
