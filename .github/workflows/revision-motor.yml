@@ -1,12 +1,16 @@
 # Revisión del motor (11/11/2026, decisión de Jose): en cada PR de una rama claude/* a main, si cambia algo bajo
-# .github/, otro modelo (Sonnet; desde el 25/11/2026 con el plan de Claude: Claude Code sin ninguna herramienta, secreto
-# CLAUDE_CODE_OAUTH_TOKEN) intenta tumbarlo; si no, sale bien sin llamar al modelo. El veredicto queda como estado del commit
+# .github/, otro modelo (desde el 13/12/2026, Opus por la API de Claude, secreto ANTHROPIC_API_KEY, sin Claude Code y
+# dentro del tope común en US$ de .github/motor/gasto.py; es revisión, así que pasa hasta el 100 % del día) intenta
+# tumbarlo; si no, sale bien sin llamar al modelo. Con el tope agotado no hay revisión: estado «failure» y el PR espera
+# (al día siguiente, otra subida o reabrirlo la lanza de nuevo). El veredicto queda como estado del commit
 # «revision-motor», que no se puede borrar: primero «pending» y luego «success» o «failure», con el enlace a esta
 # ejecución. La fusión automática solo deja entrar un cambio del motor si todos los estados «revision-motor» de ese
 # commit acaban en «success», cada uno apuntando a una ejecución de ESTE flujo (pull_request_target, a la primera)
 # sobre ese mismo commit; un «failure», o un «pending» que no terminó, lo bloquean para siempre.
 # Seguridad: con pull_request_target el flujo y el programa que revisa son SIEMPRE los de main; de la rama solo se
 # lee el diff como dato y nunca se ejecuta nada suyo. Sin workflow_dispatch ni cancelaciones, a propósito.
+# El trabajo que llama al modelo solo puede leer el repositorio; lo gastado lo apunta en datos-motor otro trabajo
+# («gasto»), que no trae nada de la rama y solo recibe la cifra, validada por gasto.py.
 # «edited» solo cuenta cuando cambia la base: reapuntar un PR a main también lanza la revisión.
 name: Revisión del motor
 on:
@@ -17,7 +21,6 @@ on:
     # tiene así su revisión real; si no toca .github/, el programa sale bien sin llamar al modelo.
 permissions:
   contents: read
-  statuses: write
 # Sin grupo de concurrencia a propósito: nada legítimo cancela ni descarta una revisión, y así la fusión puede tratar
 # cualquier revisión cancelada como bloqueo.
 jobs:
@@ -29,6 +32,11 @@ jobs:
       (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      statuses: write
+    outputs:
+      gasto: ${{ steps.gasto.outputs.registro }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CABEZA: ${{ github.event.pull_request.head.sha }}
@@ -37,7 +45,7 @@ jobs:
       - name: Estado «en revisión»
         run: >-
           gh api -X POST "repos/${{ github.repository }}/statuses/$CABEZA" -f state=pending -f context=revision-motor
-          -f target_url="$EJECUCION" -f description="Sonnet revisando el motor" >/dev/null
+          -f target_url="$EJECUCION" -f description="Opus revisando el motor" >/dev/null
       - name: Main (quien revisa)
         uses: actions/checkout@v5
         with:
@@ -45,43 +53,78 @@ jobs:
           path: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Traer la rama como dato
+      - name: Traer la rama como dato y el contador de gasto
         env:
           PR: ${{ github.event.pull_request.number }}
-        run: git -C main fetch -q origin "pull/$PR/head"
-      - name: Claude Code (versión fija, con su huella; sin guiones de instalación; nada de la rama)
-        env:
-          GH_TOKEN: ""
-          VERSION: "2.1.332"
-          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
         run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
-          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
-          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
-          tar xzf c.tgz package/claude && rm c.tgz
-          "$d/package/claude" --version
-          "$d/package/claude" --help > ayuda.txt
-          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
-            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
-          done
-          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
+          git -C main fetch -q origin "pull/$PR/head"
+          git -C main fetch -q --depth=1 origin "+refs/heads/datos-motor:refs/avanza/datos-motor"
       - name: Revisión adversarial del motor
         id: revision
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AVANZA_GASTO_REPO: main
+          AVANZA_GASTO_REF: refs/avanza/datos-motor
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/revision-motor.json
           GH_TOKEN: ""
         run: |
           set +e
           tok=$(openssl rand -hex 16); echo "::stop-commands::$tok"
           python3 -I main/.github/motor/revisor_motor.py --repo main --base origin/main --cabeza "$CABEZA"; r=$?
           echo "::$tok::"; exit $r
+      - name: Gasto para apuntar
+        id: gasto
+        if: always()
+        env:
+          FICHERO: ${{ runner.temp }}/gasto/revision-motor.json
+        run: |
+          [ -s "$FICHERO" ] || { echo "Sin llamada a la API: nada que apuntar"; exit 0; }
+          echo "registro=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=True))' "$FICHERO")" >> "$GITHUB_OUTPUT"
       - name: Estado final
         if: always()
         env:
           RESULTADO: ${{ steps.revision.outcome }}
         run: |
-          if [ "$RESULTADO" = success ]; then estado=success; texto="Revisión del motor limpia"; else estado=failure; texto="Revisión del motor con reparos o fallida"; fi
+          if [ "$RESULTADO" = success ]; then estado=success; texto="Revisión del motor limpia"; else estado=failure; texto="Revisión del motor con reparos, fallida o sin presupuesto"; fi
           gh api -X POST "repos/${{ github.repository }}/statuses/$CABEZA" -f state="$estado" -f context=revision-motor \
             -f target_url="$EJECUCION" -f description="$texto" >/dev/null
           [ "$estado" = success ]
+  gasto:
+    # Apunta lo gastado en datos-motor/motor/gasto/. No toca el estado del commit, y si falla no cambia el resultado
+    # de la ejecución (continue-on-error): la fusión solo mira la revisión.
+    needs: revision
+    if: always() && needs.revision.outputs.gasto != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+    steps:
+      - name: Main (el programa que apunta)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - name: Rama datos-motor
+        uses: actions/checkout@v5
+        with:
+          ref: datos-motor
+          path: datos
+      - name: Apuntar y guardar
+        env:
+          REGISTRO: ${{ needs.revision.outputs.gasto }}
+        run: |
+          printf '%s' "$REGISTRO" > "$RUNNER_TEMP/gasto.json"
+          python3 -I main/.github/motor/gasto.py apunta --datos datos --fichero "$RUNNER_TEMP/gasto.json"
+          cd datos
+          git config user.name "motor-gasto"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A motor/gasto
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -qm "gasto: revisión del motor $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 0 1 2 3 4; do
+            [ "$i" -gt 0 ] && { sleep $((i * 5)); git pull -q --rebase origin datos-motor || { git rebase --abort; break; }; }
+            git push -q origin HEAD:datos-motor && exit 0
+          done
+          echo "::warning::Gasto de la revisión del motor no guardado en datos-motor"

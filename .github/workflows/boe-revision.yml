@@ -1,7 +1,10 @@
-# Revisión de fondo contra el BOE (desde el 25/11/2026 con el plan de Claude: Claude Code sin herramientas, secreto
-# CLAUDE_CODE_OAUTH_TOKEN; antes, créditos de API): para cada norma que la «Vigilancia
+# Revisión de fondo contra el BOE (desde el 13/12/2026, Opus por la API de Claude, secreto ANTHROPIC_API_KEY, sin
+# Claude Code, dentro del tope común en US$ de .github/motor/gasto.py): para cada norma que la «Vigilancia
 # del BOE» da por actualizada, lee los artículos citados en el consolidado vigente y pide a Claude qué
 # afirmación de las páginas ya no casa. Informe en las anotaciones de cada trabajo.
+# «prepara» solo lanza las normas cuya reserva (lo más que puede costar una, ~0,87 US$) cabe hoy en el tope; las
+# demás quedan para otro día, dichas en un aviso. Lo gastado lo apunta en datos-motor el trabajo «gasto», que no
+# llama al modelo; los que lo llaman solo pueden leer.
 # A mano: gh workflow run boe-revision.yml --ref main -f normas="LIVA;Ley 13/1997"  (vacío = las pendientes)
 name: Revisión contra el BOE
 on:
@@ -25,6 +28,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Contador de gasto
+        run: git fetch -q --depth=1 origin "+refs/heads/datos-motor:refs/avanza/datos-motor"
       - name: Lista de normas
         id: lista
         env:
@@ -36,6 +41,7 @@ jobs:
           import json, os, subprocess, sys
           sys.path.insert(0, ".github/motor")
           from vigia import normas_boe_pendientes
+          import boe_revisor, gasto
 
           MAXIMO = 14
           normas = [n.strip() for n in os.environ.get("NORMAS", "").split(";") if n.strip()]
@@ -70,6 +76,15 @@ jobs:
           if len(normas) > MAXIMO:
               print(f"::error::{len(normas)} normas: más de {MAXIMO} por ejecución (tope de gasto). Lanzar en tandas con -f normas=...")
               sys.exit(1)
+          # Tope común en US$: solo las que caben hoy, contando la reserva entera de cada una (corren en paralelo)
+          p = gasto.Presupuesto.desde_git("boe-revision", ".", "refs/avanza/datos-motor")
+          reserva = gasto.reserva(boe_revisor.MODELO, boe_revisor.TOPE_ENCARGO + len(boe_revisor.ENCARGO), 16000)
+          caben = p.cuantas("revision", reserva)
+          print(f"{p.resumen()} · reserva por norma {reserva:.2f} US$ · caben {caben}")
+          if len(normas) > caben:
+              print(f"::warning::Tope de gasto: se revisan {caben} de {len(normas)} normas; quedan para otro día: "
+                    + "; ".join(normas[caben:]))
+              normas = normas[:caben]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("normas=" + json.dumps(normas, ensure_ascii=False) + "\n")
           EOF
@@ -87,25 +102,64 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
-        env:
-          GH_TOKEN: ""
-          VERSION: "2.1.332"
-          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
-          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
-          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
-          tar xzf c.tgz package/claude && rm c.tgz
-          "$d/package/claude" --version
-          "$d/package/claude" --help > ayuda.txt
-          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
-            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
-          done
-          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
+      - name: Contador de gasto
+        run: git fetch -q --depth=1 origin "+refs/heads/datos-motor:refs/avanza/datos-motor"
       - name: Páginas contra el texto vigente
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AVANZA_GASTO_REPO: "."
+          AVANZA_GASTO_REF: refs/avanza/datos-motor
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/boe-${{ strategy.job-index }}.json
           NORMA: ${{ matrix.norma }}
         run: python3 .github/motor/boe_revisor.py --norma="$NORMA"
+      - name: Gasto para apuntar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gasto-boe-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/gasto/
+          if-no-files-found: ignore
+          retention-days: 3
+  gasto:
+    # Apunta lo gastado por cada norma en datos-motor/motor/gasto/; no llama al modelo ni ejecuta nada de los informes.
+    needs: revisa
+    if: always() && needs.revisa.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: main
+          persist-credentials: false
+      - name: Rama datos-motor
+        uses: actions/checkout@v5
+        with:
+          ref: datos-motor
+          path: datos
+      - name: Registros de cada norma
+        uses: actions/download-artifact@v4
+        with:
+          pattern: gasto-boe-*
+          path: gastos
+          merge-multiple: true
+      - name: Apuntar y guardar
+        run: |
+          shopt -s nullglob
+          f=(gastos/*.json)
+          [ ${#f[@]} -gt 0 ] || { echo "Sin llamadas a la API: nada que apuntar"; exit 0; }
+          python3 -I main/.github/motor/gasto.py apunta --datos datos --fichero "${f[@]}" || true
+          cd datos
+          git config user.name "motor-gasto"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A motor/gasto
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -qm "gasto: revisión contra el BOE $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 0 1 2 3 4; do
+            [ "$i" -gt 0 ] && { sleep $((i * 5)); git pull -q --rebase origin datos-motor || { git rebase --abort; break; }; }
+            git push -q origin HEAD:datos-motor && exit 0
+          done
+          echo "::error::Gasto de la revisión contra el BOE no guardado en datos-motor"
+          exit 1

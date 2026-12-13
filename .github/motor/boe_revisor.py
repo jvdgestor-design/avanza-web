@@ -7,8 +7,8 @@ Para una norma que la «Vigilancia del BOE» ha dado por actualizada:
    «APIconsolidada.pdf», apartado 2.2: /id/{id}/texto/indice y /id/{id}/texto/bloque/{id_bloque}),
    con la versión vigente hoy y, si las hay, las versiones con vigencia futura.
 3. Pide a Claude qué afirmación de cada página ya no casa con el texto vigente, con la frase literal de la
-   página y la del BOE. El informe sale en anotaciones. Desde el 25/11/2026, con el plan de Claude (Claude Code sin
-   herramientas, secreto CLAUDE_CODE_OAUTH_TOKEN, claude_plan.py); la API (ANTHROPIC_API_KEY), solo sin token.
+   página y la del BOE. El informe sale en anotaciones. Desde el 13/12/2026, por la API (ANTHROPIC_API_KEY) con Opus
+   y dentro del tope común de gasto (gasto.py; es revisión); el plan de Claude (claude_plan.py), solo sin clave.
 
 Lo que dice el modelo es nivel C: cada discrepancia se comprueba en el BOE (puerta 4) antes de tocar nada.
 Solo biblioteca estándar de Python. Uso: boe_revisor.py --norma "LIVA" (o «Ley 37/1992», o «BOE-A-1992-28740»).
@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boe  # noqa: E402  (mismas citas, alias e identificadores que la vigilancia)
 import claude_plan  # noqa: E402
+import gasto  # noqa: E402
 
 MODELO = os.environ.get("AVANZA_MODELO_BOE", "claude-opus-5-5")
 TOPE_ARTICULO = 45000      # caracteres por artículo (la LIVA 20 o la LIRPF 7 son muy largos)
@@ -212,11 +213,16 @@ def texto_bloque(ident, id_bloque, hoy):
 
 
 def llama(clave, contenido):
-    if claude_plan.hay_token():
+    if not clave and claude_plan.hay_token():
         try:   # sin reintento tras un tiempo agotado, como con la API
             return claude_plan.pide(MODELO, ENCARGO, contenido, max_tokens=16000, timeout=1500), ""
         except claude_plan.FalloPlan as e:
             return None, f"Claude (plan) no contestó: {e}"
+    try:
+        presupuesto = gasto.Presupuesto.desde_entorno("boe-revision")
+        presupuesto.comprueba("revision", gasto.reserva(MODELO, len(ENCARGO) + len(contenido), 16000))
+    except (gasto.SinPresupuesto, ValueError) as e:
+        return None, f"sin presupuesto de API ({e}); no se llama al modelo"
     cuerpo = json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
                          "messages": [{"role": "user", "content": contenido}]}).encode()
     msg = ""
@@ -226,7 +232,11 @@ def llama(clave, contenido):
                                               "content-type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=900) as r:
-                return json.loads(r.read().decode("utf-8")), ""
+                datos = json.loads(r.read().decode("utf-8"))
+                presupuesto.suma(datos.get("model") or MODELO, datos.get("usage"), "revision")
+                presupuesto.guarda_salida("-" + re.sub(r"[^A-Za-z0-9]", "", os.environ.get("NORMA", ""))[:30])
+                di(presupuesto.resumen())
+                return datos, ""
         except urllib.error.HTTPError as e:
             msg = f"La API de Claude respondió {e.code}: {e.read().decode('utf-8', 'replace')[:400]}"
             if e.code not in (429, 500, 502, 503, 529):
@@ -324,7 +334,7 @@ def main():
         return 0
     clave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not clave and not claude_plan.hay_token():
-        msg = ("Sin token del plan (CLAUDE_CODE_OAUTH_TOKEN) ni clave de API: no se ha revisado nada; "
+        msg = ("Sin clave de API (ANTHROPIC_API_KEY) ni token del plan: no se ha revisado nada; "
                "la revisión contra el BOE la hace la pasada.")
         di(msg)
         if gha:
