@@ -1,0 +1,38 @@
+{
+ "flujo": "visibilidad",
+ "dia": "2026-12-14",
+ "usd": 0.070789,
+ "ejecucion": "49179072125",
+ "intento": "1",
+ "trabajo": "visibilidad",
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)",
+ "llamadas": [
+  {
+   "modelo": "claude-haiku-5-5",
+   "clase": "mecanica",
+   "entrada": 22920,
+   "salida": 2728,
+   "cache": 0,
+   "busquedas": 2,
+   "usd": 0.023656
+  },
+  {
+   "modelo": "claude-haiku-5-5",
+   "clase": "mecanica",
+   "entrada": 23294,
+   "salida": 1783,
+   "cache": 0,
+   "busquedas": 2,
+   "usd": 0.023221
+  },
+  {
+   "modelo": "claude-haiku-5-5",
+   "clase": "mecanica",
+   "entrada": 25318,
+   "salida": 2760,
+   "cache": 0,
+   "busquedas": 2,
+   "usd": 0.023912
+  }
+ ]
+}
