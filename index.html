@@ -275,7 +275,7 @@
     </div>
     <div class="field">
       <label for="f-contacto">Teléfono o correo</label>
-      <input id="f-contacto" name="contacto" type="text" required autocomplete="tel email" placeholder="Por dónde te contestamos">
+      <input id="f-contacto" name="contacto" type="text" required pattern="\s*(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?\s*(?:\(?[0-9][\s.\(\)\/\-]*){7,20})\s*" autocomplete="tel email" placeholder="Por dónde te contestamos">
     </div>
   </div>
   <div class="field">
