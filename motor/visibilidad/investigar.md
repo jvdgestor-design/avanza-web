@@ -500,3 +500,14 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-13 · `aedaf.es` · X09 (fr) · https://www.aedaf.es/es/documentos/descarga/62455/residencia-fiscal
 - 2026-12-13 · `gestoria1.com` · X09 (fr) · https://gestoria1.com/residencia-fiscal-espana/
 - 2026-12-13 · `solenca.es` · X09 (fr) · https://solenca.es/guides/resident-non-resident
+- 2026-12-14 · `vissumlex.com` · X10 (ru) · https://www.vissumlex.com/es/post/residencia-fiscal-espana-por-familia
+- 2026-12-14 · `tuvisadoonline.com` · X10 (ru) · https://www.tuvisadoonline.com/blog/regimen-fiscal-nomada-digital-espana-ley-beckham
+- 2026-12-14 · `asesorafiscalinternacional.com` · X10 (ru) · https://www.asesorafiscalinternacional.com/ley-beckham/
+- 2026-12-14 · `panamaway.com` · X11 (es) · https://panamaway.com/dejar-de-ser-residente-fiscal-espana/
+- 2026-12-14 · `andorranos.com` · X11 (es) · https://andorranos.com/guia/tramites/baja-fiscal-origen
+- 2026-12-14 · `blaw.es` · X11 (es) · https://www.blaw.es/traslado-al-extranjero-aspectos-fiscales-clave-a-revisar-tras-un-cambio-de-residencia/
+- 2026-12-14 · `residenciayestancia.wordpress.com` · X11 (es) · https://residenciayestancia.wordpress.com/como-cambiar-de-residencia-fiscal-a-otro-estado-y-a-un-paraiso-fiscal-segun-la-legislacion-espanola/
+- 2026-12-14 · `nerdy.money` · X12 (en) · https://nerdy.money/guides/leaving-spain/
+- 2026-12-14 · `thelocal.es` · X12 (en) · https://www.thelocal.es/20241017/how-to-prove-youre-not-a-tax-resident-in-spain
+- 2026-12-14 · `elutax.com` · X12 (en) · https://elutax.com/en/cambiar-residencia-fiscal/
+- 2026-12-14 · `n30global.com` · X12 (en) · https://n30global.com/en/how-to-cease-to-be-a-tax-resident-in-spain/
