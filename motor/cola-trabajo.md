@@ -7,6 +7,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 
 - NORMA · Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisar contra el BOE: alquiler-vivienda-espana-no-residente.html, buying-property-from-non-resident-spain.html, certificado-residencia-fiscal-espana.html, comprar-inmueble-a-no-resident · Vigilancia del BOE run 49020133340 · 2026-12-13 (sigue desde 2026-12-06)
 - RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Donación de padres a hijos en la Comunitat Valenciana (2026)», s · gsc-titulo · 2026-12-13
+- YANDEX-ENVIO · 11 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-13
 
 ## 2026-12-12
 
