@@ -1,130 +1,108 @@
-# Informe semanal del motor — 07/12/2026
+# Informe semanal del motor — 14/12/2026
 
 Lo genera GitHub Actions sin IA. Cifras de las API de Search Console y Bing: FIRMES como lectura de la API en la fecha de arriba; las de consultas y páginas no incluyen las anonimizadas.
 
-## Google (Search Console) — 28/11 a 04/12 frente a 21/11 a 27/11
+## Google (Search Console) — 05/12 a 11/12 frente a 28/11 a 04/12
 
 | | Esta semana | Anterior | Cambio |
 |---|---|---|---|
-| Clics | 3 | 16 | −13 |
-| Impresiones | 228 | 4.364 | −4.136 |
-| CTR | 1,3 % | 0,4 % | |
-| Posición media | 67,2 | 31,6 | +35,6 (peor) |
+| Clics | 8 | 3 | +5 |
+| Impresiones | 250 | 228 | +22 |
+| CTR | 3,2 % | 1,3 % | |
+| Posición media | 69,6 | 67,2 | +2,5 (peor) |
 
 ### Consultas objetivo (suma de las consultas que las contienen)
 
 | Consulta objetivo | Impr. | Clics | Posición | Impr. anterior | Variantes |
 |---|---|---|---|---|---|
-| asesoria paterna | 19 | 0 | 81,3 | 51 | 1 |
-| gestoria paterna | 1 | 0 | 1,0 | 0 | 1 |
+| asesoria paterna | 17 | 0 | 84,2 | 19 | 1 |
+| gestoria paterna | 1 | 0 | 82,0 | 1 | 1 |
 | asesoria valencia | 0 | 0 | no sale | 0 | 0 |
 | gestoria valencia | 0 | 0 | no sale | 0 | 0 |
 | asesoria fiscal valencia | 0 | 0 | no sale | 0 | 0 |
 | la cañada | 0 | 0 | no sale | 0 | 0 |
-| burjassot | 1 | 0 | 78,0 | 0 | 1 |
-| eliana | 0 | 0 | no sale | 2 | 0 |
-| no residente | 0 | 0 | no sale | 197 | 0 |
-| modelo 210 | 0 | 0 | no sale | 289 | 0 |
-| non resident | 5 | 0 | 92,4 | 152 | 2 |
-| beckham | 2 | 0 | 81,5 | 34 | 1 |
-| residencia fiscal | 0 | 0 | no sale | 110 | 0 |
+| burjassot | 0 | 0 | no sale | 1 | 0 |
+| eliana | 0 | 0 | no sale | 0 | 0 |
+| no residente | 1 | 0 | 84,0 | 0 | 1 |
+| modelo 210 | 0 | 0 | no sale | 0 | 0 |
+| non resident | 9 | 0 | 66,9 | 5 | 5 |
+| beckham | 18 | 0 | 90,0 | 2 | 2 |
+| residencia fiscal | 0 | 0 | no sale | 0 | 0 |
 | pension extranjera | 0 | 0 | no sale | 0 | 0 |
-| modelo 720 | 0 | 0 | no sale | 4 | 0 |
-| herencia | 0 | 0 | no sale | 148 | 0 |
-| donacion | 0 | 0 | no sale | 10 | 0 |
+| modelo 720 | 0 | 0 | no sale | 0 | 0 |
+| herencia | 0 | 0 | no sale | 0 | 0 |
+| donacion | 1 | 0 | 100,0 | 0 | 1 |
 | alta autonomo | 0 | 0 | no sale | 0 | 0 |
 | constituir sociedad | 0 | 0 | no sale | 0 | 0 |
-| cambiar de asesoria | 0 | 0 | no sale | 27 | 0 |
+| cambiar de asesoria | 0 | 0 | no sale | 0 | 0 |
 | carta de hacienda | 0 | 0 | no sale | 0 | 0 |
 | requerimiento hacienda | 0 | 0 | no sale | 0 | 0 |
 | regularizacion | 0 | 0 | no sale | 0 | 0 |
-| nominas | 0 | 0 | no sale | 4 | 0 |
+| nominas | 0 | 0 | no sale | 0 | 0 |
 
 ### Consultas nuevas (no salían la semana anterior)
 
-- Ninguna
+- «accounting support» — 6 impr., pos. 88,7
 
 ### Consultas que suben de posición
 
-- «gestión laboral pymes paterna» — pos. 20,8 → 2,5; 35 → 6 impr.
-- «real estate tax consulting valencia» — pos. 97,6 → 89,5; 5 → 4 impr.
+- «erbe alicante» — pos. 82,9 → 72,3; 8 → 3 impr.
+- «spanische sl gründen» — pos. 89,2 → 86,4; 13 → 10 impr.
+- «gestoria la pobla de vallbona» — pos. 90,8 → 88,5; 6 → 6 impr.
+- «modelo 149 spain» — pos. 58,0 → 56,6; 5 → 7 impr.
+- «property transfer tax consulting valencia» — pos. 96,0 → 94,6; 3 → 5 impr.
+- «grupo avanza consultores» — pos. 2,9 → 1,9; 9 → 8 impr.
 
 ### Consultas que bajan de posición
 
-- «gift tax spain» — pos. 42,4 → 95,0; 22 → 5 impr.
-- «modelo 149 ley beckham» — pos. 30,4 → 81,5; 18 → 2 impr.
-- «tax consultancy valencia» — pos. 33,8 → 82,0; 13 → 1 impr.
-- «spanische sl gründen» — pos. 42,8 → 89,2; 24 → 13 impr.
-- «tax resident spain» — pos. 49,0 → 94,0; 6 → 1 impr.
-- «tax advice valencia» — pos. 53,6 → 98,4; 7 → 5 impr.
-- «deudas con hacienda prescriben» — pos. 56,3 → 100,0; 7 → 1 impr.
-- «sl gründen spanien» — pos. 44,4 → 86,5; 21 → 10 impr.
-- «residence tax» — pos. 58,6 → 99,0; 7 → 1 impr.
-- «spanische gmbh gründen» — pos. 55,9 → 95,6; 21 → 10 impr.
-- «teletravail en espagne» — pos. 47,0 → 85,0; 6 → 2 impr.
-- «tax residency» — pos. 59,5 → 97,0; 6 → 1 impr.
-- «asesoría laboral paterna» — pos. 43,0 → 80,2; 43 → 17 impr.
-- «erbe alicante» — pos. 46,1 → 82,9; 13 → 8 impr.
-- «erbschaft alicante» — pos. 59,5 → 92,0; 6 → 4 impr.
+- «modelo 149 ley beckham» — pos. 81,5 → 89,9; 2 → 17 impr.
+- «real estate tax consulting valencia» — pos. 89,5 → 97,8; 4 → 5 impr.
+- «asesoría paterna» — pos. 81,3 → 84,2; 19 → 17 impr.
+- «sl gründen spanien» — pos. 86,5 → 89,0; 10 → 8 impr.
+- «asesoría laboral paterna» — pos. 80,2 → 81,9; 17 → 12 impr.
+- «steuerberatung immobilien spanien» — pos. 96,0 → 97,5; 1 → 6 impr.
 
 ### Consultas que dejan de salir
 
-- «steuerberatung valencia» — tenía 82 impr., pos. 36,3
-- «model 210 spanish tax» — tenía 53 impr., pos. 33,0
-- «s.l. spanien» — tenía 44 impr., pos. 38,3
-- «steuerliche ansässigkeit spanien» — tenía 43 impr., pos. 35,3
-- «modelo 210» — tenía 41 impr., pos. 38,5
-- «sl rechtsform» — tenía 39 impr., pos. 58,5
-- «erbschaft valencia» — tenía 36 impr., pos. 35,4
-- «steuerberater modelo 210» — tenía 36 impr., pos. 70,2
-- «does spain tax us social security benefits» — tenía 30 impr., pos. 39,0
-- «spanish inheritance tax for non residents» — tenía 30 impr., pos. 56,3
-- «herencias no residentes valencia» — tenía 29 impr., pos. 15,7
-- «crypto authorization spain» — tenía 28 impr., pos. 50,6
-- «herencia no residente valencia» — tenía 28 impr., pos. 12,5
-- «modelo 210 spanien (nicht-residentensteuer)» — tenía 28 impr., pos. 55,0
-- «inheritance tax spain» — tenía 26 impr., pos. 80,2
+- «tax registration» — tenía 5 impr., pos. 38,0
 
 ### Páginas con más impresiones (top 15)
 
 | Página | Impr. | Antes | Clics | Posición | Antes |
 |---|---|---|---|---|---|
-| / | 59 | 49 | 3 | 62,1 | 46,1 |
-| de-sl-gruenden-spanien-auslaender.html | 33 | 201 | 0 | 90,3 | 49,0 |
-| en.html | 27 | 160 | 0 | 80,7 | 51,5 |
-| https://www.grupoavanzaconsultores.es/ | 22 | 26 | 0 | 6,0 | 3,7 |
-| de-erbschaft-spanien-erben-ausland.html | 12 | 66 | 0 | 85,9 | 40,0 |
-| nie-tie-eu-registration-spain.html | 11 | 23 | 0 | 55,6 | 27,0 |
-| regimen-impatriados-ley-beckham.html | 11 | 48 | 0 | 65,5 | 45,7 |
-| selling-property-spain-non-resident.html | 8 | 12 | 0 | 91,8 | 50,2 |
-| plusvalia-tax-spain-non-resident.html | 7 | 0 | 0 | 84,6 | — |
-| gift-of-money-from-abroad-spain.html | 5 | 61 | 0 | 95,0 | 22,7 |
-| tax-residence-moving-to-spain.html | 4 | 69 | 0 | 96,0 | 67,2 |
-| aplazar-una-deuda-con-hacienda.html | 3 | 9 | 0 | 95,7 | 41,6 |
-| de-immobilie-spanien-verkaufen-ausland.html | 3 | 28 | 0 | 95,3 | 55,9 |
-| representante-fiscal-no-residentes-espana.html | 3 | 20 | 0 | 38,3 | 38,4 |
-| ru.html | 3 | 5 | 0 | 3,3 | 6,2 |
+| / | 51 | 59 | 4 | 61,5 | 62,1 |
+| en.html | 31 | 27 | 0 | 78,2 | 80,7 |
+| de-sl-gruenden-spanien-auslaender.html | 26 | 33 | 0 | 89,7 | 90,3 |
+| regimen-impatriados-ley-beckham.html | 25 | 11 | 0 | 84,6 | 65,5 |
+| https://www.grupoavanzaconsultores.es/ | 23 | 22 | 4 | 6,3 | 6,0 |
+| gift-of-money-from-abroad-spain.html | 13 | 5 | 0 | 95,3 | 95,0 |
+| accounting-tax-service-spain.html | 12 | 2 | 0 | 82,8 | 69,0 |
+| inheritance-spain-non-resident-heir.html | 8 | 2 | 0 | 74,0 | 56,5 |
+| tax-residence-moving-to-spain.html | 8 | 4 | 0 | 90,6 | 96,0 |
+| de.html | 7 | 1 | 0 | 97,6 | 96,0 |
+| renovar-residencia-trabajo-cuenta-ajena.html | 6 | 2 | 0 | 62,8 | 54,5 |
+| inheritance-spain-resident-heir.html | 5 | 1 | 0 | 54,4 | 100,0 |
+| amazon-kdp-impuestos-espana.html | 4 | 1 | 0 | 96,0 | 14,0 |
+| modelo-210-non-resident-tax-spain.html | 4 | 1 | 0 | 1,0 | 1,0 |
+| uk-pension-tax-spain-resident.html | 4 | 0 | 0 | 52,8 | — |
 
-Páginas que tenían impresiones y esta semana no: 113 — alquiler-vivienda-espana-no-residente.html, alta-de-autonomo-en-valencia.html, ar-inheritance-non-resident.html, ar-legal.html, ar-modelo-210-non-residents.html, ar-regularize-taxes-spain.html, ar-tax-office-letter.html, ar-tax-residence-certificate.html, ar-tax-residence-spain.html, asesoria-contable-valencia.html …
+Páginas que tenían impresiones y esta semana no: 12 — asesoria-y-gestoria-en-burjassot.html, ayudas-contratacion-paterna.html, cuando-prescribe-deuda-hacienda.html, en-tramites.html, fr-teletravail-espagne-employeur-etranger.html, gestion-de-sociedades-valencia.html, herencias-no-residentes-por-comunidad-autonoma.html, pension-estados-unidos-residente-en-espana.html, plusvalia-tax-spain-non-resident.html, ru-model-210-nerezidenty.html …
 
 ## Bing (consultas por las que nos enseña)
 
-Último cubo de Bing (fecha 04/12/2026; la API no dice si es el inicio o el fin de la semana, y puede estar incompleto): 18 consultas, 32 impresiones, 2 clics; cubo de 7 días antes: 11 consultas, 14 impresiones. Posición tal como la da la API (sin comprobar su escala frente al panel).
+Último cubo de Bing (fecha 11/12/2026; la API no dice si es el inicio o el fin de la semana, y puede estar incompleto): 24 consultas, 32 impresiones, 1 clics; cubo de 7 días antes: 18 consultas, 32 impresiones. Posición tal como la da la API (sin comprobar su escala frente al panel).
 
-Consultas con 5 impresiones o más: 1 (las demás no se publican).
+Consultas con 5 impresiones o más: 0 (las demás no se publican).
 
-| Consulta | Impr. | Clics | Posición (API) | Nueva |
-|---|---|---|---|---|
-| site:grupoavanzaconsultores.es | 10 | 0 | 6 | sí |
 
 ## Índices y enlaces (metricas.csv)
 
-| | 2026-12-07 | 2026-11-30 |
+| | 2026-12-14 | 2026-12-07 |
 |---|---|---|
-| Bing: páginas en índice | 106 | 84 |
+| Bing: páginas en índice | 138 | 106 |
 | Bing: dominios enlazantes (API) | NO CALCULABLE | — |
-| Google: URL del sitemap indexadas | 207 | 194 |
-| Google: sin indexar | 24 | 5 |
+| Google: URL del sitemap indexadas | NO CALCULABLE | 207 |
+| Google: sin indexar | NO CALCULABLE | 24 |
 
 Dominios enlazantes de Bing: la API da 0 o vacío cuando el panel muestra otra cifra (30/10): vale la del panel.
 
