@@ -250,8 +250,8 @@
   "titulo": "Carta de Hacienda y requerimientos | Asesoría fiscal"
  },
  "certificado-residencia-fiscal-espana.html": {
-  "desde": "2026-12-12",
-  "huella": "67d1b50c0f6c",
+  "desde": "2026-12-15",
+  "huella": "385fd5fb6fe2",
   "titulo": "Certificado de residencia fiscal en España: cómo pedirlo"
  },
  "comprar-inmueble-a-no-residente-modelo-211.html": {
@@ -733,6 +733,11 @@
   "desde": "2026-10-30",
   "huella": "33b9166b870f",
   "titulo": "Retraite italienne et résidence en Espagne"
+ },
+ "fr-service-creation-sl-espagne.html": {
+  "desde": "2026-12-14",
+  "huella": "7480dccf4dad",
+  "titulo": "Constitution d’une SL en Espagne | Grupo Avanza"
  },
  "fr-service-declaration-donation-espagne.html": {
   "desde": "2026-12-06",
@@ -1233,6 +1238,11 @@
   "desde": "2026-12-04",
   "huella": "6e598542efa3",
   "titulo": "Налог при продаже жилья нерезидентом | Grupo Avanza"
+ },
+ "ru-usluga-registraciya-autonomo-ispaniya.html": {
+  "desde": "2026-12-14",
+  "huella": "6b995f69884e",
+  "titulo": "Регистрация autónomo в Испании на русском | Avanza"
  },
  "ru-usluga-tsifrovoy-kochevnik-ispaniya.html": {
   "desde": "2026-12-12",
