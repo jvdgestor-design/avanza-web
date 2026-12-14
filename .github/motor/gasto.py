@@ -1,37 +1,62 @@
 #!/usr/bin/env python3
 """Tope de gasto en US$ de los motores que llaman a la API de Claude (13/12/2026, orden de Jose: «tenemos otra vez
-créditos api, organiza lo que tu veas pero esta vez que no se acabe en unos días»).
+créditos api, organiza lo que tu veas pero esta vez que no se acabe en unos días»). Rehecho el 14/12/2026 tras el
+NO APTO de ChatGPT (R1-R4): reserva compartida y atómica antes de cada POST, cota de peor caso, contador estricto.
 
 Lo comparten visibilidad.yml, revision-motor.yml y boe-revision.yml, con la misma clave (ANTHROPIC_API_KEY):
-- Tope de día (día de Madrid): TOPE_DIA US$ entre los tres. Desde el AVISO_DIA (80 %) solo se admiten llamadas de
-  revisión (puerta 5, revisión del motor, revisión contra el BOE); al llegar al 100 %, nada hasta el día siguiente.
-- Tope de mes: si lo gastado desde el último día 12 (el crédito promocional se concede el 12 de cada mes) más lo
-  que se va a gastar pasa de TOPE_MES US$, nada hasta el 12 siguiente.
-- Antes de cada llamada se reserva lo peor que puede costar (entrada estimada + max_tokens de salida + búsquedas):
-  si no cabe, no se llama. Después se suma lo que la API dice que se ha gastado (campo usage), con los precios de
-  abajo.
+- Tope de día (día de Madrid en el momento de reservar): TOPE_DIA US$ entre los tres. Desde el AVISO_DIA (80 %) solo
+  se admiten reservas de revisión; al 100 %, nada hasta el día siguiente.
+- Tope de mes: lo gastado y reservado desde el último día 12 (el crédito promocional se concede el 12 de cada mes)
+  más la reserva nueva no puede pasar de TOPE_MES US$.
 
-Contador común: rama datos-motor, motor/gasto/AAAA-MM-DD/<flujo>-<ejecución>-<intento>-<trabajo>.json, un fichero por
-trabajo y ejecución (nunca se reescribe el de otro, así que dos flujos a la vez no chocan al guardar). Lo gastado de
-un día es la suma de su carpeta. Dos ejecuciones simultáneas no se ven entre sí hasta que guardan: el exceso posible
-es como mucho la reserva de una llamada por trabajo en marcha (de ahí el margen: 6 US$ × 31 días = 186 < 200).
+Contador común: rama datos-motor, carpeta motor/gasto/:
+- reservas/<id>.json  reserva viva: {id, flujo, clase, dia, usd, creada, estado: abierta|incierta, motivo}. Cuenta
+  entera en su día y en su mes mientras exista.
+- AAAA-MM-DD/<nombre>.json  gasto cerrado: {usd, ...}. Cuenta en su día y en su mes.
+Cualquier .json de esas dos formas que no se pueda leer o tenga un importe imposible BLOQUEA (ContadorRoto): no se
+reserva nada hasta arreglarlo a mano. Lo demás (LEEME.md, otras carpetas) no cuenta.
 
-Precios: documentación oficial de Anthropic, https://platform.claude.com/docs/en/about-claude/pricing (leída el
-14/12/2026): US$ por millón de tokens (entrada, escritura de caché 5 min, escritura de caché 1 h, lectura de caché,
-salida); Haiku 5.5 con más de 100.000 tokens de entrada (contando la caché) va a la segunda tabla; la búsqueda web,
-10 US$ por 1.000 búsquedas. Un modelo que no está en PRECIOS no se llama (tampoco Fable): así ningún gasto queda
-sin contar.
+Ciclo de cada POST (R1 y R3):
+1. reserva: se trae datos-motor, se suma con la fecha de Madrid de ESE momento, se comprueba que la cota (lo más que
+   puede costar ese POST) cabe, y se crea reservas/<id>.json en un commit hijo de lo traído. El push SIN --force es el
+   comparar-y-cambiar atómico: si otro proceso escribió antes, GitHub lo rechaza (no es avance rápido), y se vuelve a
+   traer, sumar y comprobar. Así dos procesos nunca reservan sobre la misma foto.
+2. POST.
+3. Con respuesta y campo usage: liquida (en un commit, la reserva sale y entra el gasto real). Con un rechazo seguro
+   de la API (4xx o 529: no llega a procesarse): libera. Con cualquier otra cosa (tiempo agotado, red, 5xx, respuesta
+   ilegible): incierta; la reserva sigue contando entera hasta conciliarla (gasto.py concilia, con el panel).
+Si guardar falla (R4), la reserva sigue en datos-motor contando entera y el proceso para: nada de seguir llamando.
 
-Solo biblioteca estándar. Uso desde un flujo:
-  gasto.py estado  --git <repo> --ref <ref>            (resumen; sale 0 libre, 3 solo revisión, 4 parado)
-  gasto.py apunta  --datos <worktree de datos-motor> --fichero <json> [...]   (valida y deja el fichero en su día)
+Cota de un POST (R2), con el cuerpo entero (sistema, mensajes y herramientas):
+- entrada del primer muestreo <= bytes UTF-8 de todo el texto del cuerpo + MARGEN_ENTRADA: el tokenizador es por
+  bytes y cada token cubre al menos un byte; el margen cubre los tokens de formato que añade la API;
+- cada búsqueda web (web_search_20250305, max_uses obligatorio) puede abrir otro muestreo, y la entrada de cada
+  muestreo de más está acotada por la ventana de contexto del modelo (CONTEXTO): la API no admite más;
+- salida <= max_tokens por muestreo (el pensamiento va dentro);
+- todo al tramo de precio más alto alcanzable (Haiku por encima de 100.000 tokens) y, si el cuerpo pide caché, al
+  precio más alto de entrada (escritura de 1 h); más 0,01 US$ por búsqueda permitida.
+Otra herramienta de servidor no tiene cota conocida: no se llama.
+
+Precios y contexto: documentación oficial de Anthropic, https://platform.claude.com/docs/en/about-claude/pricing
+(leída el 14/12/2026) y tabla de modelos (1M de contexto en Opus 5.5, Sonnet 5.5 y Haiku 5.5). Un modelo que no está
+en PRECIOS no se llama (tampoco Fable).
+
+Solo biblioteca estándar. Órdenes:
+  gasto.py estado   --git <repo> --ref <ref>                    (sale 0 libre, 3 solo revisión, 4 parado, 5 roto)
+  gasto.py reserva  --repo <repo> --flujo F --clase C --usd X [--n N] --salida <json>   (plazas para un trabajo
+                    que no puede escribir: revisión del motor y BOE)
+  gasto.py liquida  --repo <repo> --flujo F --reservas <json> [--resultados <json> ...]
+  gasto.py concilia --repo <repo> --reserva <id> --usd X --motivo "..."   (a mano, con la cifra del panel)
 """
 import argparse
 import json
 import os
+import random
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -47,29 +72,48 @@ PRECIOS = {
 PRECIOS_LARGO = {"claude-haiku-5-5": (0.50, 0.625, 1.00, 0.05, 2.50)}   # entrada de más de 100.000 tokens
 UMBRAL_LARGO = 100_000
 USD_BUSQUEDA = 10.00 / 1000
+CONTEXTO = {"claude-opus-5-5": 1_000_000, "claude-sonnet-5-5": 1_000_000, "claude-haiku-5-5": 1_000_000}
+MARGEN_ENTRADA = 8_192
+MAX_BUSQUEDAS = 10            # max_uses más alto que se acepta en una llamada
+HERRAMIENTAS_BUSQUEDA = ("web_search_20250305",)
 
 TOPE_DIA = 6.00      # US$ por día de Madrid, entre los tres flujos (200 US$ / 31 días ≈ 6,45, con margen)
 AVISO_DIA = 0.80     # desde aquí, solo revisión
 TOPE_MES = 185.00    # US$ desde el día 12
+DIA_CREDITO = 12
+MAX_FICHERO_USD = 100.0   # un importe mayor en un fichero del contador es imposible: bloquea
 
 
 def umbral_revision():
     return round(TOPE_DIA * AVISO_DIA, 6)   # 6 × 0,8 en coma flotante es 4,800000000000001
-DIA_CREDITO = 12
+
+
 CLASES = ("revision", "redaccion", "mecanica")
 FLUJOS = ("visibilidad", "revision-motor", "boe-revision")
 CARPETA = "motor/gasto"
+RESERVAS = "reservas"
+RAMA = "datos-motor"
+REF_LOCAL = "refs/avanza/datos-motor-libro"
 RX_DIA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-RX_NOMBRE = re.compile(r"^[a-z-]+-\d+-\d+-[A-Za-z0-9_.-]{1,60}\.json$")
-TOKENS_POR_BUSQUEDA = 15_000   # entrada que añade una búsqueda (resultados), para la reserva
+RX_ID = re.compile(r"^[a-z-]+-[A-Za-z0-9_.-]{1,120}$")
+INTENTOS = 8
+AUTOR = {"GIT_AUTHOR_NAME": "motor-gasto", "GIT_AUTHOR_EMAIL": "41898282+github-actions[bot]@users.noreply.github.com",
+         "GIT_COMMITTER_NAME": "motor-gasto",
+         "GIT_COMMITTER_EMAIL": "41898282+github-actions[bot]@users.noreply.github.com"}
 
 
 class SinPresupuesto(Exception):
-    """No cabe la llamada. «tipo»: «dia» (100 %), «solo-revision» (80 %) o «mes»."""
+    """No se llama. «tipo»: «dia» (100 %), «solo-revision» (80 %), «mes» o «contador» (no se puede leer o guardar
+    el contador: bloqueo conservador)."""
 
     def __init__(self, msg, tipo):
         super().__init__(msg)
         self.tipo = tipo
+
+
+class ContadorRoto(SinPresupuesto):
+    def __init__(self, msg):
+        super().__init__(msg, "contador")
 
 
 def hoy_madrid():
@@ -106,195 +150,425 @@ def coste(modelo, uso):
     return (entrada * p[0] + w5m * p[1] + w1h * p[2] + leida * p[3] + salida * p[4]) / 1e6 + busquedas * USD_BUSQUEDA
 
 
-def reserva(modelo, caracteres_entrada, max_tokens, busquedas=0):
-    """Lo más que puede costar una llamada: entrada estimada (3 caracteres por token, por lo alto) + max_tokens de
-    salida (el pensamiento va dentro) + búsquedas y sus resultados."""
-    entrada = caracteres_entrada // 3 + 1 + busquedas * TOKENS_POR_BUSQUEDA
-    p = precios_de(modelo, entrada)
-    return (entrada * p[0] + max_tokens * p[4]) / 1e6 + busquedas * USD_BUSQUEDA
+def coste_seguro(modelo, uso):
+    """Como coste(), pero una respuesta con un modelo sin precio se cuenta al precio más caro de la tabla."""
+    try:
+        return coste(modelo, uso), modelo
+    except ValueError:
+        caro = max(PRECIOS, key=lambda m: PRECIOS[m][4])
+        return coste(caro, uso), f"{modelo}→precio de {caro}"
 
 
-class Presupuesto:
-    """Lo gastado antes por los tres flujos (del contador) más lo de esta ejecución."""
+def bytes_texto(obj):
+    """Bytes UTF-8 de todo el texto de un cuerpo JSON (claves, cadenas, números), más un poco por cada nodo."""
+    if isinstance(obj, str):
+        return len(obj.encode("utf-8"))
+    if isinstance(obj, dict):
+        return 2 + sum(bytes_texto(k) + bytes_texto(v) + 4 for k, v in obj.items())
+    if isinstance(obj, (list, tuple)):
+        return 2 + sum(bytes_texto(x) + 2 for x in obj)
+    return len(json.dumps(obj))
 
-    def __init__(self, flujo, previo_dia, previo_mes, hoy=None):
+
+def _pide_cache(obj):
+    """¿Lleva el cuerpo alguna clave cache_control? (como clave, no como texto: un diff que la cite no cuenta)"""
+    if isinstance(obj, dict):
+        return "cache_control" in obj or any(_pide_cache(v) for v in obj.values())
+    if isinstance(obj, (list, tuple)):
+        return any(_pide_cache(x) for x in obj)
+    return False
+
+
+def cota(modelo, cuerpo):
+    """Lo más que puede costar un POST /v1/messages con este cuerpo (ver el docstring del módulo)."""
+    if modelo not in PRECIOS or cuerpo.get("model") not in (None, modelo):
+        raise ValueError(f"modelo sin precio conocido: {modelo!r} (solo {', '.join(PRECIOS)})")
+    max_tokens = cuerpo.get("max_tokens")
+    if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or max_tokens < 1:
+        raise ValueError("sin max_tokens no hay cota")
+    busquedas = 0
+    for h in cuerpo.get("tools") or []:
+        tipo = h.get("type")
+        if tipo in HERRAMIENTAS_BUSQUEDA:
+            usos = h.get("max_uses")
+            if not isinstance(usos, int) or isinstance(usos, bool) or not 1 <= usos <= MAX_BUSQUEDAS:
+                raise ValueError(f"búsqueda web sin max_uses entre 1 y {MAX_BUSQUEDAS}: sin cota")
+            busquedas += usos
+        elif tipo in (None, "custom"):
+            continue   # herramienta del cliente: el POST acaba en tool_use, no añade muestreos
+        else:
+            raise ValueError(f"herramienta de servidor sin cota conocida: {tipo!r}")
+    muestreos = 1 + busquedas
+    entrada = bytes_texto(cuerpo) + MARGEN_ENTRADA + (muestreos - 1) * CONTEXTO[modelo]
+    salida = muestreos * max_tokens
+    p = PRECIOS_LARGO.get(modelo, PRECIOS[modelo]) if entrada > UMBRAL_LARGO else PRECIOS[modelo]
+    precio_entrada = max(p[0], p[1], p[2]) if _pide_cache(cuerpo) else p[0]
+    return (entrada * precio_entrada + salida * p[4]) / 1e6 + busquedas * USD_BUSQUEDA
+
+
+def cuerpo_maximo(modelo, sistema, bytes_usuario, max_tokens):
+    """El cuerpo más grande que puede mandar un programa que recorta su contenido a «bytes_usuario» bytes: para
+    reservar antes de tenerlo (revisión del motor y BOE)."""
+    return {"model": modelo, "max_tokens": max_tokens, "system": sistema,
+            "messages": [{"role": "user", "content": "x" * bytes_usuario}]}
+
+
+def recorta_bytes(texto, tope, marca=""):
+    """Corta el texto para que, con la marca, no pase de «tope» bytes UTF-8."""
+    b = texto.encode("utf-8")
+    if len(b) <= tope:
+        return texto, False
+    resto = tope - len(marca.encode("utf-8"))
+    return b[:max(resto, 0)].decode("utf-8", "ignore") + marca, True
+
+
+# ---------------------------------------------------------------- contador
+
+def _importe(dato, donde):
+    usd = dato.get("usd") if isinstance(dato, dict) else None
+    if isinstance(usd, bool) or not isinstance(usd, (int, float)) or not 0 <= usd <= MAX_FICHERO_USD:
+        raise ContadorRoto(f"contador roto: importe imposible en {donde}: {usd!r}")
+    return float(usd)
+
+
+def _fecha(texto, donde):
+    try:
+        if not RX_DIA.match(str(texto)):
+            raise ValueError
+        return date.fromisoformat(texto)
+    except ValueError:
+        raise ContadorRoto(f"contador roto: fecha no válida en {donde}: {texto!r}") from None
+
+
+def totales(ficheros, hoy):
+    """ficheros: [(ruta relativa a motor/gasto, contenido)]. (día, mes, reservas vivas) en US$; ContadorRoto si un
+    fichero que cuenta no se puede leer."""
+    desde = inicio_mes(hoy)
+    dia = mes = 0.0
+    vivas = 0
+    for ruta, contenido in ficheros:
+        partes = ruta.split("/")
+        if len(partes) != 2 or not partes[1].endswith(".json"):
+            continue
+        es_reserva = partes[0] == RESERVAS
+        if not es_reserva and not RX_DIA.match(partes[0]):
+            continue
+        try:
+            dato = json.loads(contenido)
+        except ValueError:
+            raise ContadorRoto(f"contador roto: {ruta} no es JSON") from None
+        usd = _importe(dato, ruta)
+        fecha = _fecha(dato.get("dia") if es_reserva else partes[0], ruta)
+        if es_reserva:
+            vivas += 1
+            if dato.get("estado") not in ("abierta", "incierta"):
+                raise ContadorRoto(f"contador roto: estado no válido en {ruta}")
+        if desde <= fecha <= hoy:
+            mes += usd
+        if fecha == hoy:
+            dia += usd
+    return dia, mes, vivas
+
+
+def comprueba(dia, mes, clase, usd, hoy):
+    if clase not in CLASES:
+        raise ValueError(f"clase desconocida: {clase}")
+    if mes + usd > TOPE_MES:
+        raise SinPresupuesto(f"tope de mes: {mes:.2f} US$ desde el {inicio_mes(hoy):%d/%m} + reserva {usd:.2f} > "
+                             f"{TOPE_MES:.0f} US$; para hasta el día {DIA_CREDITO}", "mes")
+    if dia + usd > TOPE_DIA:
+        raise SinPresupuesto(f"tope de día: {dia:.2f} US$ hoy + reserva {usd:.2f} > {TOPE_DIA:.2f} US$; "
+                             "para hasta mañana", "dia")
+    if clase != "revision" and dia >= umbral_revision():
+        raise SinPresupuesto(f"{dia:.2f} US$ hoy (≥ {AVISO_DIA:.0%} de {TOPE_DIA:.2f}): solo revisión", "solo-revision")
+
+
+def resumen_de(dia, mes, hoy, vivas=0, propio=0.0):
+    return (f"Gasto API: esta ejecución {propio:.4f} US$ · hoy {dia:.2f} de {TOPE_DIA:.2f} US$ · desde el "
+            f"{inicio_mes(hoy):%d/%m} {mes:.2f} de {TOPE_MES:.0f} US$" + (f" · {vivas} reservas vivas" if vivas else ""))
+
+
+def _git(repo, *args, entrada=None, env=None, comprobar=True):
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, input=entrada,
+                       env=dict(os.environ, **(env or {})))
+    if comprobar and r.returncode:
+        raise subprocess.CalledProcessError(r.returncode, args[0], r.stdout, r.stderr)
+    return r
+
+
+def ficheros_git(repo, ref):
+    """[(ruta relativa a motor/gasto, contenido)] de una referencia, sin tocar el árbol."""
+    r = _git(repo, "ls-tree", "-r", "-z", ref, "--", CARPETA + "/")
+    entradas = []
+    for linea in r.stdout.decode("utf-8", "replace").split("\0"):
+        if not linea.strip():
+            continue
+        meta, ruta = linea.split("\t", 1)
+        if meta.split()[1] == "blob" and ruta.startswith(CARPETA + "/"):
+            entradas.append((ruta[len(CARPETA) + 1:], meta.split()[2]))
+    ficheros = []
+    if entradas:
+        lote = _git(repo, "cat-file", "--batch", entrada="".join(sha + "\n" for _, sha in entradas).encode()).stdout
+        pos = 0
+        for ruta, _ in entradas:
+            fin = lote.index(b"\n", pos)
+            tam = int(lote[pos:fin].split()[2])
+            ficheros.append((ruta, lote[fin + 1:fin + 1 + tam].decode("utf-8", "replace")))
+            pos = fin + 1 + tam + 1
+    return ficheros
+
+
+def ident(flujo, sufijo=""):
+    base = "-".join([flujo, os.environ.get("GITHUB_RUN_ID", "0"), os.environ.get("GITHUB_RUN_ATTEMPT", "0"),
+                     os.environ.get("GITHUB_JOB", "local") + sufijo, f"{random.getrandbits(32):08x}"])
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", base)[:120]
+
+
+class Libro:
+    """El contador común en datos-motor, con escritura atómica por push sin --force. Necesita un clon con permiso
+    de escritura en origin (el trabajo que lo usa debe tener contents: write)."""
+
+    def __init__(self, repo, flujo, remoto="origin", espera=(1.0, 4.0), hoy=hoy_madrid):
         if flujo not in FLUJOS:
             raise ValueError(f"flujo desconocido: {flujo}")
-        self.flujo, self.hoy = flujo, hoy or hoy_madrid()
-        self.previo_dia, self.previo_mes = float(previo_dia), float(previo_mes)
+        self.repo, self.flujo, self.remoto, self.espera, self.hoy = repo, flujo, remoto, espera, hoy
+        self.foto = (0.0, 0.0, 0, None)   # día, mes, vivas, fecha de la última lectura
         self.propio = 0.0
         self.llamadas = []
+        self.n = 0
+        self.antes_de_empujar = None      # para las pruebas: se llama entre leer y empujar
 
-    # -- lectura del contador
-    @staticmethod
-    def _suma(ficheros, hoy):
-        """ficheros: [(día, contenido)]. (día, mes) en US$."""
-        desde = inicio_mes(hoy)
-        dia = mes = 0.0
-        for d, contenido in ficheros:
-            try:
-                fecha = date.fromisoformat(d)
-                usd = float(json.loads(contenido).get("usd", 0))
-            except (ValueError, TypeError, AttributeError):
-                continue   # un fichero roto no rebaja nada: se ignora (lo dice «estado»)
-            if usd < 0:
-                continue
-            if desde <= fecha <= hoy:
-                mes += usd
-            if fecha == hoy:
-                dia += usd
-        return dia, mes
-
-    @classmethod
-    def desde_carpeta(cls, flujo, carpeta, hoy=None):
-        """carpeta = <worktree de datos-motor>/motor/gasto."""
-        hoy = hoy or hoy_madrid()
-        ficheros = []
-        if os.path.isdir(carpeta):
-            for d in sorted(os.listdir(carpeta)):
-                ruta = os.path.join(carpeta, d)
-                if not (RX_DIA.match(d) and os.path.isdir(ruta)):
-                    continue
-                for nombre in os.listdir(ruta):
-                    if nombre.endswith(".json"):
-                        with open(os.path.join(ruta, nombre), encoding="utf-8") as f:
-                            ficheros.append((d, f.read()))
-        return cls(flujo, *cls._suma(ficheros, hoy), hoy=hoy)
-
-    @classmethod
-    def desde_git(cls, flujo, repo, ref, hoy=None):
-        """Lee motor/gasto de una referencia ya traída (p. ej. FETCH_HEAD de datos-motor), sin tocar el árbol."""
-        hoy = hoy or hoy_madrid()
-        r = subprocess.run(["git", "-C", repo, "ls-tree", "-r", "-z", ref, "--", CARPETA + "/"],
-                           capture_output=True, check=True)
-        entradas = []
-        for linea in r.stdout.decode("utf-8", "replace").split("\0"):
-            if not linea.strip():
-                continue
-            meta, ruta = linea.split("\t", 1)
-            partes = ruta.split("/")
-            if len(partes) == 4 and RX_DIA.match(partes[2]) and ruta.endswith(".json") and meta.split()[1] == "blob":
-                entradas.append((partes[2], meta.split()[2]))
-        ficheros = []
-        if entradas:
-            lote = subprocess.run(["git", "-C", repo, "cat-file", "--batch"], capture_output=True, check=True,
-                                  input="".join(sha + "\n" for _, sha in entradas).encode()).stdout
-            pos = 0
-            for d, _ in entradas:
-                fin = lote.index(b"\n", pos)
-                tam = int(lote[pos:fin].split()[2])
-                ficheros.append((d, lote[fin + 1:fin + 1 + tam].decode("utf-8", "replace")))
-                pos = fin + 1 + tam + 1
-        return cls(flujo, *cls._suma(ficheros, hoy), hoy=hoy)
-
-    @classmethod
-    def desde_entorno(cls, flujo):
-        """AVANZA_GASTO_REPO + AVANZA_GASTO_REF (lo pone el flujo). Sin ellos no hay presupuesto: error, no se llama."""
-        repo, ref = os.environ.get("AVANZA_GASTO_REPO", ""), os.environ.get("AVANZA_GASTO_REF", "")
-        if not repo or not ref:
-            raise SinPresupuesto("no se ha podido leer el contador de gasto (falta AVANZA_GASTO_REPO/REF)", "dia")
+    # -- lectura
+    def _trae(self):
         try:
-            return cls.desde_git(flujo, repo, ref)
-        except (subprocess.CalledProcessError, OSError, ValueError) as e:
-            raise SinPresupuesto(f"no se ha podido leer el contador de gasto ({type(e).__name__})", "dia")
+            # sin --depth: en visibilidad el mismo clon tiene la rama en una copia de trabajo que luego se rebasa
+            _git(self.repo, "fetch", "-q", self.remoto, f"+refs/heads/{RAMA}:{REF_LOCAL}")
+            return _git(self.repo, "rev-parse", REF_LOCAL).stdout.decode().strip()
+        except (subprocess.CalledProcessError, OSError) as e:
+            raise ContadorRoto(f"no se puede traer {RAMA} ({type(e).__name__})") from None
 
-    # -- cuentas
+    def _lee(self, base):
+        try:
+            fich = ficheros_git(self.repo, base)
+        except (subprocess.CalledProcessError, OSError, ValueError) as e:
+            raise ContadorRoto(f"no se puede leer el contador ({type(e).__name__})") from None
+        hoy = self.hoy()
+        dia, mes, vivas = totales(fich, hoy)
+        self.foto = (dia, mes, vivas, hoy)
+        return dict(fich), hoy
+
+    def estado(self):
+        self._lee(self._trae())
+        return self.foto
+
     def dia(self):
-        return self.previo_dia + self.propio
+        return self.foto[0]
 
     def mes(self):
-        return self.previo_mes + self.propio
-
-    def comprueba(self, clase, reserva_usd):
-        if clase not in CLASES:
-            raise ValueError(f"clase desconocida: {clase}")
-        if self.mes() + reserva_usd > TOPE_MES:
-            raise SinPresupuesto(f"tope de mes: {self.mes():.2f} US$ desde el {inicio_mes(self.hoy):%d/%m} "
-                                 f"+ reserva {reserva_usd:.2f} > {TOPE_MES:.0f} US$; para hasta el día {DIA_CREDITO}", "mes")
-        if self.dia() + reserva_usd > TOPE_DIA:
-            raise SinPresupuesto(f"tope de día: {self.dia():.2f} US$ hoy + reserva {reserva_usd:.2f} > "
-                                 f"{TOPE_DIA:.2f} US$; para hasta mañana", "dia")
-        if clase != "revision" and self.dia() >= umbral_revision():
-            raise SinPresupuesto(f"{self.dia():.2f} US$ hoy (≥ {AVISO_DIA:.0%} de {TOPE_DIA:.2f}): solo revisión",
-                                 "solo-revision")
-
-    def cuantas(self, clase, reserva_usd):
-        """Cuántas llamadas de esa reserva caben todavía (para repartir antes de lanzar trabajos en paralelo)."""
-        n = 0
-        dia, mes = self.dia(), self.mes()
-        while n < 1000:
-            if mes + reserva_usd > TOPE_MES or dia + reserva_usd > TOPE_DIA:
-                break
-            if clase != "revision" and dia >= umbral_revision():
-                break
-            dia, mes, n = dia + reserva_usd, mes + reserva_usd, n + 1
-        return n
-
-    def suma(self, modelo, uso, clase):
-        """Suma lo gastado en una respuesta. Si la API contesta con un modelo sin precio, se cuenta al de Opus."""
-        try:
-            usd = coste(modelo, uso)
-        except ValueError:
-            usd, modelo = coste("claude-opus-5-5", uso), f"{modelo}→precio de claude-opus-5-5"
-        self.propio += usd
-        u = uso or {}
-        self.llamadas.append({"modelo": modelo, "clase": clase, "entrada": int(u.get("input_tokens") or 0),
-                              "salida": int(u.get("output_tokens") or 0),
-                              "cache": int(u.get("cache_creation_input_tokens") or 0) + int(u.get("cache_read_input_tokens") or 0),
-                              "busquedas": int((u.get("server_tool_use") or {}).get("web_search_requests") or 0),
-                              "usd": round(usd, 6)})
-        return usd
-
-    def registro(self, sufijo=""):
-        return {"flujo": self.flujo, "dia": self.hoy.isoformat(), "usd": round(self.propio, 6),
-                "ejecucion": os.environ.get("GITHUB_RUN_ID", "0"), "intento": os.environ.get("GITHUB_RUN_ATTEMPT", "0"),
-                "trabajo": re.sub(r"[^A-Za-z0-9_.-]", "_", (os.environ.get("GITHUB_JOB", "local") + sufijo))[:60],
-                "precios": FUENTE_PRECIOS, "llamadas": self.llamadas}
-
-    def guarda_salida(self, sufijo=""):
-        """Deja el registro donde diga AVANZA_GASTO_SALIDA (el flujo lo apunta en datos-motor en otro trabajo)."""
-        ruta = os.environ.get("AVANZA_GASTO_SALIDA", "")
-        if not ruta or not self.llamadas:
-            return ""
-        os.makedirs(os.path.dirname(ruta) or ".", exist_ok=True)
-        with open(ruta, "w", encoding="utf-8") as f:
-            json.dump(self.registro(sufijo), f, ensure_ascii=False)
-        return ruta
+        return self.foto[1]
 
     def resumen(self):
-        return (f"Gasto API: esta ejecución {self.propio:.4f} US$ · hoy {self.dia():.2f} de {TOPE_DIA:.2f} US$ · "
-                f"desde el {inicio_mes(self.hoy):%d/%m} {self.mes():.2f} de {TOPE_MES:.0f} US$")
+        dia, mes, vivas, hoy = self.foto
+        return resumen_de(dia, mes, hoy or self.hoy(), vivas, self.propio)
+
+    # -- escritura atómica
+    def _empuja(self, base, cambios, mensaje):
+        """Un commit hijo de «base» con los cambios ({ruta en motor/gasto: texto o None para quitar}); True si
+        GitHub lo acepta como avance rápido de datos-motor."""
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(AUTOR, GIT_INDEX_FILE=os.path.join(tmp, "indice"))
+            _git(self.repo, "read-tree", base, env=env)
+            for ruta, texto in sorted(cambios.items()):
+                completa = f"{CARPETA}/{ruta}"
+                if texto is None:
+                    _git(self.repo, "update-index", "--force-remove", "--", completa, env=env)
+                else:
+                    sha = _git(self.repo, "hash-object", "-w", "--stdin", entrada=texto.encode("utf-8")).stdout
+                    _git(self.repo, "update-index", "--add", "--cacheinfo",
+                         f"100644,{sha.decode().strip()},{completa}", env=env)
+            arbol = _git(self.repo, "write-tree", env=env).stdout.decode().strip()
+            commit = _git(self.repo, "commit-tree", arbol, "-p", base, "-m", mensaje, env=env).stdout.decode().strip()
+        if self.antes_de_empujar:
+            self.antes_de_empujar()
+        return _git(self.repo, "push", "-q", self.remoto, f"{commit}:refs/heads/{RAMA}", comprobar=False).returncode == 0
+
+    def _ciclo(self, prepara, que):
+        """prepara(ficheros, hoy) -> (cambios, mensaje, resultado). Se repite con la rama recién traída hasta que
+        el push entra; las excepciones de prepara (SinPresupuesto) salen tal cual."""
+        for i in range(INTENTOS):
+            base = self._trae()
+            fich, hoy = self._lee(base)
+            cambios, mensaje, resultado = prepara(fich, hoy)
+            try:
+                if not cambios or self._empuja(base, cambios, mensaje):
+                    return resultado
+            except (subprocess.CalledProcessError, OSError) as e:
+                raise ContadorRoto(f"no se puede guardar en {RAMA} ({que}: {type(e).__name__})") from None
+            if i < INTENTOS - 1 and self.espera:
+                time.sleep(random.uniform(*self.espera))
+        raise ContadorRoto(f"no se puede guardar en {RAMA} ({que}): {INTENTOS} choques seguidos")
+
+    def reserva(self, clase, usd, n=1, sufijo=""):
+        """Reserva hasta n plazas de «usd» cada una; devuelve la lista de las reservas (al menos una) o
+        SinPresupuesto si no cabe ninguna."""
+        if clase not in CLASES:
+            raise ValueError(f"clase desconocida: {clase}")
+        if not 0 < usd <= MAX_FICHERO_USD:
+            raise SinPresupuesto(f"reserva imposible: {usd!r} US$", "dia")
+
+        def prepara(fich, hoy):
+            dia, mes = self.foto[0], self.foto[1]
+            comprueba(dia, mes, clase, usd, hoy)          # la primera, o SinPresupuesto
+            plazas = []
+            while len(plazas) < n:
+                try:
+                    comprueba(dia, mes, clase, usd, hoy)
+                except SinPresupuesto:
+                    break
+                self.n += 1
+                rid = ident(self.flujo, f"{sufijo}-{self.n}")
+                plazas.append({"id": rid, "flujo": self.flujo, "clase": clase, "dia": hoy.isoformat(),
+                               "usd": round(usd, 6), "creada": datetime.now(MADRID).isoformat(timespec="seconds"),
+                               "estado": "abierta", "motivo": ""})
+                dia, mes = dia + usd, mes + usd
+            cambios = {f"{RESERVAS}/{p['id']}.json": json.dumps(p, ensure_ascii=False, indent=1) for p in plazas}
+            return cambios, f"gasto: reserva {self.flujo} {len(plazas)} × {usd:.4f} US$", plazas
+
+        plazas = self._ciclo(prepara, "reserva")
+        dia, mes, vivas, hoy = self.foto
+        self.foto = (dia + usd * len(plazas), mes + usd * len(plazas), vivas + len(plazas), hoy)
+        return plazas
+
+    def cierra(self, resultados):
+        """resultados: [(plaza, estado, modelo, uso, motivo)] con estado usado|no-usado|incierto. En un commit:
+        usado → sale la reserva y entra el gasto real; no-usado → sale la reserva; incierto → queda, marcada."""
+        hechos = []
+
+        def prepara(fich, hoy):
+            cambios, hechos[:] = {}, []
+            for plaza, estado, modelo, uso, motivo in resultados:
+                ruta = f"{RESERVAS}/{plaza['id']}.json"
+                if ruta not in fich:   # ya cerrada (un push anterior que entró sin que lo supiéramos)
+                    hechos.append(("ya-cerrado", 0.0, None))
+                    continue
+                if estado == "usado":
+                    usd, nombre = coste_seguro(modelo, uso)
+                    u = uso or {}
+                    reg = {"flujo": plaza["flujo"], "dia": plaza["dia"], "usd": round(usd, 6), "reserva": plaza["id"],
+                           "reservado": plaza["usd"], "modelo": nombre, "clase": plaza["clase"],
+                           "entrada": int(u.get("input_tokens") or 0), "salida": int(u.get("output_tokens") or 0),
+                           "cache": int(u.get("cache_creation_input_tokens") or 0)
+                           + int(u.get("cache_read_input_tokens") or 0),
+                           "busquedas": int((u.get("server_tool_use") or {}).get("web_search_requests") or 0),
+                           "precios": FUENTE_PRECIOS}
+                    cambios[ruta] = None
+                    cambios[f"{plaza['dia']}/{plaza['id']}.json"] = json.dumps(reg, ensure_ascii=False, indent=1)
+                    hechos.append(("usado", usd, reg))
+                elif estado == "no-usado":
+                    cambios[ruta] = None
+                    hechos.append(("no-usado", 0.0, None))
+                else:
+                    viva = dict(json.loads(fich[ruta]), estado="incierta", motivo=str(motivo)[:300])
+                    cambios[ruta] = json.dumps(viva, ensure_ascii=False, indent=1)
+                    hechos.append(("incierto", plaza["usd"], None))
+            return cambios, f"gasto: cierre {self.flujo} ({', '.join(h[0] for h in hechos) or 'nada'})", None
+
+        self._ciclo(prepara, "cierre")
+        for estado, usd, reg in hechos:
+            if estado == "usado":
+                self.propio += usd
+                self.llamadas.append(reg)
+        return hechos
+
+    def liquida(self, plaza, modelo, uso):
+        return self.cierra([(plaza, "usado", modelo, uso, "")])
+
+    def libera(self, plaza, motivo=""):
+        return self.cierra([(plaza, "no-usado", None, None, motivo)])
+
+    def incierta(self, plaza, motivo):
+        return self.cierra([(plaza, "incierto", None, None, motivo)])
+
+    def concilia(self, rid, usd, motivo):
+        """A mano: cierra una reserva (abierta o incierta) con la cifra del panel de la consola."""
+        _importe({"usd": usd}, "concilia")
+
+        def prepara(fich, hoy):
+            ruta = f"{RESERVAS}/{rid}.json"
+            if ruta not in fich:
+                raise ValueError(f"no hay reserva {rid}")
+            r = json.loads(fich[ruta])
+            reg = {"flujo": r.get("flujo"), "dia": r["dia"], "usd": round(float(usd), 6), "reserva": rid,
+                   "reservado": r.get("usd"), "conciliado": str(motivo)[:300], "precios": FUENTE_PRECIOS}
+            return ({ruta: None, f"{r['dia']}/{rid}.json": json.dumps(reg, ensure_ascii=False, indent=1)},
+                    f"gasto: conciliada {rid}", reg)
+
+        return self._ciclo(prepara, "concilia")
 
 
-def valida(registro):
-    """El registro que se apunta en datos-motor: forma y cifras razonables, nada más."""
-    if not isinstance(registro, dict):
-        raise ValueError("no es un objeto")
-    if registro.get("flujo") not in FLUJOS:
-        raise ValueError(f"flujo no válido: {registro.get('flujo')!r}")
-    if not RX_DIA.match(str(registro.get("dia", ""))):
-        raise ValueError("día no válido")
-    date.fromisoformat(registro["dia"])
-    usd = registro.get("usd")
-    if not isinstance(usd, (int, float)) or not 0 <= usd <= 100:
-        raise ValueError(f"importe no válido: {usd!r}")
-    nombre = f"{registro['flujo']}-{registro.get('ejecucion')}-{registro.get('intento')}-{registro.get('trabajo')}.json"
-    if not RX_NOMBRE.match(nombre):
-        raise ValueError(f"nombre no válido: {nombre!r}")
-    return nombre
+# ---------------------------------------------------------------- plazas de los trabajos que solo pueden leer
+
+ESTADOS = ("usado", "no-usado", "incierto")
+SIN_CARGO = lambda codigo: 400 <= codigo < 500 or codigo == 529  # noqa: E731  rechazos que no llegan a procesarse
 
 
-def apunta(datos, registro):
-    """Escribe el registro en <datos>/motor/gasto/<día>/<nombre>. Nunca sobrescribe uno que ya existe."""
-    nombre = valida(registro)
-    carpeta = os.path.join(datos, CARPETA, registro["dia"])
-    os.makedirs(carpeta, exist_ok=True)
-    ruta = os.path.join(carpeta, nombre)
-    if os.path.exists(ruta):
-        raise ValueError(f"ya existe {ruta}")
-    with open(ruta, "w", encoding="utf-8") as f:
-        json.dump(registro, f, ensure_ascii=False, indent=1)
-    return ruta
+class Plaza:
+    """Una reserva hecha por otro trabajo (con escritura) para un trabajo que solo puede leer. Autoriza un POST si
+    su cota cabe en la plaza y sigue siendo el día de la reserva; deja escrito su resultado ANTES de llamar
+    («incierto») y lo cambia al saber qué pasó, para que el trabajo que cierra no libere nada sin prueba."""
+
+    def __init__(self, dato, salida):
+        self.id, self.usd, self.dia = dato["id"], float(dato["usd"]), dato["dia"]
+        self.salida = salida
+
+    @classmethod
+    def desde_entorno(cls):
+        crudo, salida = os.environ.get("AVANZA_GASTO_PLAZA", ""), os.environ.get("AVANZA_GASTO_SALIDA", "")
+        if not crudo or not salida:
+            raise SinPresupuesto("sin plaza reservada en el contador de gasto (tope agotado o contador sin guardar)",
+                                 "dia")
+        try:
+            return cls(json.loads(crudo), salida)
+        except (ValueError, KeyError, TypeError):
+            raise ContadorRoto("plaza de gasto ilegible") from None
+
+    @classmethod
+    def sin_llamar(cls):
+        """Al empezar el programa que llama: «no-usado» hasta que autoriza() lo cambie a «incierto» justo antes del
+        POST. Así una salida temprana (nada que revisar, error previo) libera la plaza y un corte a media llamada no."""
+        try:
+            cls.desde_entorno().anota("no-usado", motivo="el programa no llegó a llamar")
+        except SinPresupuesto:
+            pass
+
+    def anota(self, estado, modelo=None, uso=None, motivo=""):
+        os.makedirs(os.path.dirname(self.salida) or ".", exist_ok=True)
+        with open(self.salida, "w", encoding="utf-8") as f:
+            json.dump({"reserva": self.id, "estado": estado, "modelo": modelo, "uso": uso or {},
+                       "motivo": str(motivo)[:300]}, f, ensure_ascii=False)
+
+    def autoriza(self, modelo, cuerpo):
+        """SinPresupuesto (y resultado «no-usado») si no cabe; si cabe, deja «incierto» hasta saber más."""
+        try:
+            c = cota(modelo, cuerpo)
+        except ValueError as e:
+            self.anota("no-usado", motivo=str(e))
+            raise SinPresupuesto(f"sin cota: {e}", "dia") from None
+        if c > self.usd + 1e-9:
+            self.anota("no-usado", motivo=f"cota {c:.4f} > plaza {self.usd:.4f}")
+            raise SinPresupuesto(f"la llamada puede costar {c:.4f} US$ y la plaza es de {self.usd:.4f}", "dia")
+        if hoy_madrid().isoformat() != self.dia:
+            self.anota("no-usado", motivo="la plaza es de otro día")
+            raise SinPresupuesto(f"la plaza es del {self.dia}: hoy hay que reservar de nuevo", "dia")
+        self.anota("incierto", motivo="llamada en curso o cortada")
+        return c
+
+
+# ---------------------------------------------------------------- órdenes
+
+def _lee_json(ruta):
+    with open(ruta, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def main(argv=None):
@@ -303,25 +577,95 @@ def main(argv=None):
     e = sub.add_parser("estado")
     e.add_argument("--git", required=True)
     e.add_argument("--ref", required=True)
-    a = sub.add_parser("apunta")
-    a.add_argument("--datos", required=True)
-    a.add_argument("--fichero", nargs="+", required=True)
+    r = sub.add_parser("reserva")
+    r.add_argument("--repo", required=True)
+    r.add_argument("--flujo", required=True, choices=FLUJOS)
+    r.add_argument("--clase", required=True, choices=CLASES)
+    r.add_argument("--usd", required=True, type=float)
+    r.add_argument("--n", type=int, default=1)
+    r.add_argument("--salida", required=True)
+    q = sub.add_parser("liquida")
+    q.add_argument("--repo", required=True)
+    q.add_argument("--flujo", required=True, choices=FLUJOS)
+    q.add_argument("--reservas", required=True)
+    q.add_argument("--resultados", nargs="*", default=[])
+    c = sub.add_parser("concilia")
+    c.add_argument("--repo", required=True)
+    c.add_argument("--reserva", required=True)
+    c.add_argument("--usd", required=True, type=float)
+    c.add_argument("--motivo", required=True)
     args = ap.parse_args(argv)
+
     if args.orden == "estado":
-        p = Presupuesto.desde_git("visibilidad", args.git, args.ref)
-        print(p.resumen())
-        if p.mes() >= TOPE_MES or p.dia() >= TOPE_DIA:
-            return 4
-        return 3 if p.dia() >= umbral_revision() else 0
-    fallos = 0
-    for ruta in args.fichero:
+        hoy = hoy_madrid()
         try:
-            with open(ruta, encoding="utf-8") as f:
-                print("apuntado:", apunta(args.datos, json.load(f)))
-        except (OSError, ValueError) as ex:
-            fallos += 1
-            print(f"::warning::gasto no apuntado ({os.path.basename(ruta)}): {str(ex)[:200]}")
-    return 1 if fallos else 0
+            dia, mes, vivas = totales(ficheros_git(args.git, args.ref), hoy)
+        except ContadorRoto as ex:
+            print(f"::error::{ex}")
+            return 5
+        print(resumen_de(dia, mes, hoy, vivas))
+        if mes >= TOPE_MES or dia >= TOPE_DIA:
+            return 4
+        return 3 if dia >= umbral_revision() else 0
+
+    if args.orden == "reserva":
+        libro = Libro(args.repo, args.flujo)
+        try:
+            plazas = libro.reserva(args.clase, args.usd, n=args.n)
+        except ContadorRoto as ex:
+            print(f"::error::{ex}")
+            plazas, fallo = [], 2
+        except SinPresupuesto as ex:
+            print(f"::warning::{ex}")
+            plazas, fallo = [], 0
+        else:
+            fallo = 0
+        with open(args.salida, "w", encoding="utf-8") as f:
+            json.dump(plazas, f, ensure_ascii=False)
+        print(f"{len(plazas)} de {args.n} plazas de {args.usd:.4f} US$ · {libro.resumen()}")
+        return fallo
+
+    if args.orden == "liquida":
+        plazas = _lee_json(args.reservas)
+        vistos = {}
+        for ruta in args.resultados:
+            try:
+                dato = _lee_json(ruta)
+            except (OSError, ValueError) as ex:
+                print(f"::warning::resultado ilegible ({os.path.basename(ruta)}): {type(ex).__name__}; su reserva "
+                      "queda incierta")
+                continue
+            if isinstance(dato, dict) and dato.get("estado") in ESTADOS:
+                vistos[str(dato.get("reserva"))] = dato
+        lista = []
+        for p in plazas:
+            d = vistos.get(p["id"])
+            if d is None:
+                lista.append((p, "incierto", None, None, "el trabajo que llama no dejó resultado"))
+            else:
+                lista.append((p, d["estado"], d.get("modelo"), d.get("uso"), d.get("motivo", "")))
+        libro = Libro(args.repo, args.flujo)
+        try:
+            hechos = libro.cierra(lista)
+        except SinPresupuesto as ex:
+            print(f"::error::Gasto NO cerrado en {RAMA}: {ex}. Las reservas siguen contando enteras.")
+            return 1
+        for (p, *_), (estado, usd, _) in zip(lista, hechos):
+            print(f"{p['id']}: {estado} {usd:.4f} US$")
+        if any(h[0] == "incierto" for h in hechos):
+            print("::warning::Hay reservas inciertas: cuentan enteras hasta conciliarlas con el panel "
+                  "(gasto.py concilia)")
+        print(libro.resumen())
+        return 0
+
+    libro = Libro(args.repo, "visibilidad")
+    try:
+        reg = libro.concilia(args.reserva, args.usd, args.motivo)
+    except (SinPresupuesto, ValueError) as ex:
+        print(f"no conciliada: {ex}")
+        return 1
+    print(f"conciliada: {args.reserva} = {reg['usd']:.4f} US$")
+    return 0
 
 
 if __name__ == "__main__":

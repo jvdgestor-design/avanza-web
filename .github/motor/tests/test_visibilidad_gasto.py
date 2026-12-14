@@ -1,6 +1,8 @@
-"""Pruebas del motor de visibilidad por la API con el tope común en US$ (gasto.py, 13/12/2026): aviso al topar, modelo
-y clase de cada llamada, «solo revisión» desde el 80 % y que lo gastado se apunta."""
+"""Pruebas del motor de visibilidad por la API con el tope común en US$ (gasto.py, 13/12/2026; reserva por POST desde
+el 14/12/2026): aviso al topar, modelo y clase de cada llamada, «solo revisión» desde el 80 %, cada POST con su
+reserva (R3) y que lo gastado queda en el contador común de un origin git local."""
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -8,9 +10,12 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+import urllib.error
 
 MOTOR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOTOR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from libro_prueba import Origen  # noqa: E402
 spec = importlib.util.spec_from_file_location("visibilidad", MOTOR / "visibilidad.py")
 vis = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vis)
@@ -109,15 +114,62 @@ class AvisoTope(unittest.TestCase):
         self.assertEqual(len(self.cola("2026-12-14")), 1)
 
 
+class Respuesta:
+    def __init__(self, dato):
+        self.dato = dato
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return json.dumps(self.dato).encode()
+
+
+def http(codigo):
+    return urllib.error.HTTPError("https://api.anthropic.com/v1/messages", codigo, "x", {}, io.BytesIO(b"{}"))
+
+
 class PorLaAPI(unittest.TestCase):
-    """Claude.pide por la API: comprueba el presupuesto antes, suma después, con el modelo de cada clase."""
+    """Claude.pide por la API: cada POST reserva su cota en el contador común (origin local) y la cierra después."""
 
     def setUp(self):
         self.estado = vis.Estado("/no/existe/estado.json")
+        self.origenes = []
+        self.p_sleep = mock.patch.object(vis.time, "sleep")
+        self.p_sleep.start()
+
+    def tearDown(self):
+        self.p_sleep.stop()
+        for o in self.origenes:
+            o.cierra()
 
     def claude(self, previo_dia=0.0, previo_mes=0.0):
-        p = gasto.Presupuesto("visibilidad", previo_dia, previo_mes)
-        return vis.Claude("k", self.estado, presupuesto=p), p
+        hoy = gasto.hoy_madrid()
+        fich = {}
+        if previo_dia:
+            fich[f"{hoy.isoformat()}/previo.json"] = previo_dia
+        resto = previo_mes - previo_dia
+        n = 0
+        while resto > 1e-9:            # lo del mes en ficheros de hasta 90 US$, el día 12 (siempre dentro del mes)
+            n += 1
+            fich[f"{gasto.inicio_mes(hoy).isoformat()}/mes-{n}.json"] = min(resto, 90.0)
+            resto -= min(resto, 90.0)
+        o = Origen(fich)
+        self.origenes.append(o)
+        self.origen = o
+        libro = gasto.Libro(o.clon(), "visibilidad", espera=None)
+        libro.estado()
+        return vis.Claude("k", self.estado, presupuesto=libro), libro
+
+    def reservas(self):
+        return {r: json.loads(c) for r, c in self.origen.ficheros().items() if r.startswith("reservas/")}
+
+    def registros(self):
+        return {r: json.loads(c) for r, c in self.origen.ficheros().items()
+                if r.endswith(".json") and not r.startswith("reservas/") and "previo" not in r and "mes-" not in r}
 
     def test_sin_presupuesto_no_se_construye(self):
         with self.assertRaises(ValueError):
@@ -125,17 +177,58 @@ class PorLaAPI(unittest.TestCase):
 
     def test_suma_lo_que_dice_la_api(self):
         c, p = self.claude()
-        with mock.patch.object(vis.Claude, "_post", return_value=respuesta("hola", "claude-sonnet-5-5")):
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               return_value=Respuesta(respuesta("hola", "claude-sonnet-5-5"))):
             c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
         self.assertAlmostEqual(p.propio, (1000 * 2 + 500 * 10) / 1e6)
-        self.assertEqual(p.llamadas[0]["clase"], "redaccion")
+        (reg,) = self.registros().values()
+        self.assertEqual((reg["clase"], reg["flujo"]), ("redaccion", "visibilidad"))
+        self.assertEqual(self.reservas(), {})               # cerrada
         self.assertEqual(self.estado.d["tokens"], 1500)
+
+    def test_R3_cada_post_su_reserva(self):
+        # El repaso: tiempo agotado y luego respuesta correcta daban dos intentos, una comprobación y un usage.
+        c, p = self.claude()
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               side_effect=[TimeoutError(), Respuesta(respuesta("hola", vis.REDACTOR))]) as post:
+            c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
+        self.assertEqual(post.call_count, 2)
+        (viva,) = self.reservas().values()                  # la del tiempo agotado sigue, entera
+        self.assertEqual(viva["estado"], "incierta")
+        self.assertAlmostEqual(viva["usd"], gasto.cota(vis.REDACTOR, {
+            "model": vis.REDACTOR, "max_tokens": 1000, "system": "s", "messages": [{"role": "user", "content": "u"}]}),
+            places=6)
+        self.assertEqual(len(self.registros()), 1)          # la buena, con su usage
+        dia, _, _ = gasto.totales(list(self.origen.ficheros().items()), gasto.hoy_madrid())
+        self.assertAlmostEqual(dia, viva["usd"] + p.propio, places=6)
+
+    def test_rechazo_seguro_libera_y_5xx_queda_incierta(self):
+        c, _ = self.claude()
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               side_effect=[http(429), http(500), Respuesta(respuesta("hola", vis.REDACTOR))]):
+            c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
+        self.assertEqual([r["estado"] for r in self.reservas().values()], ["incierta"])   # solo la del 500
+        with mock.patch.object(vis.urllib.request, "urlopen", side_effect=http(400)), self.assertRaises(RuntimeError):
+            c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
+        self.assertEqual(len(self.reservas()), 1)
+
+    def test_R4_sin_poder_guardar_para(self):
+        c, _ = self.claude()
+        os.rename(self.origen.desnudo, self.origen.desnudo + ".fuera")
+        try:
+            with mock.patch.object(vis.urllib.request, "urlopen") as post, self.assertRaises(vis.SinSaldo) as cm:
+                c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
+            self.assertEqual(cm.exception.tipo, "contador")
+            post.assert_not_called()
+        finally:
+            os.rename(self.origen.desnudo + ".fuera", self.origen.desnudo)
 
     def test_por_la_api_no_manda_el_tope_de_tokens(self):
         # prueba real del 14/12/2026: el radar gastó 202.350 tokens (0,10 US$) y el tope viejo de tokens paró el motor
         c, _ = self.claude()
         self.estado.d["tokens"] = vis.TOPE_TOKENS * 5
-        with mock.patch.object(vis.Claude, "_post", return_value=respuesta("hola", vis.REDACTOR)) as post:
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               return_value=Respuesta(respuesta("hola", vis.REDACTOR))) as post:
             c.pide(vis.REDACTOR, "s", "u", max_tokens=1000)
         post.assert_called_once()
         self.estado.d["busquedas"] = vis.TOPE_BUSQUEDAS     # el de búsquedas sí sigue
@@ -143,8 +236,9 @@ class PorLaAPI(unittest.TestCase):
             c.pide(vis.MECANICO, "s", "u", max_tokens=1000, busquedas=4, clase="mecanica")
 
     def test_al_80_solo_revision(self):
-        c, p = self.claude(previo_dia=gasto.TOPE_DIA * 0.8)
-        with mock.patch.object(vis.Claude, "_post", return_value=respuesta("VEREDICTO: LIMPIO", vis.REVISOR)) as post:
+        c, _ = self.claude(previo_dia=gasto.TOPE_DIA * 0.8, previo_mes=gasto.TOPE_DIA * 0.8)
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               return_value=Respuesta(respuesta("VEREDICTO: LIMPIO", vis.REVISOR))) as post:
             for clase in ("redaccion", "mecanica"):
                 with self.assertRaises(vis.SinSaldo) as cm:
                     c.pide(vis.MECANICO, "s", "u", max_tokens=1000, clase=clase)
@@ -154,8 +248,8 @@ class PorLaAPI(unittest.TestCase):
             self.assertEqual(post.call_count, 1)
 
     def test_al_100_nada_y_tope_de_mes(self):
-        c, _ = self.claude(previo_dia=gasto.TOPE_DIA - 0.01)
-        with mock.patch.object(vis.Claude, "_post") as post:
+        c, _ = self.claude(previo_dia=gasto.TOPE_DIA - 0.01, previo_mes=gasto.TOPE_DIA - 0.01)
+        with mock.patch.object(vis.urllib.request, "urlopen") as post:
             with self.assertRaises(vis.SinSaldo) as cm:
                 c.pide(vis.REVISOR, "s", "u", max_tokens=16000, clase="revision")
             self.assertEqual(cm.exception.tipo, "dia")
@@ -166,9 +260,9 @@ class PorLaAPI(unittest.TestCase):
             post.assert_not_called()
 
     def test_ciclo_al_80_guarda_sin_corregir(self):
-        c, p = self.claude(previo_dia=gasto.TOPE_DIA * 0.8)
-        with mock.patch.object(vis.Claude, "_post",
-                               return_value=respuesta("1. falta algo\nVEREDICTO: REPAROS 1", vis.REVISOR)), \
+        c, p = self.claude(previo_dia=gasto.TOPE_DIA * 0.8, previo_mes=gasto.TOPE_DIA * 0.8)
+        with mock.patch.object(vis.urllib.request, "urlopen",
+                               return_value=Respuesta(respuesta("1. falta algo\nVEREDICTO: REPAROS 1", vis.REVISOR))), \
                 mock.patch.object(vis, "filtro", return_value=""):
             limpio, informe, vueltas = vis._ciclo(c, "s", "contexto", "texto", "foro")
         self.assertFalse(limpio)
@@ -180,34 +274,51 @@ class PorLaAPI(unittest.TestCase):
         self.assertEqual((vis.REDACTOR, vis.MECANICO, vis.REVISOR),
                          ("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"))
         c, _ = self.claude()
-        with mock.patch.object(vis.Claude, "_post") as post, self.assertRaises(ValueError):
+        with mock.patch.object(vis.urllib.request, "urlopen") as post, self.assertRaises(ValueError):
             c.pide("claude-fable-5-2", "s", "u", max_tokens=1000)
         post.assert_not_called()
+        self.assertEqual(self.reservas(), {})
 
     def test_main_apunta_el_gasto(self):
+        o = Origen({})
+        self.origenes.append(o)
+        self.origen = o
+        clon = o.clon()
         with tempfile.TemporaryDirectory() as raiz:
             datos = os.path.join(raiz, "motor", "visibilidad")
             consultas = os.path.join(raiz, "c.json")
             with open(consultas, "w", encoding="utf-8") as f:
                 json.dump({"consultas": [{"id": "q1", "idioma": "es", "pregunta": "¿?", "pagina": ""}]}, f)
-            env = {"ANTHROPIC_API_KEY": "k", "GITHUB_RUN_ID": "7", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": "visibilidad"}
+            env = {"ANTHROPIC_API_KEY": "k", "GITHUB_RUN_ID": "7", "GITHUB_RUN_ATTEMPT": "1",
+                   "GITHUB_JOB": "visibilidad", "AVANZA_GASTO_REPO": clon}
             with mock.patch.dict(os.environ, env), mock.patch.object(sys, "argv", [
                     "v", "--datos", datos, "--consultas", consultas, "--tarea", "radar"]), \
-                    mock.patch.object(vis.Claude, "_post",
-                                      return_value=respuesta("sin cita", vis.MECANICO, busquedas=2)), \
+                    mock.patch.object(vis.urllib.request, "urlopen",
+                                      return_value=Respuesta(respuesta("sin cita", vis.MECANICO, busquedas=2))), \
                     mock.patch.object(vis, "resumen"):
                 self.assertEqual(vis.main(), 0)
-            dia = gasto.hoy_madrid().isoformat()
-            carpeta = os.path.join(raiz, "motor", "gasto", dia)
-            (nombre,) = os.listdir(carpeta)
-            self.assertEqual(nombre, "visibilidad-7-1-visibilidad.json")
-            reg = json.load(open(os.path.join(carpeta, nombre), encoding="utf-8"))
-            self.assertAlmostEqual(reg["usd"], (1000 * 0.10 + 500 * 0.50) / 1e6 + 2 * 0.01)
-            self.assertEqual(reg["llamadas"][0]["modelo"], "claude-haiku-5-5")
+            self.assertFalse(os.path.exists(os.path.join(raiz, "motor", "gasto")))   # nada en la copia de trabajo
             self.assertTrue(os.path.exists(os.path.join(datos, "radar-api.csv")))
-            # la segunda pasada del día ve lo gastado por la primera
-            p = gasto.Presupuesto.desde_carpeta("visibilidad", os.path.join(raiz, "motor", "gasto"))
-            self.assertAlmostEqual(p.dia(), reg["usd"])
+        (ruta, reg), = self.registros().items()
+        self.assertTrue(ruta.startswith(gasto.hoy_madrid().isoformat() + "/visibilidad-7-1-visibilidad-"))
+        self.assertAlmostEqual(reg["usd"], (1000 * 0.10 + 500 * 0.50) / 1e6 + 2 * 0.01)
+        self.assertEqual(reg["modelo"], "claude-haiku-5-5")
+        self.assertEqual(self.reservas(), {})
+
+    def test_main_con_contador_roto_no_llama(self):
+        o = Origen({f"{gasto.hoy_madrid().isoformat()}/x.json": "{roto"})
+        self.origenes.append(o)
+        with tempfile.TemporaryDirectory() as raiz:
+            datos = os.path.join(raiz, "motor", "visibilidad")
+            consultas = os.path.join(raiz, "c.json")
+            with open(consultas, "w", encoding="utf-8") as f:
+                json.dump({"consultas": [{"id": "q1", "idioma": "es", "pregunta": "¿?", "pagina": ""}]}, f)
+            with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "k", "AVANZA_GASTO_REPO": o.clon()}), \
+                    mock.patch.object(sys, "argv", ["v", "--datos", datos, "--consultas", consultas,
+                                                    "--tarea", "radar"]), \
+                    mock.patch.object(vis.urllib.request, "urlopen") as post, mock.patch.object(vis, "resumen"):
+                self.assertEqual(vis.main(), 1)
+            post.assert_not_called()
 
 
 if __name__ == "__main__":

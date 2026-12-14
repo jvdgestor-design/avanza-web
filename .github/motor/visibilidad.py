@@ -18,8 +18,8 @@ Las normas que se citan se bajan del BOE (datos abiertos, consolidado) en esta m
 Desde el 13/12/2026 (vuelve el crédito de API, orden de Jose: «que no se acabe en unos días») va por la API con la
 clave ANTHROPIC_API_KEY y con el tope común en US$ de gasto.py (6 US$ al día entre los tres flujos; desde el 80 %, solo
 revisión; tope de mes desde el día 12). Modelos: redacta Sonnet, lo mecánico (radar y decidir si un hilo tiene duda
-que contestar) Haiku, revisa Opus (puerta 5). El tope de búsquedas por día sigue. Lo gastado se apunta en
-motor/gasto/ de datos-motor. El radar por API es una serie nueva (radar-api.csv), que no se mezcla con las anteriores.
+que contestar) Haiku, revisa Opus (puerta 5). El tope de búsquedas por día sigue. Cada POST reserva antes su cota
+en motor/gasto/ de datos-motor (push atómico) y la cierra después con el usage (gasto.Libro). El radar por API es una serie nueva (radar-api.csv), que no se mezcla con las anteriores.
 Del 25/11 al 13/12/2026 fue con el plan de Claude (Claude Code, claude_plan.py): ese camino solo se usa si no hay clave
 de API y sí token del plan, y los flujos ya no le pasan el token.
 """
@@ -297,12 +297,9 @@ class Claude:
             if herramientas:
                 cuerpo["tools"] = herramientas
             try:
-                self.presupuesto.comprueba(clase, gasto.reserva(
-                    modelo, len(sistema) + len(json.dumps(mensajes, ensure_ascii=False)), max_tokens, busquedas))
+                r = self._post(cuerpo, modelo, clase)
             except gasto.SinPresupuesto as e:
                 raise SinSaldo(str(e), getattr(e, "tipo", "")) from e
-            r = self._post(cuerpo)
-            self.presupuesto.suma(r.get("model") or modelo, r.get("usage", {}), clase)
             self.estado.suma(r.get("usage", {}))
             bloques.extend(r.get("content", []))
             self.ultimo_stop = r.get("stop_reason")
@@ -347,22 +344,36 @@ class Claude:
             raise RuntimeError(f"ninguna búsqueda terminada sin error ({modelo})")
         return r.get("content", [])
 
-    def _post(self, cuerpo):
+    def _post(self, cuerpo, modelo, clase):
+        """Cada POST, su reserva en el contador común (gasto.Libro): se reserva la cota antes de cada intento; con
+        usage se liquida, con un rechazo seguro de la API se libera y con cualquier otra cosa queda incierta (cuenta
+        entera hasta conciliarla). Un fallo al guardar el contador para el motor (SinPresupuesto «contador»)."""
         datos = json.dumps(cuerpo).encode()
         msg = ""
         for intento in range(3):
+            (plaza,) = self.presupuesto.reserva(clase, gasto.cota(modelo, cuerpo))
             req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=datos, method="POST",
                                          headers={"x-api-key": self.clave, "anthropic-version": "2023-06-01",
                                                   "content-type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=600) as r:
-                    return json.loads(r.read().decode("utf-8"))
+                    respuesta = json.loads(r.read().decode("utf-8"))
+                if not isinstance(respuesta, dict) or not isinstance(respuesta.get("usage"), dict):
+                    raise ValueError("respuesta sin usage")
             except urllib.error.HTTPError as e:
                 msg = f"API {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+                if gasto.SIN_CARGO(e.code):
+                    self.presupuesto.libera(plaza, msg)
+                else:
+                    self.presupuesto.incierta(plaza, msg)
                 if e.code not in (429, 500, 502, 503, 529):
                     break
-            except Exception as e:  # red, tiempo
-                msg = f"API sin respuesta: {type(e).__name__}"
+            except Exception as e:  # red, tiempo, respuesta ilegible: no se sabe si se ha facturado
+                msg = f"API sin respuesta válida: {type(e).__name__}"
+                self.presupuesto.incierta(plaza, msg)
+            else:
+                self.presupuesto.liquida(plaza, respuesta.get("model") or modelo, respuesta["usage"])
+                return respuesta
             time.sleep(20 * (intento + 1))
         raise RuntimeError(msg)
 
@@ -864,10 +875,11 @@ def main():
     motor = os.path.dirname(os.path.normpath(a.datos))           # <datos-motor>/motor
     presupuesto = None
     if not plan:
-        try:
-            presupuesto = gasto.Presupuesto.desde_carpeta("visibilidad", os.path.join(motor, "gasto"))
-        except (OSError, ValueError) as e:
-            anota("error", f"Motor de visibilidad: no se puede leer el contador de gasto ({type(e).__name__}); no se llama a la API")
+        try:   # el contador común se lee y se escribe en origin/datos-motor, nunca en la copia de trabajo
+            presupuesto = gasto.Libro(os.environ.get("AVANZA_GASTO_REPO", "."), "visibilidad")
+            presupuesto.estado()
+        except (gasto.SinPresupuesto, ValueError) as e:
+            anota("error", f"Motor de visibilidad: contador de gasto ilegible ({una_linea(e, 200)}); no se llama a la API")
             return 1
         resumen("Antes de empezar: " + presupuesto.resumen())
     claude = Claude(clave, estado, plan=plan, presupuesto=presupuesto)
@@ -900,19 +912,18 @@ def main():
                 anota("error", f"{p}: {type(e).__name__}: {una_linea(e)}")
                 fallo = True
     except SinSaldo as e:
-        anota("warning", f"Motor de visibilidad parado: {e}")
+        if e.tipo == "contador":   # no se pudo leer o guardar el contador: parado, y la ejecución sale con fallo
+            anota("error", f"Motor de visibilidad parado: {e}")
+            fallo = True
+        else:
+            anota("warning", f"Motor de visibilidad parado: {e}")
         if "prueba" not in a.datos:
             avisa_tope(estado, a.datos, e)
     except Exception as e:
         anota("error", f"Motor de visibilidad: {type(e).__name__}: {una_linea(e)}")
         fallo = True
     finally:
-        if presupuesto is not None and presupuesto.llamadas:
-            try:   # el contador común: lo guarda el paso «Guardar» del flujo junto con lo demás
-                gasto.apunta(os.path.dirname(motor), presupuesto.registro())
-            except (OSError, ValueError) as e:
-                anota("error", f"Gasto de esta ejecución NO apuntado en motor/gasto/: {una_linea(e, 200)}")
-                fallo = True
+        # Lo gastado ya está en datos-motor (motor/gasto/), llamada a llamada: aquí no queda nada por apuntar.
         estado.guarda()
         indice(a.datos, estado, presupuesto)
         resumen(f"Gasto de hoy: {estado.d['tokens']} tokens, {estado.d['busquedas']} búsquedas")

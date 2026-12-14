@@ -1,16 +1,20 @@
-"""Pruebas de gasto.py: precios oficiales, ventanas de día y de mes, topes, contador en git y en carpeta, registro."""
+"""Pruebas de gasto.py: precios oficiales, cota de peor caso (R2), ventanas, topes, contador estricto (R4), reserva
+atómica entre procesos (R1), cierre de cada plaza (R3) y órdenes del flujo. Sin GitHub ni API: un origin git local."""
 from datetime import date
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gasto  # noqa: E402
+from libro_prueba import Origen  # noqa: E402
+
+HOY = date(2026, 12, 14)
 
 
 class Precios(unittest.TestCase):
@@ -22,6 +26,7 @@ class Precios(unittest.TestCase):
         self.assertEqual(gasto.PRECIOS_LARGO["claude-haiku-5-5"], (0.50, 0.625, 1, 0.05, 2.50))
         self.assertAlmostEqual(gasto.USD_BUSQUEDA, 0.01)
         self.assertFalse(any("fable" in m or "mythos" in m for m in gasto.PRECIOS))
+        self.assertEqual(set(gasto.CONTEXTO), set(gasto.PRECIOS))
 
     def test_coste(self):
         uso = {"input_tokens": 1_000_000, "output_tokens": 100_000}
@@ -38,22 +43,90 @@ class Precios(unittest.TestCase):
         self.assertAlmostEqual(gasto.coste("claude-haiku-5-5", corto), (100_000 * 0.10 + 1000 * 0.50) / 1e6)
         self.assertAlmostEqual(gasto.coste("claude-haiku-5-5", largo), (60_000 * 0.50 + 40_001 * 0.05 + 1000 * 2.50) / 1e6)
 
-    def test_modelo_desconocido_no(self):
+    def test_modelo_desconocido(self):
         for m in ("claude-fable-5-2", "claude-opus-5-5-20260401", ""):
             with self.assertRaises(ValueError):
                 gasto.coste(m, {"input_tokens": 1})
             with self.assertRaises(ValueError):
-                gasto.reserva(m, 10, 10)
+                gasto.cota(m, {"max_tokens": 10, "messages": []})
+        usd, nombre = gasto.coste_seguro("claude-raro", {"input_tokens": 1_000_000})
+        self.assertAlmostEqual(usd, 4)          # al precio más caro de la tabla
+        self.assertIn("claude-raro", nombre)
 
-    def test_reserva_por_lo_alto(self):
-        r = gasto.reserva("claude-opus-5-5", 300_000, 16_000)
-        self.assertAlmostEqual(r, ((100_001) * 4 + 16_000 * 20) / 1e6)
-        self.assertGreater(gasto.reserva("claude-haiku-5-5", 100, 8000, busquedas=4), 0.04)
 
-    def test_respuesta_con_modelo_sin_precio_se_cuenta_a_opus(self):
-        p = gasto.Presupuesto("visibilidad", 0, 0)
-        p.suma("claude-raro", {"input_tokens": 1_000_000}, "revision")
-        self.assertAlmostEqual(p.propio, 4)
+def cuerpo(modelo="claude-opus-5-5", usuario="hola", sistema="s", max_tokens=1000, tools=None):
+    c = {"model": modelo, "max_tokens": max_tokens, "system": sistema,
+         "messages": [{"role": "user", "content": usuario}]}
+    if tools is not None:
+        c["tools"] = tools
+    return c
+
+
+class Cota(unittest.TestCase):
+    """R2: cota de peor caso, no estimación."""
+
+    def test_sin_herramientas(self):
+        c = cuerpo(usuario="x" * 300_000, max_tokens=16_000)
+        entrada = gasto.bytes_texto(c) + gasto.MARGEN_ENTRADA
+        self.assertGreater(entrada, 300_000)                     # nunca menos tokens que bytes del texto
+        self.assertAlmostEqual(gasto.cota("claude-opus-5-5", c), (entrada * 4 + 16_000 * 20) / 1e6)
+
+    def test_multibyte_cuenta_bytes_no_caracteres(self):
+        a = gasto.cota("claude-opus-5-5", cuerpo(usuario="a" * 10_000))
+        b = gasto.cota("claude-opus-5-5", cuerpo(usuario="€" * 10_000))     # 3 bytes por carácter
+        self.assertAlmostEqual(b - a, 20_000 * 4 / 1e6)
+
+    def test_herramientas_cuentan_en_el_cuerpo(self):
+        sin = gasto.cota("claude-sonnet-5-5", cuerpo("claude-sonnet-5-5"))
+        con = gasto.cota("claude-sonnet-5-5", cuerpo("claude-sonnet-5-5", tools=[
+            {"name": "f", "description": "d" * 5000, "input_schema": {"type": "object"}}]))
+        self.assertGreater(con - sin, 5000 * 2 / 1e6)
+
+    def test_busqueda_web_acotada_por_el_contexto(self):
+        c = cuerpo("claude-haiku-5-5", max_tokens=8000,
+                   tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 4}])
+        entrada = gasto.bytes_texto(c) + gasto.MARGEN_ENTRADA + 4 * gasto.CONTEXTO["claude-haiku-5-5"]
+        # tramo largo de Haiku (más de 100.000 tokens), 5 muestreos de salida, 4 búsquedas
+        self.assertAlmostEqual(gasto.cota("claude-haiku-5-5", c), (entrada * 0.50 + 5 * 8000 * 2.50) / 1e6 + 0.04)
+
+    def test_sin_cota_no_se_llama(self):
+        for tools in ([{"type": "web_search_20250305", "name": "web_search"}],
+                      [{"type": "web_search_20250305", "name": "web_search", "max_uses": 99}],
+                      [{"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 1}],
+                      [{"type": "code_execution_20260521", "name": "code_execution"}]):
+            with self.assertRaises(ValueError, msg=tools):
+                gasto.cota("claude-haiku-5-5", cuerpo("claude-haiku-5-5", tools=tools))
+        with self.assertRaises(ValueError):
+            gasto.cota("claude-opus-5-5", {"model": "claude-opus-5-5", "messages": []})   # sin max_tokens
+        with self.assertRaises(ValueError):
+            gasto.cota("claude-opus-5-5", cuerpo("claude-haiku-5-5"))                       # otro modelo
+
+    def test_cache_como_clave_no_como_texto(self):
+        texto = cuerpo(usuario="hablo de cache_control en un diff")
+        self.assertAlmostEqual(gasto.cota("claude-opus-5-5", texto),
+                               ((gasto.bytes_texto(texto) + gasto.MARGEN_ENTRADA) * 4 + 1000 * 20) / 1e6)
+        c = cuerpo()
+        c["messages"][0]["content"] = [{"type": "text", "text": "hablo de cache_control en un diff",
+                                        "cache_control": {"type": "ephemeral", "ttl": "1h"}}]
+        self.assertAlmostEqual(gasto.cota("claude-opus-5-5", c),     # al precio de escritura de 1 h
+                               ((gasto.bytes_texto(c) + gasto.MARGEN_ENTRADA) * 8 + 1000 * 20) / 1e6)
+
+    def test_cuerpo_maximo_cubre_cualquier_contenido_de_esos_bytes(self):
+        tope = 50_000
+        maximo = gasto.cota("claude-opus-5-5", gasto.cuerpo_maximo("claude-opus-5-5", "ENCARGO", tope, 16_000))
+        for relleno in ('"\\\n\t' * 20_000, "ñ€😀" * 10_000, "\x00\x01" * 30_000):
+            texto, _ = gasto.recorta_bytes(relleno, tope, "\n[RECORTADO]")
+            self.assertLessEqual(len(texto.encode()), tope)
+            c = {"model": "claude-opus-5-5", "max_tokens": 16_000, "system": "ENCARGO",
+                 "messages": [{"role": "user", "content": texto}]}
+            self.assertLessEqual(gasto.cota("claude-opus-5-5", c), maximo + 1e-12)
+
+    def test_recorta_bytes(self):
+        self.assertEqual(gasto.recorta_bytes("abc", 10, "!"), ("abc", False))
+        t, r = gasto.recorta_bytes("ñ" * 10, 9, "!")
+        self.assertTrue(r)
+        self.assertLessEqual(len(t.encode()), 9)
+        self.assertTrue(t.endswith("!"))
 
 
 class Ventanas(unittest.TestCase):
@@ -63,13 +136,29 @@ class Ventanas(unittest.TestCase):
         self.assertEqual(gasto.inicio_mes(date(2026, 12, 11)), date(2026, 11, 12))
         self.assertEqual(gasto.inicio_mes(date(2027, 1, 3)), date(2026, 12, 12))
 
-    def test_suma_por_dia_y_mes(self):
+    def test_registros_y_reservas(self):
         f = lambda usd: json.dumps({"usd": usd})  # noqa: E731
-        dia, mes = gasto.Presupuesto._suma([("2026-12-11", f(50)), ("2026-12-12", f(2)), ("2026-12-14", f(1.5)),
-                                            ("2026-12-14", f(0.25)), ("2026-12-14", "{roto"),
-                                            ("2026-12-14", f(-9)), ("2026-12-15", f(9))], date(2026, 12, 14))
-        self.assertAlmostEqual(dia, 1.75)
-        self.assertAlmostEqual(mes, 3.75)
+        r = lambda usd, dia, estado="abierta": json.dumps({"usd": usd, "dia": dia, "estado": estado})  # noqa: E731
+        dia, mes, vivas = gasto.totales([
+            ("2026-12-11/a.json", f(50)), ("2026-12-12/b.json", f(2)), ("2026-12-14/c.json", f(1.5)),
+            ("2026-12-14/d.json", f(0.25)), ("2026-12-15/e.json", f(9)), ("LEEME.md", "no cuenta"),
+            ("2026-12-14/notas.txt", "{roto"), ("otra/x.json", "{roto"),
+            ("reservas/r1.json", r(1.0, "2026-12-14")), ("reservas/r2.json", r(0.5, "2026-12-13", "incierta")),
+        ], HOY)
+        self.assertAlmostEqual(dia, 1.75 + 1.0)
+        self.assertAlmostEqual(mes, 2 + 1.75 + 1.0 + 0.5)
+        self.assertEqual(vivas, 2)
+
+    def test_R4_un_fichero_roto_bloquea(self):
+        # el repaso: «un registro {roto devuelve cero en la reproducción». Ahora bloquea.
+        for ruta, contenido in (("2026-12-14/a.json", "{roto"), ("2026-12-14/a.json", json.dumps({"usd": -9})),
+                                ("2026-12-14/a.json", json.dumps({"usd": "1"})), ("2026-12-14/a.json", "[]"),
+                                ("2026-12-14/a.json", json.dumps({"usd": True})),
+                                ("2026-12-14/a.json", json.dumps({"usd": 1000})),
+                                ("reservas/r.json", json.dumps({"usd": 1, "dia": "14/12/2026", "estado": "abierta"})),
+                                ("reservas/r.json", json.dumps({"usd": 1, "dia": "2026-12-14", "estado": "rara"}))):
+            with self.assertRaises(gasto.ContadorRoto, msg=contenido):
+                gasto.totales([(ruta, contenido)], HOY)
 
 
 class Topes(unittest.TestCase):
@@ -77,105 +166,215 @@ class Topes(unittest.TestCase):
         self.assertEqual((gasto.TOPE_DIA, gasto.AVISO_DIA, gasto.TOPE_MES, gasto.DIA_CREDITO), (6.0, 0.8, 185.0, 12))
 
     def test_comprueba(self):
-        p = gasto.Presupuesto("visibilidad", 4.7, 10)
-        p.comprueba("redaccion", 0.01)
-        p.propio = 0.1
+        gasto.comprueba(4.7, 10, "redaccion", 0.01, HOY)
         with self.assertRaises(gasto.SinPresupuesto) as cm:
-            p.comprueba("mecanica", 0.01)
+            gasto.comprueba(4.8, 10, "mecanica", 0.01, HOY)
         self.assertEqual(cm.exception.tipo, "solo-revision")
-        p.comprueba("revision", 1.19)
+        gasto.comprueba(4.8, 10, "revision", 1.2, HOY)
         with self.assertRaises(gasto.SinPresupuesto) as cm:
-            p.comprueba("revision", 1.21)
+            gasto.comprueba(4.8, 10, "revision", 1.21, HOY)
         self.assertEqual(cm.exception.tipo, "dia")
-        p = gasto.Presupuesto("boe-revision", 0, 184.5)
         with self.assertRaises(gasto.SinPresupuesto) as cm:
-            p.comprueba("revision", 0.6)
+            gasto.comprueba(0, 184.5, "revision", 0.6, HOY)
         self.assertEqual(cm.exception.tipo, "mes")
         with self.assertRaises(ValueError):
-            p.comprueba("otra", 0)
-
-    def test_cuantas(self):
-        self.assertEqual(gasto.Presupuesto("boe-revision", 0, 0).cuantas("revision", 1.0), 6)
-        self.assertEqual(gasto.Presupuesto("boe-revision", 4.5, 0).cuantas("revision", 1.0), 1)
-        self.assertEqual(gasto.Presupuesto("boe-revision", 0, 183.5).cuantas("revision", 1.0), 1)
-        self.assertEqual(gasto.Presupuesto("visibilidad", 4.0, 0).cuantas("redaccion", 0.5), 2)
-
-    def test_flujo_desconocido(self):
-        with self.assertRaises(ValueError):
-            gasto.Presupuesto("otro", 0, 0)
+            gasto.comprueba(0, 0, "otra", 0, HOY)
 
 
-class Contador(unittest.TestCase):
+class Libro(unittest.TestCase):
+    """R1 y R3 sobre un origin local: reserva atómica, cierre, incierta, fallo al guardar."""
+
+    def setUp(self):
+        self.o = Origen({"2026-12-14/visibilidad-1-1-visibilidad.json": 5.50,
+                         "2026-12-12/boe-revision-2-1-revisa.json": 89.5,
+                         "2026-12-13/boe-revision-3-1-revisa.json": 89.5})
+        self.hoy = HOY
+
+    def tearDown(self):
+        self.o.cierra()
+
+    def libro(self, flujo="visibilidad"):
+        return gasto.Libro(self.o.clon(), flujo, espera=None, hoy=lambda: self.hoy)
+
+    def test_R1_dos_procesos_no_pasan_del_tope(self):
+        # El repaso: con 5,50 del día y 184,50 del periodo, dos procesos admitían 0,40 cada uno (6,30 y 185,30).
+        a, b = self.libro("boe-revision"), self.libro("revision-motor")
+        plazas_b = []
+        a.antes_de_empujar = lambda: (setattr(a, "antes_de_empujar", None), plazas_b.extend(b.reserva("revision", 0.40)))
+        with self.assertRaises(gasto.SinPresupuesto) as cm:
+            a.reserva("revision", 0.40)
+        self.assertIn(cm.exception.tipo, ("dia", "mes"))   # los dos se pasarían: 6,30 y 185,30
+        self.assertEqual(len(plazas_b), 1)
+        dia, mes, vivas = gasto.totales(list(self.o.ficheros().items()), HOY)
+        self.assertAlmostEqual(dia, 5.90)
+        self.assertAlmostEqual(mes, 184.90)
+        self.assertEqual(vivas, 1)
+        self.assertLessEqual(dia, gasto.TOPE_DIA)
+        self.assertLessEqual(mes, gasto.TOPE_MES)
+
+    def test_R1_choque_sin_tope_reintenta_y_entra(self):
+        a, b = self.libro(), self.libro("boe-revision")
+        a.antes_de_empujar = lambda: (setattr(a, "antes_de_empujar", None), b.reserva("revision", 0.10))
+        (p,) = a.reserva("revision", 0.10)
+        self.assertIn(f"reservas/{p['id']}.json", self.o.ficheros())
+        dia, _, vivas = gasto.totales(list(self.o.ficheros().items()), HOY)
+        self.assertAlmostEqual(dia, 5.70)
+        self.assertEqual(vivas, 2)
+
+    def test_fecha_de_cada_reserva(self):
+        lib = self.libro()
+        with self.assertRaises(gasto.SinPresupuesto):
+            lib.reserva("redaccion", 0.10)       # 5,50 hoy: pasado el 80 %, solo revisión
+        (p,) = lib.reserva("revision", 0.10)
+        self.assertEqual(p["dia"], "2026-12-14")
+        self.hoy = date(2026, 12, 15)            # el proceso sigue vivo al cambiar el día de Madrid
+        (q,) = lib.reserva("redaccion", 0.10)    # día nuevo: vuelve a caber la redacción
+        self.assertEqual(q["dia"], "2026-12-15")
+        self.assertAlmostEqual(lib.dia(), 0.10)  # el día nuevo empieza de cero (más su propia reserva)
+
+    def test_varias_plazas_hasta_el_tope(self):
+        o = Origen({})
+        try:
+            lib = gasto.Libro(o.clon(), "boe-revision", espera=None, hoy=lambda: HOY)
+            plazas = lib.reserva("revision", 1.56, n=14)
+            self.assertEqual(len(plazas), 3)     # 3 × 1,56 = 4,68; la cuarta pasaría de 6
+            self.assertEqual(len({p["id"] for p in plazas}), 3)
+        finally:
+            o.cierra()
+
+    def test_cierre_usado_no_usado_incierto(self):
+        lib = self.libro()
+        p1, p2, p3 = lib.reserva("revision", 0.1, n=3)
+        uso = {"input_tokens": 1000, "output_tokens": 500}
+        lib.cierra([(p1, "usado", "claude-sonnet-5-5", uso, ""), (p2, "no-usado", None, None, "429"),
+                    (p3, "incierto", None, None, "TimeoutError")])
+        f = self.o.ficheros()
+        self.assertNotIn(f"reservas/{p1['id']}.json", f)
+        self.assertNotIn(f"reservas/{p2['id']}.json", f)
+        viva = json.loads(f[f"reservas/{p3['id']}.json"])
+        self.assertEqual((viva["estado"], viva["usd"]), ("incierta", 0.1))
+        reg = json.loads(f[f"2026-12-14/{p1['id']}.json"])
+        self.assertAlmostEqual(reg["usd"], (1000 * 2 + 500 * 10) / 1e6)
+        dia, _, vivas = gasto.totales(list(f.items()), HOY)
+        self.assertAlmostEqual(dia, 5.50 + reg["usd"] + 0.1)   # la incierta cuenta entera
+        self.assertEqual(vivas, 1)
+        self.assertAlmostEqual(lib.propio, reg["usd"])
+        # cerrar dos veces no duplica nada
+        lib.cierra([(p1, "usado", "claude-sonnet-5-5", uso, "")])
+        self.assertEqual(self.o.ficheros(), f)
+
+    def test_concilia(self):
+        lib = self.libro()
+        (p,) = lib.reserva("revision", 0.5)
+        lib.incierta(p, "timeout")
+        self.assertEqual(gasto.main(["concilia", "--repo", lib.repo, "--reserva", p["id"], "--usd", "0.12",
+                                     "--motivo", "panel 14/12"]), 0)
+        f = self.o.ficheros()
+        self.assertNotIn(f"reservas/{p['id']}.json", f)
+        self.assertAlmostEqual(json.loads(f[f"{p['dia']}/{p['id']}.json"])["usd"], 0.12)
+
+    def test_R4_sin_poder_guardar_para(self):
+        lib = self.libro()
+        (p,) = lib.reserva("revision", 0.5)
+        os.rename(self.o.desnudo, self.o.desnudo + ".fuera")      # origin inaccesible
+        with self.assertRaises(gasto.ContadorRoto):
+            lib.liquida(p, "claude-opus-5-5", {"input_tokens": 1})
+        with self.assertRaises(gasto.ContadorRoto):
+            lib.reserva("revision", 0.1)
+        os.rename(self.o.desnudo + ".fuera", self.o.desnudo)
+        self.assertIn(f"reservas/{p['id']}.json", self.o.ficheros())  # la reserva sigue contando
+
+    def test_R4_contador_roto_no_reserva(self):
+        o = Origen({"2026-12-14/x.json": "{roto"})
+        try:
+            lib = gasto.Libro(o.clon(), "visibilidad", espera=None, hoy=lambda: HOY)
+            with self.assertRaises(gasto.ContadorRoto):
+                lib.reserva("revision", 0.1)
+            self.assertEqual(gasto.main(["estado", "--git", o.desnudo, "--ref", "datos-motor"]), 5)
+        finally:
+            o.cierra()
+
+
+class Plazas(unittest.TestCase):
+    """R3 en los trabajos que solo leen: la plaza autoriza un POST y su resultado se deja antes de llamar."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.d = self.tmp.name
-        self.g = lambda *a: subprocess.run(["git", "-C", self.d, "-c", "user.name=t", "-c", "user.email=t@t", *a],
-                                           check=True, capture_output=True, text=True).stdout.strip()
-        self.g("init", "-q")
-        self.hoy = date(2026, 12, 14)
-        for dia, nombre, usd in (("2026-12-14", "visibilidad-1-1-visibilidad.json", 1.25),
-                                 ("2026-12-14", "boe-revision-2-1-revisa-LIVA.json", 0.5),
-                                 ("2026-12-13", "revision-motor-3-1-revision.json", 2.0),
-                                 ("2026-11-30", "visibilidad-4-1-visibilidad.json", 99.0)):
-            os.makedirs(os.path.join(self.d, "motor", "gasto", dia), exist_ok=True)
-            with open(os.path.join(self.d, "motor", "gasto", dia, nombre), "w") as f:
-                json.dump({"usd": usd}, f)
-        with open(os.path.join(self.d, "motor", "gasto", "LEEME.md"), "w") as f:
-            f.write("no cuenta")
-        self.g("add", "-A")
-        self.g("commit", "-qm", "gasto")
+        self.salida = os.path.join(self.tmp.name, "g", "r.json")
+        self.dato = {"id": "boe-revision-1-1-reserva-1-abcd", "usd": 1.0, "dia": gasto.hoy_madrid().isoformat()}
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_git_y_carpeta_igual(self):
-        a = gasto.Presupuesto.desde_git("revision-motor", self.d, "HEAD", hoy=self.hoy)
-        b = gasto.Presupuesto.desde_carpeta("revision-motor", os.path.join(self.d, "motor", "gasto"), hoy=self.hoy)
-        for p in (a, b):
-            self.assertAlmostEqual(p.dia(), 1.75)
-            self.assertAlmostEqual(p.mes(), 3.75)
+    def env(self, dato=None):
+        return mock.patch.dict(os.environ, {"AVANZA_GASTO_PLAZA": json.dumps(dato or self.dato),
+                                            "AVANZA_GASTO_SALIDA": self.salida})
 
-    def test_sin_carpeta_es_cero(self):
-        with tempfile.TemporaryDirectory() as vacio:
-            p = gasto.Presupuesto.desde_carpeta("visibilidad", os.path.join(vacio, "motor", "gasto"))
-        self.assertEqual((p.dia(), p.mes()), (0, 0))
+    def leido(self):
+        return json.load(open(self.salida, encoding="utf-8"))
 
-    def test_desde_entorno(self):
-        with mock.patch.dict(os.environ, {"AVANZA_GASTO_REPO": self.d, "AVANZA_GASTO_REF": "HEAD"}):
-            self.assertGreaterEqual(gasto.Presupuesto.desde_entorno("boe-revision").mes(), 0)
-        with mock.patch.dict(os.environ, {"AVANZA_GASTO_REPO": self.d, "AVANZA_GASTO_REF": "no-existe"}), \
+    def test_sin_plaza_no_se_llama(self):
+        with mock.patch.dict(os.environ, {"AVANZA_GASTO_PLAZA": "", "AVANZA_GASTO_SALIDA": ""}), \
                 self.assertRaises(gasto.SinPresupuesto):
-            gasto.Presupuesto.desde_entorno("boe-revision")
-        with mock.patch.dict(os.environ, {"AVANZA_GASTO_REPO": "", "AVANZA_GASTO_REF": ""}), \
-                self.assertRaises(gasto.SinPresupuesto):
-            gasto.Presupuesto.desde_entorno("boe-revision")
+            gasto.Plaza.desde_entorno()
 
+    def test_autoriza(self):
+        with self.env():
+            gasto.Plaza.sin_llamar()
+            self.assertEqual(self.leido()["estado"], "no-usado")
+            p = gasto.Plaza.desde_entorno()
+            p.autoriza("claude-opus-5-5", cuerpo(usuario="x" * 1000))
+            self.assertEqual(self.leido()["estado"], "incierto")          # antes de llamar
+            with self.assertRaises(gasto.SinPresupuesto):
+                p.autoriza("claude-opus-5-5", cuerpo(usuario="x" * 300_000, max_tokens=16_000))   # no cabe
+            self.assertEqual(self.leido()["estado"], "no-usado")
+        with self.env(dict(self.dato, dia="2026-01-01")), self.assertRaises(gasto.SinPresupuesto):
+            gasto.Plaza.desde_entorno().autoriza("claude-opus-5-5", cuerpo())
 
-class Registro(unittest.TestCase):
-    def test_salida_y_apunta(self):
-        with tempfile.TemporaryDirectory() as d:
-            salida = os.path.join(d, "s", "gasto.json")
-            env = {"AVANZA_GASTO_SALIDA": salida, "GITHUB_RUN_ID": "99", "GITHUB_RUN_ATTEMPT": "2",
-                   "GITHUB_JOB": "revisa"}
-            with mock.patch.dict(os.environ, env):
-                p = gasto.Presupuesto("boe-revision", 0, 0, hoy=date(2026, 12, 14))
-                self.assertEqual(p.guarda_salida(), "")      # sin llamadas no se deja nada
-                p.suma("claude-opus-5-5", {"input_tokens": 100_000, "output_tokens": 5000}, "revision")
-                self.assertEqual(p.guarda_salida("-LIVA"), salida)
-            datos = os.path.join(d, "datos")
-            self.assertEqual(gasto.main(["apunta", "--datos", datos, "--fichero", salida]), 0)
-            ruta = os.path.join(datos, "motor", "gasto", "2026-12-14", "boe-revision-99-2-revisa-LIVA.json")
-            self.assertAlmostEqual(json.load(open(ruta))["usd"], 0.5)
-            self.assertEqual(gasto.main(["apunta", "--datos", datos, "--fichero", salida]), 1)   # no sobrescribe
+    def test_liquida_desde_el_flujo(self):
+        o = Origen({})
+        try:
+            lib = gasto.Libro(o.clon(), "boe-revision", espera=None)
+            p1, p2, p3, p4 = lib.reserva("revision", 1.0, n=4)
+            d = self.tmp.name
+            for nombre, dato in (("a.json", {"reserva": p1["id"], "estado": "usado", "modelo": "claude-opus-5-5",
+                                             "uso": {"input_tokens": 100_000, "output_tokens": 5000}}),
+                                 ("b.json", {"reserva": p2["id"], "estado": "no-usado"}),
+                                 ("c.json", {"reserva": p3["id"], "estado": "incierto"}),
+                                 ("roto.json", "{roto")):
+                with open(os.path.join(d, nombre), "w") as f:
+                    f.write(dato if isinstance(dato, str) else json.dumps(dato))
+            with open(os.path.join(d, "plazas.json"), "w") as f:
+                json.dump([p1, p2, p3, p4], f)
+            r = gasto.main(["liquida", "--repo", lib.repo, "--flujo", "boe-revision", "--reservas",
+                            os.path.join(d, "plazas.json"), "--resultados"]
+                           + [os.path.join(d, n) for n in ("a.json", "b.json", "c.json", "roto.json")])
+            self.assertEqual(r, 0)
+            f = o.ficheros()
+            hoy = gasto.hoy_madrid().isoformat()
+            self.assertAlmostEqual(json.loads(f[f"{hoy}/{p1['id']}.json"])["usd"], 0.5)
+            self.assertNotIn(f"reservas/{p2['id']}.json", f)
+            self.assertEqual(json.loads(f[f"reservas/{p3['id']}.json"])["estado"], "incierta")
+            self.assertEqual(json.loads(f[f"reservas/{p4['id']}.json"])["estado"], "incierta")  # sin resultado
+            os.rename(o.desnudo, o.desnudo + ".fuera")
+            self.assertEqual(gasto.main(["liquida", "--repo", lib.repo, "--flujo", "boe-revision", "--reservas",
+                                         os.path.join(d, "plazas.json")]), 1)        # no puede guardar: falla
+            os.rename(o.desnudo + ".fuera", o.desnudo)
+        finally:
+            o.cierra()
 
-    def test_valida(self):
-        bueno = {"flujo": "revision-motor", "dia": "2026-12-14", "usd": 0.4, "ejecucion": "1", "intento": "1",
-                 "trabajo": "revision"}
-        self.assertEqual(gasto.valida(bueno), "revision-motor-1-1-revision.json")
-        for cambio in ({"flujo": "otro"}, {"dia": "14/12/2026"}, {"dia": "2026-02-30"}, {"usd": -1}, {"usd": 1000},
-                       {"usd": "1"}, {"trabajo": "../../x"}, {"ejecucion": "1/2"}):
-            with self.assertRaises(ValueError, msg=cambio):
-                gasto.valida(dict(bueno, **cambio))
+    def test_orden_reserva(self):
+        o = Origen({})
+        try:
+            clon, salida = o.clon(), os.path.join(self.tmp.name, "p.json")
+            self.assertEqual(gasto.main(["reserva", "--repo", clon, "--flujo", "boe-revision", "--clase", "revision",
+                                         "--usd", "2.5", "--n", "5", "--salida", salida]), 0)
+            self.assertEqual(len(json.load(open(salida))), 2)
+            self.assertEqual(gasto.main(["reserva", "--repo", clon, "--flujo", "boe-revision", "--clase", "revision",
+                                         "--usd", "2.5", "--salida", salida]), 0)
+            self.assertEqual(json.load(open(salida)), [])                   # tope: ninguna, sin fallo
+        finally:
+            o.cierra()
 
 
 if __name__ == "__main__":

@@ -9,8 +9,10 @@
 # sobre ese mismo commit; un «failure», o un «pending» que no terminó, lo bloquean para siempre.
 # Seguridad: con pull_request_target el flujo y el programa que revisa son SIEMPRE los de main; de la rama solo se
 # lee el diff como dato y nunca se ejecuta nada suyo. Sin workflow_dispatch ni cancelaciones, a propósito.
-# El trabajo que llama al modelo solo puede leer el repositorio; lo gastado lo apunta en datos-motor otro trabajo
-# («gasto»), que no trae nada de la rama y solo recibe la cifra, validada por gasto.py.
+# Gasto (14/12/2026, tras el NO APTO R1-R4): tres trabajos. «reserva» (escribe en datos-motor, programa de main)
+# reserva ANTES la plaza de la revisión (lo más que puede costar) con push atómico; «revision» (solo lee) llama dentro
+# de esa plaza; «gasto» (escribe) la cierra con lo que pasó. Si no se puede cerrar, «gasto» falla y la reserva sigue
+# contando entera: esa ejecución no sale bien y la fusión no deja entrar ese commit (hace falta otra subida).
 # «edited» solo cuenta cuando cambia la base: reapuntar un PR a main también lanza la revisión.
 name: Revisión del motor
 on:
@@ -24,8 +26,48 @@ permissions:
 # Sin grupo de concurrencia a propósito: nada legítimo cancela ni descarta una revisión, y así la fusión puede tratar
 # cualquier revisión cancelada como bloqueo.
 jobs:
-  revision:
+  reserva:
+    # Programa de main; de la rama solo se mira qué ficheros cambia (git diff), como dato. No llama al modelo.
     if: >-
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+    outputs:
+      plaza: ${{ steps.reserva.outputs.plaza }}
+    env:
+      CABEZA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Main (el programa que reserva)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+          fetch-depth: 0
+      - name: Plaza de la revisión, si el PR toca .github/
+        id: reserva
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          git -C main fetch -q origin "pull/$PR/head"
+          echo '[]' > "$RUNNER_TEMP/plazas.json"
+          if git -C main diff --quiet --no-ext-diff --no-textconv "origin/main...$CABEZA" -- .github; then
+            echo "El PR no cambia nada bajo .github/: no hace falta plaza"
+          else
+            usd=$(python3 -I main/.github/motor/revisor_motor.py --cota)
+            python3 -I main/.github/motor/gasto.py reserva --repo main --flujo revision-motor --clase revision \
+              --usd "$usd" --salida "$RUNNER_TEMP/plazas.json"
+          fi
+          echo "plaza=$(python3 -I -c 'import json,sys; p=json.load(open(sys.argv[1])); print(json.dumps(p[0], ensure_ascii=True) if p else "")' "$RUNNER_TEMP/plazas.json")" >> "$GITHUB_OUTPUT"
+  revision:
+    needs: reserva
+    # Corre aunque la reserva falle: sin plaza, un PR que toca .github/ sale «failure» sin llamar al modelo.
+    if: >-
+      always() &&
       startsWith(github.event.pull_request.head.ref, 'claude/') &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       !github.event.pull_request.draft &&
@@ -36,7 +78,7 @@ jobs:
       contents: read
       statuses: write
     outputs:
-      gasto: ${{ steps.gasto.outputs.registro }}
+      resultado: ${{ steps.resultado.outputs.resultado }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       CABEZA: ${{ github.event.pull_request.head.sha }}
@@ -53,33 +95,30 @@ jobs:
           path: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Traer la rama como dato y el contador de gasto
+      - name: Traer la rama como dato
         env:
           PR: ${{ github.event.pull_request.number }}
-        run: |
-          git -C main fetch -q origin "pull/$PR/head"
-          git -C main fetch -q --depth=1 origin "+refs/heads/datos-motor:refs/avanza/datos-motor"
+        run: git -C main fetch -q origin "pull/$PR/head"
       - name: Revisión adversarial del motor
         id: revision
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          AVANZA_GASTO_REPO: main
-          AVANZA_GASTO_REF: refs/avanza/datos-motor
-          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/revision-motor.json
+          AVANZA_GASTO_PLAZA: ${{ needs.reserva.outputs.plaza }}
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/resultado.json
           GH_TOKEN: ""
         run: |
           set +e
           tok=$(openssl rand -hex 16); echo "::stop-commands::$tok"
           python3 -I main/.github/motor/revisor_motor.py --repo main --base origin/main --cabeza "$CABEZA"; r=$?
           echo "::$tok::"; exit $r
-      - name: Gasto para apuntar
-        id: gasto
+      - name: Resultado de la llamada (para cerrar la plaza)
+        id: resultado
         if: always()
         env:
-          FICHERO: ${{ runner.temp }}/gasto/revision-motor.json
+          FICHERO: ${{ runner.temp }}/gasto/resultado.json
         run: |
-          [ -s "$FICHERO" ] || { echo "Sin llamada a la API: nada que apuntar"; exit 0; }
-          echo "registro=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=True))' "$FICHERO")" >> "$GITHUB_OUTPUT"
+          [ -s "$FICHERO" ] || { echo "Sin resultado: si había plaza, queda incierta"; exit 0; }
+          echo "resultado=$(python3 -I -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=True))' "$FICHERO")" >> "$GITHUB_OUTPUT"
       - name: Estado final
         if: always()
         env:
@@ -90,41 +129,27 @@ jobs:
             -f target_url="$EJECUCION" -f description="$texto" >/dev/null
           [ "$estado" = success ]
   gasto:
-    # Apunta lo gastado en datos-motor/motor/gasto/. No toca el estado del commit, y si falla no cambia el resultado
-    # de la ejecución (continue-on-error): la fusión solo mira la revisión.
-    needs: revision
-    if: always() && needs.revision.outputs.gasto != ''
+    # Cierra la plaza en datos-motor: usada → gasto real; no usada → fuera; sin prueba → incierta (cuenta entera hasta
+    # conciliarla con gasto.py concilia). No toca el estado del commit. Si no puede guardar, falla (R4).
+    needs: [reserva, revision]
+    if: always() && needs.reserva.outputs.plaza != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
+    timeout-minutes: 10
     permissions:
       contents: write   # solo para escribir en la rama datos-motor
     steps:
-      - name: Main (el programa que apunta)
+      - name: Main (el programa que cierra)
         uses: actions/checkout@v5
         with:
           ref: main
           path: main
-          persist-credentials: false
-      - name: Rama datos-motor
-        uses: actions/checkout@v5
-        with:
-          ref: datos-motor
-          path: datos
-      - name: Apuntar y guardar
+      - name: Cerrar la plaza
         env:
-          REGISTRO: ${{ needs.revision.outputs.gasto }}
+          PLAZA: ${{ needs.reserva.outputs.plaza }}
+          RESULTADO: ${{ needs.revision.outputs.resultado }}
         run: |
-          printf '%s' "$REGISTRO" > "$RUNNER_TEMP/gasto.json"
-          python3 -I main/.github/motor/gasto.py apunta --datos datos --fichero "$RUNNER_TEMP/gasto.json"
-          cd datos
-          git config user.name "motor-gasto"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A motor/gasto
-          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
-          git commit -qm "gasto: revisión del motor $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 0 1 2 3 4; do
-            [ "$i" -gt 0 ] && { sleep $((i * 5)); git pull -q --rebase origin datos-motor || { git rebase --abort; break; }; }
-            git push -q origin HEAD:datos-motor && exit 0
-          done
-          echo "::warning::Gasto de la revisión del motor no guardado en datos-motor"
+          printf '[%s]' "$PLAZA" > "$RUNNER_TEMP/plazas.json"
+          res=()
+          if [ -n "$RESULTADO" ]; then printf '%s' "$RESULTADO" > "$RUNNER_TEMP/resultado.json"; res=("$RUNNER_TEMP/resultado.json"); fi
+          python3 -I main/.github/motor/gasto.py liquida --repo main --flujo revision-motor \
+            --reservas "$RUNNER_TEMP/plazas.json" --resultados "${res[@]}"

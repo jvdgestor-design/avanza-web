@@ -2,7 +2,9 @@
 # redactados por Sonnet y revisados por Opus (puerta 5); lo mecánico (radar, triaje del foro), Haiku.
 # Desde el 13/12/2026 por la API de Claude (secreto ANTHROPIC_API_KEY, crédito promocional mensual; sin Claude Code)
 # con el tope común en US$ de .github/motor/gasto.py: 6 US$/día entre visibilidad, revisión del motor y revisión
-# contra el BOE (desde el 80 %, solo revisión), y 185 US$ desde el día 12. Lo gastado va a datos-motor, motor/gasto/.
+# contra el BOE (desde el 80 %, solo revisión), y 185 US$ desde el día 12. Cada POST reserva antes su cota en
+# datos-motor, motor/gasto/, con push atómico (por eso este trabajo conserva las credenciales del checkout) y la
+# cierra con el usage; si no puede guardar, el motor para.
 # Escribe en la rama datos-motor, carpeta motor/visibilidad/ (INDICE.md, radar-api.csv, investigar.md, listo/, apartado/).
 # Nada sale a terceros desde aquí: lo de listo/ lo publica la pasada de Claude.
 # A mano: gh workflow run visibilidad.yml -f tarea=radar|foro|refuerzo|todo
@@ -83,9 +85,9 @@ jobs:
               echo "Se descarta $f, que no está en la rama"; rm -f -- "$f"
             fi
           done
-          # Solo lo del motor de visibilidad y su gasto (motor/gasto/<día>/visibilidad-<ejecución>-…: un fichero propio,
-          # así que nunca choca con el de otro flujo); urgente.md y web.json, en el paso siguiente
-          for d in motor/visibilidad motor/visibilidad-prueba motor/gasto; do [ -d "$d" ] && git add -A "$d"; done; true
+          # Solo lo del motor de visibilidad; urgente.md y web.json, en el paso siguiente. El gasto NO pasa por aquí:
+          # visibilidad.py lo reserva y lo cierra en origin/datos-motor llamada a llamada (gasto.Libro, push atómico).
+          for d in motor/visibilidad motor/visibilidad-prueba; do [ -d "$d" ] && git add -A "$d"; done; true
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -qm "visibilidad: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q origin datos-motor && exit 0
@@ -94,7 +96,7 @@ jobs:
             git pull -q --rebase origin datos-motor || { git rebase --abort; exit 1; }
             git push -q origin datos-motor && exit 0
           done
-          echo "::error::No se pudo guardar en datos-motor: el gasto de esta ejecución no queda anotado en motor/gasto/"
+          echo "::error::No se pudo guardar en datos-motor lo producido por el motor de visibilidad"
           exit 1
       - name: Aviso de gasto
         # Mejor esfuerzo: vigia.yml reescribe urgente.md y web.json cada hora; si choca, se parte de la versión remota
