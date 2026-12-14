@@ -130,8 +130,11 @@ jobs:
       contents: write   # solo para escribir en la rama datos-motor
       actions: read
     steps:
-      - uses: actions/checkout@v5
+      - name: Main (el programa que apunta)
+        # Siempre main: este trabajo escribe, así que no ejecuta el gasto.py de la referencia desde la que se lanza.
+        uses: actions/checkout@v5
         with:
+          ref: main
           path: main
           persist-credentials: false
       - name: Rama datos-motor
