@@ -44,6 +44,7 @@
   </div>
   <div class="field">
     <label for="f-caso">Wobei benötigen Sie Unterstützung?</label>
+    <p class="form__nota" id="f-caso-hilfe" hidden></p>
     <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Ihr Anliegen, Wohnsitzland und betroffenes Jahr oder Datum. Bei einem behördlichen Schreiben nennen Sie bitte die dort angegebene Frist."></textarea>
   </div>
   <div class="field">
@@ -106,6 +107,21 @@
   // Quien llega por el enlace de Compare Expat Money encuentra marcada esa opción; puede cambiarla.
   try {
     var qp = new URLSearchParams(window.location.search);
+    var pagina = qp.get('pagina');
+    var aide = document.getElementById('f-caso-hilfe');
+    var message = '';
+    if (pagina === 'de-sl-gruenden-spanien-auslaender.html') {
+      message = 'Welche Tätigkeit planen Sie, in welchem Land wohnen Sie und wer soll die SL führen?';
+    } else if (pagina === 'de-immobilie-spanien-verkaufen-ausland.html') {
+      message = 'In welchem Land wohnen Sie? In welcher Gemeinde liegt die Immobilie und wann möchten Sie sie verkaufen oder wann haben Sie sie verkauft?';
+    }
+    if (message) {
+      var caso = document.getElementById('f-caso');
+      aide.textContent = message;
+      aide.hidden = false;
+      caso.setAttribute('aria-describedby', 'f-caso-hilfe');
+      caso.removeAttribute('placeholder');
+    }
     if (qp.get('origen') !== 'anuncio' && qp.get('utm_source') === 'compareexpatmoney') {
       var selOrigen = document.getElementById('f-origen');
       if (selOrigen && !selOrigen.value) selOrigen.value = 'Compare Expat Money';
