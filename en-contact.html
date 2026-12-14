@@ -68,7 +68,7 @@
   </div>
   <div class="form__pie">
     <button class="btn btn--primary" type="submit">Send enquiry</button>
-    <p class="form__nota">Your enquiry is answered personally. We use your details to deal with your enquiry. The page you write from and, if you came from one of our ads, the campaign name are added automatically; together with how you found us, if you tell us, they help us learn which channels bring enquiries: <a href="en-privacy.html">privacy notice</a>.</p>
+    <p class="form__nota">Your enquiry is answered personally. We use your details to deal with your enquiry. The page you write from and, if you came from one of our ads, the campaign name are added automatically. If you followed a link tagged as coming from ChatGPT, that label is also sent with your enquiry. These details and how you found us, if you tell us, help us learn which channels bring enquiries. See our <a href="en-privacy.html">privacy notice</a>.</p>
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>We have already received this enquiry (reference <span data-envio-ref></span>). There is no need to send it again. If you want to ask something else, change the text and send it.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>We could not confirm that your enquiry was received. Your text stays in the form. You can press “Send enquiry” again. If it still does not work, write to us by <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> or <a href="mailto:avanza@grupoavanzaconsultores.es">email</a>.</p>
@@ -208,15 +208,20 @@
       }
     } catch (err) {}
     // Enlace de una web colaboradora (convenio con Compare Expat Money, 12/2026): se anota aunque no sea anuncio.
-    var colaborador = '';
+    var colaborador = '', enlaceChatGPT = '';
     try {
       var qc = new URLSearchParams(window.location.search);
       if (!anuncio && qc.get('utm_source') === 'compareexpatmoney') {
         colaborador = ' · Enlace de colaborador: Compare Expat Money';
         datos.set('utm_source', 'compareexpatmoney');
       }
+      if (!anuncio && desde === 'modelo-210-filing-service-spain.html' &&
+          qc.getAll('pagina').length === 1 && qc.getAll('utm_source').length === 1 &&
+          qc.get('utm_source') === 'chatgpt.com') {
+        enlaceChatGPT = ' · Enlace etiquetado: ChatGPT';
+      }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + (directorio ? ' · Directorio: ' + directorio : '') + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + enlaceChatGPT + (directorio ? ' · Directorio: ' + directorio : '') + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
