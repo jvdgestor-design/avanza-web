@@ -24,6 +24,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · vence en 16 días (31/12/2026): «de esta causa de disolución, hasta el cierre del ejercicio que se inicie en 2026: el 31 de diciembre de 2026 si el ejercicio coincide con el año natural (artículo 30 del Real Decreto-ley 7» · sl-con-perdidas-causa-de-disolucion.html · 2026-12-15 (sigue desde 2026-12-01)
 - YANDEX-ENVIO · 31 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-15
 - RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-15
+- MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-15
 
 ## 2026-12-14
 

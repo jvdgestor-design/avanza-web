@@ -464,6 +464,11 @@
   "huella": "c3133ce5aaf0",
   "titulo": "Schenkungsteuererklärung in Spanien auf Deutsch | Avanza"
  },
+ "de-service-sl-gruendung-spanien.html": {
+  "desde": "2026-12-15",
+  "huella": "9a2ea129cc1a",
+  "titulo": "SL in Spanien gründen lassen | Grupo Avanza"
+ },
  "de-service-steueransaessigkeit-spanien.html": {
   "desde": "2026-12-04",
   "huella": "9c7c6e8f36ac",
@@ -1219,10 +1224,20 @@
   "huella": "71db3437c4a7",
   "titulo": "Привести налоги в порядок в Испании | Grupo Avanza"
  },
+ "ru-usluga-deklaraciya-inostrannaya-pensiya-ispaniya.html": {
+  "desde": "2026-12-15",
+  "huella": "c85291425853",
+  "titulo": "Декларация иностранной пенсии в Испании | Grupo Avanza"
+ },
  "ru-usluga-model-210-nerezidenty.html": {
   "desde": "2026-12-04",
   "huella": "c303783aec09",
   "titulo": "Подготовка декларации Modelo 210 в Испании | Grupo Avanza"
+ },
+ "ru-usluga-nalog-na-darenie-ispaniya.html": {
+  "desde": "2026-12-15",
+  "huella": "72fb090410f0",
+  "titulo": "Налог на дарение денег в Испании | Grupo Avanza Consultores"
  },
  "ru-usluga-nalog-na-nasledstvo-ispaniya.html": {
   "desde": "2026-12-04",
@@ -1243,6 +1258,16 @@
   "desde": "2026-12-14",
   "huella": "6b995f69884e",
   "titulo": "Регистрация autónomo в Испании на русском | Avanza"
+ },
+ "ru-usluga-rezhim-bekhema-ispaniya.html": {
+  "desde": "2026-12-15",
+  "huella": "99d97b213a5c",
+  "titulo": "Закон Бекхэма в Испании: помощь с Modelo 149 | Grupo Avanza"
+ },
+ "ru-usluga-sozdanie-sl-ispaniya.html": {
+  "desde": "2026-12-15",
+  "huella": "bf08c414011f",
+  "titulo": "Открытие S.L. в Испании для иностранцев | Grupo Avanza"
  },
  "ru-usluga-tsifrovoy-kochevnik-ispaniya.html": {
   "desde": "2026-12-12",
