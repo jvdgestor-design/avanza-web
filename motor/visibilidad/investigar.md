@@ -544,3 +544,13 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-14 · `artax.com` · X18 (de) · https://www.artax.com/erbrecht-und-erbschaftsteuer-in-spanien/
 - 2026-12-14 · `erbschaftssteuer-in-spanien.de` · X18 (de) · https://erbschaftssteuer-in-spanien.de/leistungen/erbschaftsteuer/
 - 2026-12-14 · `invest-spain-property.com` · X18 (de) · https://invest-spain-property.com/guides/spain-property-inheritance-tax-guide/
+- 2026-12-15 · `herencias-madrid.es` · X19 (fr) · https://herencias-madrid.es/servicios/herencias-internacionales
+- 2026-12-15 · `herenciasplus.com` · X19 (fr) · https://herenciasplus.com/1391-2/
+- 2026-12-15 · `impuestosherencias.es` · X19 (fr) · https://www.impuestosherencias.es/impuesto-de-sucesiones-para-no-residentes-normativa-aplicable-tramites-y-ventajas
+- 2026-12-15 · `haroabogadosyeconomistas.com` · X19 (fr) · https://haroabogadosyeconomistas.com/herederos-en-el-extranjero-tramitar-herencia/
+- 2026-12-15 · `juanserranoabogados.es` · X19 (fr) · https://juanserranoabogados.es/herencias/impuesto-sucesiones-espana/
+- 2026-12-15 · `maxey.fr` · X19 (fr) · https://www.maxey.fr/avocat-succession-espagne-heritage-franco-espagnol/
+- 2026-12-15 · `extranjeria-inmobiliario.com` · X19 (fr) · https://www.extranjeria-inmobiliario.com/fr/droits-succession-espagne/
+- 2026-12-15 · `sumhalegalantequera.com` · X20 (ru) · https://sumhalegalantequera.com/impuesto-de-sucesiones-para-no-residentes/
+- 2026-12-15 · `asepyme.com` · X21 (en) · https://asepyme.com/donacion-dinero-extranjero/
+- 2026-12-15 · `noticiastrabajo.es` · X21 (en) · https://www.noticiastrabajo.es/economia/hacienda-aclara-que-un-hijo-que-vive-en-el-extranjero-debe-pagar-el-impuesto-de-donaciones-si-su-padre-le-dona-dinero-a-una-cuenta-en-espana/
