@@ -1,8 +1,8 @@
-# Motor de visibilidad por API · 15/12/2026 05:02
+# Motor de visibilidad por API · 16/12/2026 04:10
 
-Gasto de hoy: 152332 tokens · 6 búsquedas (topes 200000 / 60).
+Gasto de hoy: 126091 tokens · 6 búsquedas (topes 200000 / 60).
 
-Radar (indicador, Claude con el plan y WebSearch, serie propia; no es la medición de la meta): 2 de 37 consultas citadas en su última tirada.
+Radar (indicador, Claude con el plan y WebSearch, serie propia; no es la medición de la meta): 2 de 40 consultas citadas en su última tirada.
 
 Lo de listo/ lo publica la pasada de Claude (foros en el Chrome de Jose; web por PR) y lo mueve a publicado/ con su línea en el parte. apartado/ = no pasó el repaso: no sale.
 ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo que sea directorio o foro gratuito de su reparto, a su cola.

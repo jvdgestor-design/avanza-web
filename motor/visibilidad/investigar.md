@@ -554,3 +554,13 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-15 · `sumhalegalantequera.com` · X20 (ru) · https://sumhalegalantequera.com/impuesto-de-sucesiones-para-no-residentes/
 - 2026-12-15 · `asepyme.com` · X21 (en) · https://asepyme.com/donacion-dinero-extranjero/
 - 2026-12-15 · `noticiastrabajo.es` · X21 (en) · https://www.noticiastrabajo.es/economia/hacienda-aclara-que-un-hijo-que-vive-en-el-extranjero-debe-pagar-el-impuesto-de-donaciones-si-su-padre-le-dona-dinero-a-una-cuenta-en-espana/
+- 2026-12-16 · `ajflegal.com` · X22 (de) · https://ajflegal.com/es/blog/donacion-dinero-extranjero-para-compra-viviendas/
+- 2026-12-16 · `taxfactory.es` · X22 (de) · https://taxfactory.es/recursos/fiscal-contable/modelo-651-aeat/
+- 2026-12-16 · `dfb.microsoftcrmportals.com` · X22 (de) · https://dfb.microsoftcrmportals.com/es-ES/Articulo/?Code=KA-01822
+- 2026-12-16 · `albertovalino.com` · X22 (de) · https://albertovalino.com/en/gift-from-parents-abroad-spain-tax/
+- 2026-12-16 · `ofertatucasa.com` · X23 (es) · https://ofertatucasa.com/blog/impuestos-vender-vivienda-guia-2026/
+- 2026-12-16 · `beachfrontpropertyspain.com` · X23 (es) · https://beachfrontpropertyspain.com/impuestos-venta-vivienda-no-residente-espana/
+- 2026-12-16 · `nicolasstrebel.com` · X23 (es) · https://nicolasstrebel.com/learn/selling-property-in-spain-non-resident
+- 2026-12-16 · `bravolegal.es` · X24 (en) · https://bravolegal.es/plusvalia-capital-gains-tax-spain/
+- 2026-12-16 · `advisorsinspain.com` · X24 (en) · https://www.advisorsinspain.com/guides/selling-property-in-spain-tax/
+- 2026-12-16 · `globalinvestments.net` · X24 (en) · https://www.globalinvestments.net/properties/guides/selling-exit-strategies-spain
