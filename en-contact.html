@@ -215,7 +215,10 @@
         colaborador = ' · Enlace de colaborador: Compare Expat Money';
         datos.set('utm_source', 'compareexpatmoney');
       }
-      if (!anuncio && desde === 'modelo-210-filing-service-spain.html' &&
+      var portadaEN = desde === 'en.html' && !qc.has('origen') && !qc.has('msclkid') &&
+        !qc.has('gclid') && !qc.has('gbraid') && !qc.has('wbraid') &&
+        !qc.getAll('utm_medium').some(function (m) { return /^(cpc|ppc|paidsearch|paid-search|paid|paid_social|display|cpm)$/i.test(m.trim()); });
+      if (!anuncio && (desde === 'modelo-210-filing-service-spain.html' || portadaEN) &&
           qc.getAll('pagina').length === 1 && qc.getAll('utm_source').length === 1 &&
           qc.get('utm_source') === 'chatgpt.com') {
         enlaceChatGPT = ' · Enlace etiquetado: ChatGPT';
