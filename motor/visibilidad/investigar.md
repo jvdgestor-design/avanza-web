@@ -564,3 +564,12 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-16 · `bravolegal.es` · X24 (en) · https://bravolegal.es/plusvalia-capital-gains-tax-spain/
 - 2026-12-16 · `advisorsinspain.com` · X24 (en) · https://www.advisorsinspain.com/guides/selling-property-in-spain-tax/
 - 2026-12-16 · `globalinvestments.net` · X24 (en) · https://www.globalinvestments.net/properties/guides/selling-exit-strategies-spain
+- 2026-12-17 · `modelo211.es` · X25 (de) · https://modelo211.es/vender-vivienda-en-espana-siendo-no-residente.html
+- 2026-12-17 · `isolarproperties.com` · X25 (de) · https://www.isolarproperties.com/vender-tu-vivienda-en-espana-siendo-no-residente/
+- 2026-12-17 · `abahanasales.com` · X25 (de) · https://www.abahanasales.com/blog/vender-una-propiedad-en-espana-sin-ser-residente-los-impuestos-explicados-con-claridad/
+- 2026-12-17 · `barnes-madrid.com` · X26 (fr) · https://www.barnes-madrid.com/actualites/fiscalite-3/irnr-madrid-non-resident-vente-logement-actualites-barnes-madrid-261
+- 2026-12-17 · `cherchevilla.com` · X26 (fr) · https://www.cherchevilla.com/post/imp%C3%B4t-sur-le-revenu-d-un-non-r%C3%A9sident-sur-la-vente-d-un-bien-immobilier-en-espagne-1
+- 2026-12-17 · `ikra-x.ru` · X27 (ru) · https://ikra-x.ru/nalogi-v-ispanii-dlya-nerezidentov-nedvizhimost-v-2026/
+- 2026-12-17 · `legaltaxsl.com` · X27 (ru) · https://legaltaxsl.com/page13389330.html
+- 2026-12-17 · `advokatveragrigoryeva.ru` · X27 (ru) · https://advokatveragrigoryeva.ru/poleznaiainformaziia/understanding-real-estate-taxes-in-spain-a-compreh
+- 2026-12-17 · `calculadorasvivienda.es` · X27 (ru) · https://calculadorasvivienda.es/irnr/
