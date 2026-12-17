@@ -11,6 +11,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-SIN-INDEXAR · 26 de 248 URL del sitemap sin indexar en Google: ru-autonomo-ispaniya.html, iva-anual-autonomos-2027.html, trimestrales-enero-2027.html, modelo-714-patrimonio-2026-comunitat-valenciana.html, buying-property-from-non-resident-spain.html … · Search Console · 2026-12-17 (sigue desde 2026-11-05)
 - GSC-TITULO · candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin cambios desde 2026-11-05): «tax certificate spain» 27 impr. pos. 14.1 · spanish-tax-residence-certificate.html · 2026-12-17 (sigue desde 2026-12-03)
 - YANDEX-ENVIO · 1 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-17
+- NORMA · BOE-A-2023-15549: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 50039945814 · 2026-12-17
 
 ## 2026-12-16
 
