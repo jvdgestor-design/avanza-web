@@ -383,5 +383,19 @@
 })();
 </script>
 <script>(function(){var h=document.querySelector(".hero__logo"),t=document.querySelector(".trust");if(h){var d=document.createElement("div");d.className="marca";d.innerHTML='<img src="img/logo-avanza.svg" alt="Grupo Avanza Consultores" width="227" height="283">';h.insertBefore(d,h.firstChild);}if(h&&t)h.appendChild(t);})();</script>
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(window.location.search);
+    if (q.getAll('utm_source').length !== 1 || q.get('utm_source') !== 'chatgpt.com' ||
+        q.has('origen') || q.has('msclkid') || q.has('gclid') || q.has('gbraid') || q.has('wbraid') ||
+        q.getAll('utm_medium').some(function (m) { return /^(cpc|ppc|paidsearch|paid-search|paid|paid_social|display|cpm)$/i.test(m.trim()); })) return;
+    var destino = 'en-contact.html?pagina=en.html';
+    Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+      if (a.getAttribute('href') === destino) a.setAttribute('href', destino + '&utm_source=chatgpt.com');
+    });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
