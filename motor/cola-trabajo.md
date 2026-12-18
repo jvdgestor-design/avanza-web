@@ -15,6 +15,12 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CONGELADO · se cumple la condición para levantar el congelado de páginas nuevas (dominios enlazantes 0, en índice 156 de 248): decide Jose · Bing Webmaster · 2026-12-18 (sigue desde 2026-12-11)
 - MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-18
 - YANDEX-ENVIO · 12 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-18
+- NORMA · Real Decreto Legislativo 2/2004 = BOE-A-2004-4214 (BOE-A-2004-4214): fecha actualizada, 20261218 (antes: 20261201T075607Z). Revisar contra el BOE: alicante-costa-blanca-property-tax-service.html, asesoria-y-gestoria-en-burjassot.html, asesoria-y-gestoria-en-leliana.html, asesoria-y-gestoria-en-pater · Vigilancia del BOE run 50279344959 · 2026-12-18
+- NORMA · BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 50279344959 · 2026-12-18
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Herencia de no residentes: Valencia y España | Grupo Avanza», sin cambios desde 2026-10-30): «herencias no residentes valencia» 29 impr. pos. 15.0; «herencia no residente valencia» 28 impr. pos. 8.3; «herencia no residente alicante» 25 impr. po · herencia-en-espana-heredero-no-residente.html · 2026-12-18 (sigue desde 2026-11-27)
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios desde 2026-10-30): «asesoría paterna» 28 impr. pos. 19.4; «asesoría laboral paterna» 25 impr. pos. 21.2 · contacto.html · 2026-12-18 (sigue desde 2026-11-27)
+- GSC-TITULO · candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desde 2026-10-30): «291987 euros» 26 impr. pos. 11.5 · fr-succession-heritier-non-resident.html · 2026-12-18 (sigue desde 2026-11-27)
+- RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-18
 
 ## 2026-12-17
 
