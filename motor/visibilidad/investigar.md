@@ -573,3 +573,12 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-17 · `legaltaxsl.com` · X27 (ru) · https://legaltaxsl.com/page13389330.html
 - 2026-12-17 · `advokatveragrigoryeva.ru` · X27 (ru) · https://advokatveragrigoryeva.ru/poleznaiainformaziia/understanding-real-estate-taxes-in-spain-a-compreh
 - 2026-12-17 · `calculadorasvivienda.es` · X27 (ru) · https://calculadorasvivienda.es/irnr/
+- 2026-12-18 · `myspanishpropertyfinder.com` · X28 (es) · https://myspanishpropertyfinder.com/spanish-income-tax-british-residents-irpf-2026/
+- 2026-12-18 · `clarityglobalwealth.com` · X28 (es) · https://www.clarityglobalwealth.com/articles/uk-pension-tax-retire-spain
+- 2026-12-18 · `abroadclear.com` · X28 (es) · https://abroadclear.com/spain/uk-us-pension-to-spain/
+- 2026-12-18 · `kaeltripton.com` · X28 (es) · https://www.kaeltripton.com/uk-expat-pension-tax-treaty/
+- 2026-12-18 · `lexology.com` · X29 (en) · https://www.lexology.com/library/detail.aspx?g=6d09f552-2650-4f1f-a100-75c4b231d85c
+- 2026-12-18 · `sueldobrutoaneto.es` · X29 (en) · https://sueldobrutoaneto.es/base-conocimiento/sueldo-neto-comunidad-valenciana-2026
+- 2026-12-18 · `hersala.com` · X29 (en) · https://www.hersala.com/tramos-irpf-2026/comunidad-valenciana
+- 2026-12-18 · `vivendanova.com` · X29 (en) · https://vivendanova.com/retire-to-spain-costa-brava-2026/
+- 2026-12-18 · `homespain.de` · X30 (de) · https://homespain.de/faq/rentner/rentenbesteuerung-spanien-netto
