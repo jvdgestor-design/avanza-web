@@ -1,7 +1,12 @@
-# Revisión de fondo contra el BOE (desde el 25/11/2026 con el plan de Claude: Claude Code sin herramientas, secreto
-# CLAUDE_CODE_OAUTH_TOKEN; antes, créditos de API): para cada norma que la «Vigilancia
+# Revisión de fondo contra el BOE (desde el 13/12/2026, Opus por la API de Claude, secreto ANTHROPIC_API_KEY, sin
+# Claude Code, dentro del tope común en US$ de .github/motor/gasto.py): para cada norma que la «Vigilancia
 # del BOE» da por actualizada, lee los artículos citados en el consolidado vigente y pide a Claude qué
 # afirmación de las páginas ya no casa. Informe en las anotaciones de cada trabajo.
+# Gasto (14/12/2026, tras el NO APTO R1-R4): «reserva» (escribe en datos-motor, programa de main) reserva ANTES una
+# plaza por norma (lo más que puede costar una, ~1,56 US$, con el encargo recortado a 300.000 bytes) con push
+# atómico; solo se revisan las normas con plaza, las demás quedan para otro día, dichas en un aviso. «revisa» (solo
+# lee) llama dentro de su plaza; «gasto» (escribe, programa de main) cierra cada plaza con lo que pasó. Si no puede
+# cerrarlas, falla y las reservas siguen contando enteras.
 # A mano: gh workflow run boe-revision.yml --ref main -f normas="LIVA;Ley 13/1997"  (vacío = las pendientes)
 name: Revisión contra el BOE
 on:
@@ -70,42 +75,108 @@ jobs:
           if len(normas) > MAXIMO:
               print(f"::error::{len(normas)} normas: más de {MAXIMO} por ejecución (tope de gasto). Lanzar en tandas con -f normas=...")
               sys.exit(1)
+          # El tope de gasto no se mira aquí: lo aplica el trabajo «reserva», con una plaza por norma.
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("normas=" + json.dumps(normas, ensure_ascii=False) + "\n")
           EOF
-  revisa:
+  reserva:
+    # Una plaza por norma en datos-motor, con push atómico, antes de llamar. Siempre main: este trabajo escribe, así
+    # que no ejecuta nada de la referencia desde la que se lanza; no llama al modelo.
     needs: prepara
     if: needs.prepara.outputs.normas != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+    outputs:
+      lista: ${{ steps.reserva.outputs.lista }}
+      plazas: ${{ steps.reserva.outputs.plazas }}
+    steps:
+      - name: Main (el programa que reserva)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Plazas
+        id: reserva
+        env:
+          NORMAS: ${{ needs.prepara.outputs.normas }}
+        run: |
+          n=$(python3 -I -c 'import json,os; print(len(json.loads(os.environ["NORMAS"])))')
+          usd=$(python3 -I main/.github/motor/boe_revisor.py --cota)
+          python3 -I main/.github/motor/gasto.py reserva --repo main --flujo boe-revision --clase revision \
+            --usd "$usd" --n "$n" --salida "$RUNNER_TEMP/plazas.json"
+          python3 -I - "$RUNNER_TEMP/plazas.json" <<'EOF'
+          import json, os, sys
+          normas = json.loads(os.environ["NORMAS"])
+          plazas = json.load(open(sys.argv[1], encoding="utf-8"))
+          lista = [{"norma": n, "plaza": p} for n, p in zip(normas, plazas)]
+          if len(plazas) < len(normas):
+              print(f"::warning::Tope de gasto: se revisan {len(plazas)} de {len(normas)} normas; quedan para otro "
+                    "día: " + "; ".join(normas[len(plazas):]))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              f.write("lista=" + json.dumps(lista, ensure_ascii=True) + "\n")
+              f.write("plazas=" + json.dumps(plazas, ensure_ascii=True) + "\n")
+          EOF
+  revisa:
+    needs: reserva
+    if: needs.reserva.outputs.lista != '[]' && needs.reserva.outputs.lista != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        norma: ${{ fromJson(needs.prepara.outputs.normas) }}
+        item: ${{ fromJson(needs.reserva.outputs.lista) }}
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
-        env:
-          GH_TOKEN: ""
-          VERSION: "2.1.332"
-          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
-          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
-          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
-          tar xzf c.tgz package/claude && rm c.tgz
-          "$d/package/claude" --version
-          "$d/package/claude" --help > ayuda.txt
-          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
-            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
-          done
-          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Páginas contra el texto vigente
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          NORMA: ${{ matrix.norma }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AVANZA_GASTO_PLAZA: ${{ toJson(matrix.item.plaza) }}
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/boe-${{ strategy.job-index }}.json
+          NORMA: ${{ matrix.item.norma }}
         run: python3 .github/motor/boe_revisor.py --norma="$NORMA"
+      - name: Resultado para cerrar la plaza
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gasto-boe-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/gasto/
+          if-no-files-found: ignore
+          retention-days: 3
+  gasto:
+    # Cierra cada plaza en datos-motor/motor/gasto/: usada → gasto real; no usada → fuera; sin resultado o sin prueba
+    # → incierta (cuenta entera hasta conciliarla con gasto.py concilia). No llama al modelo ni ejecuta nada de los
+    # informes. Si no puede guardar, falla (R4): nada de «|| true».
+    needs: [reserva, revisa]
+    if: always() && needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+      actions: read
+    steps:
+      - name: Main (el programa que cierra)
+        # Siempre main: este trabajo escribe, así que no ejecuta el gasto.py de la referencia desde la que se lanza.
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Resultados de cada norma
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gasto-boe-*
+          path: gastos
+          merge-multiple: true
+      - name: Cerrar las plazas
+        env:
+          PLAZAS: ${{ needs.reserva.outputs.plazas }}
+        run: |
+          shopt -s nullglob
+          printf '%s' "$PLAZAS" > "$RUNNER_TEMP/plazas.json"
+          f=(gastos/*.json)
+          python3 -I main/.github/motor/gasto.py liquida --repo main --flujo boe-revision \
+            --reservas "$RUNNER_TEMP/plazas.json" --resultados "${f[@]}"

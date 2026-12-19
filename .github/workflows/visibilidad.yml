@@ -1,9 +1,12 @@
 # Motor de visibilidad (capa 2): radar de citas en IA + respuestas de foro y refuerzos de página,
-# redactados por Sonnet y revisados por Opus (puerta 5). Desde el 25/11/2026 con el plan de Claude de Jose
-# (Claude Code no interactivo, secreto CLAUDE_CODE_OAUTH_TOKEN); la API no se recarga y ANTHROPIC_API_KEY ya no se usa.
-# Escribe en la rama datos-motor, carpeta motor/visibilidad/ (INDICE.md, radar.csv, investigar.md, listo/, apartado/).
+# redactados por Sonnet y revisados por Opus (puerta 5); lo mecánico (radar, triaje del foro), Haiku.
+# Desde el 13/12/2026 por la API de Claude (secreto ANTHROPIC_API_KEY, crédito promocional mensual; sin Claude Code)
+# con el tope común en US$ de .github/motor/gasto.py: 6 US$/día entre visibilidad, revisión del motor y revisión
+# contra el BOE (desde el 80 %, solo revisión), y 185 US$ desde el día 12. Cada POST reserva antes su cota en
+# datos-motor, motor/gasto/, con push atómico (por eso este trabajo conserva las credenciales del checkout) y la
+# cierra con el usage; si no puede guardar, el motor para.
+# Escribe en la rama datos-motor, carpeta motor/visibilidad/ (INDICE.md, radar-api.csv, investigar.md, listo/, apartado/).
 # Nada sale a terceros desde aquí: lo de listo/ lo publica la pasada de Claude.
-# Tope diario en el propio script (AVANZA_TOPE_TOKENS / AVANZA_TOPE_BUSQUEDAS).
 # A mano: gh workflow run visibilidad.yml -f tarea=radar|foro|refuerzo|todo
 name: Motor de visibilidad
 on:
@@ -12,7 +15,7 @@ on:
     # (UTC+1); en verano, 9:37. Se mide una semana y Jose decide si se sube.
     - cron: "37 7 * * *"
     # Respaldo (05/12/2026): ese día GitHub no lanzó la cita de las 8:37. Esta segunda hora (10:52 en invierno,
-    # 11:52 en verano) solo trabaja si hoy no hay aún radar en radar-plan.csv; si lo hay, acaba en segundos sin
+    # 11:52 en verano) solo trabaja si hoy no hay aún radar en radar-api.csv; si lo hay, acaba en segundos sin
     # consumo. La misma comprobación vale para la de las 8:37 si GitHub la lanza tarde. A mano no se comprueba.
     - cron: "52 9 * * *"
   workflow_dispatch:
@@ -45,7 +48,7 @@ jobs:
           EVENTO: ${{ github.event_name }}
         run: |
           if [ "$EVENTO" != "schedule" ]; then echo "salta=no" >> "$GITHUB_OUTPUT"; echo "Pasada $EVENTO: trabaja"; exit 0; fi
-          if python3 .github/motor/radar_hoy.py datos/motor/visibilidad/radar-plan.csv; then
+          if python3 .github/motor/radar_hoy.py datos/motor/visibilidad/radar-api.csv; then
             echo "salta=si" >> "$GITHUB_OUTPUT"
             echo "### Motor de visibilidad: ya hay pasada correcta hoy; esta programada no hace nada" >> "$GITHUB_STEP_SUMMARY"
           else
@@ -53,29 +56,10 @@ jobs:
             [ "$rc" -eq 1 ] || echo "::warning::radar_hoy.py salió con $rc; ante la duda, trabaja"
             echo "salta=no" >> "$GITHUB_OUTPUT"
           fi
-      - name: Claude Code (versión fija, con su huella; sin guiones de instalación)
-        if: steps.hoy.outputs.salta == 'no'
-        env:
-          GH_TOKEN: ""
-          VERSION: "2.1.332"
-          SHA512: "f4JWhzwYutJIHScC7/dYOPX6s28tt7ZADhsOi8zwOHq5fFPEuUeChh2NMfinSg0GrUckYxaeebC4h0DqiKzLcw=="
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/claude-cli"; mkdir -p "$d"; cd "$d"
-          curl -sSfL --retry 3 -o c.tgz "https://registry.npmjs.org/@anthropic-ai/claude-code-linux-x64/-/claude-code-linux-x64-$VERSION.tgz"
-          [ "$(openssl dgst -sha512 -binary c.tgz | base64 -w0)" = "$SHA512" ] || { echo "::error::La huella de Claude Code no coincide"; exit 1; }
-          tar xzf c.tgz package/claude && rm c.tgz
-          "$d/package/claude" --version
-          "$d/package/claude" --help > ayuda.txt
-          for o in --restricted --permission-prompts --strict-mcp-config --tools; do
-            grep -q -- "$o" ayuda.txt || { echo "::error::Claude Code $VERSION no tiene $o"; exit 1; }
-          done
-          echo "AVANZA_CLAUDE_CLI=$d/package/claude" >> "$GITHUB_ENV"
       - name: Visibilidad
         if: steps.hoy.outputs.salta == 'no'
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          AVANZA_TOPE_TOKENS: "200000"   # tope diario de tokens (todos los modelos, también el de la búsqueda)
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # el tope en US$ va en gasto.py, no aquí
           AVANZA_AVISO_FICHERO: ${{ runner.temp }}/aviso-gasto.txt
           TAREA: ${{ github.event.inputs.tarea || 'auto' }}
           EVENTO: ${{ github.event_name }}
@@ -101,7 +85,8 @@ jobs:
               echo "Se descarta $f, que no está en la rama"; rm -f -- "$f"
             fi
           done
-          # Solo lo del motor de visibilidad (estado.json lleva el contador del tope); urgente.md y web.json, en el paso siguiente
+          # Solo lo del motor de visibilidad; urgente.md y web.json, en el paso siguiente. El gasto NO pasa por aquí:
+          # visibilidad.py lo reserva y lo cierra en origin/datos-motor llamada a llamada (gasto.Libro, push atómico).
           for d in motor/visibilidad motor/visibilidad-prueba; do [ -d "$d" ] && git add -A "$d"; done; true
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -qm "visibilidad: $(date -u +%Y-%m-%dT%H:%MZ)"
@@ -111,7 +96,7 @@ jobs:
             git pull -q --rebase origin datos-motor || { git rebase --abort; exit 1; }
             git push -q origin datos-motor && exit 0
           done
-          echo "::error::No se pudo guardar en datos-motor: el gasto de hoy no queda anotado"
+          echo "::error::No se pudo guardar en datos-motor lo producido por el motor de visibilidad"
           exit 1
       - name: Aviso de gasto
         # Mejor esfuerzo: vigia.yml reescribe urgente.md y web.json cada hora; si choca, se parte de la versión remota
@@ -132,5 +117,5 @@ jobs:
             git push -q origin datos-motor && exit 0
             sleep $((i * 5))
           done
-          echo "::warning::Aviso de gasto no guardado en datos-motor (el tope reducido sí se aplicó)"
+          echo "::warning::Aviso de gasto no guardado en datos-motor (el tope sí se aplicó)"
           exit 0

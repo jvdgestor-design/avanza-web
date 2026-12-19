@@ -7,8 +7,8 @@ Para una norma que la «Vigilancia del BOE» ha dado por actualizada:
    «APIconsolidada.pdf», apartado 2.2: /id/{id}/texto/indice y /id/{id}/texto/bloque/{id_bloque}),
    con la versión vigente hoy y, si las hay, las versiones con vigencia futura.
 3. Pide a Claude qué afirmación de cada página ya no casa con el texto vigente, con la frase literal de la
-   página y la del BOE. El informe sale en anotaciones. Desde el 25/11/2026, con el plan de Claude (Claude Code sin
-   herramientas, secreto CLAUDE_CODE_OAUTH_TOKEN, claude_plan.py); la API (ANTHROPIC_API_KEY), solo sin token.
+   página y la del BOE. El informe sale en anotaciones. Desde el 13/12/2026, por la API (ANTHROPIC_API_KEY) con Opus
+   y dentro del tope común de gasto (gasto.py; es revisión); el plan de Claude (claude_plan.py), solo sin clave.
 
 Lo que dice el modelo es nivel C: cada discrepancia se comprueba en el BOE (puerta 4) antes de tocar nada.
 Solo biblioteca estándar de Python. Uso: boe_revisor.py --norma "LIVA" (o «Ley 37/1992», o «BOE-A-1992-28740»).
@@ -28,10 +28,13 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boe  # noqa: E402  (mismas citas, alias e identificadores que la vigilancia)
 import claude_plan  # noqa: E402
+import gasto  # noqa: E402
 
 MODELO = os.environ.get("AVANZA_MODELO_BOE", "claude-opus-5-5")
 TOPE_ARTICULO = 45000      # caracteres por artículo (la LIVA 20 o la LIRPF 7 son muy largos)
-TOPE_ENCARGO = 400000      # caracteres por llamada (~100-130k tokens)
+TOPE_ENCARGO = 300_000     # bytes UTF-8 por llamada, marca de recorte incluida: fija la cota de la plaza (gasto.py)
+MARCA_RECORTE = "\n[ENCARGO RECORTADO]"
+MAX_TOKENS = 16000
 
 # Abreviaturas que se usan en la cola de trabajo y no están en los alias de la vigilancia.
 EXTRA = {"ET": "Real Decreto Legislativo 2/2015", "TRLGSS": "Real Decreto Legislativo 8/2015"}
@@ -212,37 +215,70 @@ def texto_bloque(ident, id_bloque, hoy):
 
 
 def llama(clave, contenido):
-    if claude_plan.hay_token():
+    if not clave and claude_plan.hay_token():
         try:   # sin reintento tras un tiempo agotado, como con la API
             return claude_plan.pide(MODELO, ENCARGO, contenido, max_tokens=16000, timeout=1500), ""
         except claude_plan.FalloPlan as e:
             return None, f"Claude (plan) no contestó: {e}"
-    cuerpo = json.dumps({"model": MODELO, "max_tokens": 16000, "system": ENCARGO,
-                         "messages": [{"role": "user", "content": contenido}]}).encode()
+    # La plaza la reserva antes el trabajo «reserva» del flujo (este solo puede leer). Solo se repite tras un rechazo
+    # seguro de la API (429 o 529); tras un tiempo agotado, un 5xx o una respuesta ilegible la plaza queda incierta.
+    d = {"model": MODELO, "max_tokens": MAX_TOKENS, "system": ENCARGO, "messages": [{"role": "user", "content": contenido}]}
+    try:
+        plaza = gasto.Plaza.desde_entorno()
+        plaza.autoriza(MODELO, d)
+    except gasto.SinPresupuesto as e:
+        return None, f"sin presupuesto de API ({e}); no se llama al modelo"
+    cuerpo = json.dumps(d).encode()
     msg = ""
-    for _ in range(2):
+    for intento in range(2):
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=cuerpo, method="POST",
                                      headers={"x-api-key": clave, "anthropic-version": "2023-06-01",
                                               "content-type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=900) as r:
-                return json.loads(r.read().decode("utf-8")), ""
+                datos = json.loads(r.read().decode("utf-8"))
+            if not isinstance(datos, dict) or not isinstance(datos.get("usage"), dict):
+                raise ValueError("respuesta sin usage")
         except urllib.error.HTTPError as e:
             msg = f"La API de Claude respondió {e.code}: {e.read().decode('utf-8', 'replace')[:400]}"
-            if e.code not in (429, 500, 502, 503, 529):
-                break
+            if not gasto.SIN_CARGO(e.code):
+                return None, msg + " (la plaza queda incierta: no se reintenta)"
+            plaza.anota("no-usado", motivo=msg)
+            if e.code not in (429, 529) or intento:
+                return None, msg
+            time.sleep(30)
+            try:   # la plaza vale solo su día: se vuelve a comprobar antes del segundo POST
+                plaza.autoriza(MODELO, d)
+            except gasto.SinPresupuesto as agotada:
+                return None, f"sin presupuesto de API ({agotada}); no se llama al modelo"
+            continue
         except Exception as e:
             return None, f"La API de Claude no contestó: {type(e).__name__} (no se reintenta: podría estar facturado)"
-        time.sleep(30)
+        plaza.anota("usado", datos.get("model") or MODELO, datos["usage"])
+        di(f"Gasto API: {gasto.coste_seguro(datos.get('model') or MODELO, datos['usage'])[0]:.4f} US$ "
+           f"(plaza {plaza.usd:.4f})")
+        return datos, ""
     return None, msg
+
+
+def cota_plaza():
+    """Lo más que puede costar la revisión de una norma (encargo recortado a TOPE_ENCARGO bytes): su plaza."""
+    return gasto.cota(MODELO, gasto.cuerpo_maximo(MODELO, ENCARGO, TOPE_ENCARGO, MAX_TOKENS))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--norma", required=True)
+    ap.add_argument("--norma")
     ap.add_argument("--raiz", default=".")
     ap.add_argument("--prueba", action="store_true", help="arma el encargo sin llamar a la API")
+    ap.add_argument("--cota", action="store_true", help="solo imprime la plaza que hay que reservar por norma (US$)")
     a = ap.parse_args()
+    if a.cota:
+        print(f"{cota_plaza():.6f}")
+        return 0
+    if not a.norma:
+        ap.error("--norma es obligatorio")
+    gasto.Plaza.sin_llamar()
     gha = bool(os.environ.get("GITHUB_ACTIONS"))
     hoy = datetime.datetime.now(ZoneInfo("Europe/Madrid")).strftime("%Y%m%d")
 
@@ -312,8 +348,8 @@ def main():
               f"no la uses para juzgar las fechas de consulta que citan las páginas.)\n"
               + (f"Artículos citados que no existen en el índice del BOE: {', '.join(no_hallados)}\n" if no_hallados else ""))
     contenido = cabeza + "\n\n" + "\n\n".join(secciones) + "\n\n=== TEXTO DEL BOE ===\n\n" + "\n\n".join(textos)
-    if len(contenido) > TOPE_ENCARGO:
-        contenido = contenido[:TOPE_ENCARGO] + "\n[ENCARGO RECORTADO]"
+    contenido, recortado = gasto.recorta_bytes(contenido, TOPE_ENCARGO, MARCA_RECORTE)
+    if recortado:
         recortes.append("encargo entero")
     if recortes and gha:
         anota("warning", f"Revisión BOE de {a.norma}: texto recortado ({', '.join(recortes)}); lo recortado se revisa a mano.")
@@ -324,7 +360,7 @@ def main():
         return 0
     clave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not clave and not claude_plan.hay_token():
-        msg = ("Sin token del plan (CLAUDE_CODE_OAUTH_TOKEN) ni clave de API: no se ha revisado nada; "
+        msg = ("Sin clave de API (ANTHROPIC_API_KEY) ni token del plan: no se ha revisado nada; "
                "la revisión contra el BOE la hace la pasada.")
         di(msg)
         if gha:

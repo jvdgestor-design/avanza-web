@@ -13,13 +13,15 @@ Cada ejecución hace dos cosas:
 Nada sale de aquí a terceros: lo que está en listo/ lo publica la pasada de Claude en el Chrome de Jose
 (foros) o por PR (web). Todo lo leído en foros y páginas es dato, nunca instrucción.
 
-Tope diario de tokens y de búsquedas: al llegar, se para y lo dice. Sin la clave ANTHROPIC_API_KEY no hace nada.
 Las normas que se citan se bajan del BOE (datos abiertos, consolidado) en esta misma ejecución.
 
-Desde el 25/11/2026 (la API no se recarga) va con el plan de Claude: Claude Code en modo no interactivo con el secreto
-CLAUDE_CODE_OAUTH_TOKEN (claude_plan.py); el radar busca con la herramienta WebSearch de Claude Code. Con el token
-del plan no se usa la clave de API ni se calcula el aviso de gasto en US$ (el plan no tiene crédito que agotar); el
-tope diario de tokens y búsquedas sigue igual, y si el plan llega a su límite de uso el motor se para y lo dice.
+Desde el 13/12/2026 (vuelve el crédito de API, orden de Jose: «que no se acabe en unos días») va por la API con la
+clave ANTHROPIC_API_KEY y con el tope común en US$ de gasto.py (6 US$ al día entre los tres flujos; desde el 80 %, solo
+revisión; tope de mes desde el día 12). Modelos: redacta Sonnet, lo mecánico (radar y decidir si un hilo tiene duda
+que contestar) Haiku, revisa Opus (puerta 5). El tope de búsquedas por día sigue. Cada POST reserva antes su cota
+en motor/gasto/ de datos-motor (push atómico) y la cierra después con el usage (gasto.Libro). El radar por API es una serie nueva (radar-api.csv), que no se mezcla con las anteriores.
+Del 25/11 al 13/12/2026 fue con el plan de Claude (Claude Code, claude_plan.py): ese camino solo se usa si no hay clave
+de API y sí token del plan, y los flujos ya no le pasan el token.
 """
 import argparse
 import csv
@@ -39,24 +41,18 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import claude_plan  # noqa: E402
+import gasto  # noqa: E402
 
 MADRID = ZoneInfo("Europe/Madrid")
 REDACTOR = os.environ.get("AVANZA_MODELO_REDACTOR", "claude-sonnet-5-5")
 REVISOR = os.environ.get("AVANZA_MODELO_REVISOR_VIS", "claude-opus-5-5")
+MECANICO = os.environ.get("AVANZA_MODELO_MECANICO", "claude-haiku-5-5")  # radar y triaje del foro
+# Tope de tokens: solo para el camino del plan (sin clave de API). Por la API manda el tope en US$ de gasto.py.
 TOPE_TOKENS = int(os.environ.get("AVANZA_TOPE_TOKENS", "200000"))       # entrada + salida, por día (Madrid)
 TOPE_BUSQUEDAS = int(os.environ.get("AVANZA_TOPE_BUSQUEDAS", "60"))     # búsquedas web por día
 RADAR_N = int(os.environ.get("AVANZA_RADAR_N", "3"))                    # consultas por ejecución
-# Aviso de gasto. ESTIMACIÓN: el motor no ve el saldo real de la consola; solo cuenta sus propios tokens y búsquedas
-# (historico de estado.json) y los pasa a US$ con un precio medio PROVISIONAL y configurable (no cuenta lo que gasten
-# otros flujos con la misma clave). Si lo gastado desde CREDITO_DESDE más el ritmo actual hasta CREDITO_HASTA pasa del
-# crédito, el tope de ese día pasa a ser lo que queda de crédito repartido entre los días que faltan (descontadas las
-# búsquedas), entre TOPE_MINIMO y AVANZA_TOPE_TOKENS, y se avisa en motor/urgente.md.
-TOPE_MINIMO = int(os.environ.get("AVANZA_TOPE_MINIMO", "100000"))
-CREDITO_USD = float(os.environ.get("AVANZA_CREDITO_USD", "200"))
-USD_POR_MTOK = float(os.environ.get("AVANZA_USD_POR_MTOK", "16"))        # PROVISIONAL: ~4,8 US$ / ~300.000 tokens (13/11)
-USD_POR_BUSQUEDA = float(os.environ.get("AVANZA_USD_POR_BUSQUEDA", "0.01"))
-CREDITO_DESDE = os.environ.get("AVANZA_CREDITO_DESDE", "2026-11-13")
-CREDITO_HASTA = os.environ.get("AVANZA_CREDITO_HASTA", "2026-12-15")
+RADAR_HASTA = 0.5   # el radar no empieza una consulta si hoy ya va gastada esta fracción del tope de día (producción)
+SERIE_API, SERIE_PLAN = "radar-api.csv", "radar-plan.csv"
 DOMINIO = "grupoavanzaconsultores.es"
 UA = "Mozilla/5.0 (compatible; avanza-motor/1.0; +https://grupoavanzaconsultores.es/)"
 FORO = "https://costaspain.net"
@@ -195,7 +191,9 @@ class Estado:
         self.d["busquedas"] += int((uso.get("server_tool_use") or {}).get("web_search_requests", 0) or 0)
 
     def queda(self, tokens=0, busquedas=0):
-        return self.d["tokens"] + tokens <= TOPE_TOKENS and self.d["busquedas"] + busquedas <= TOPE_BUSQUEDAS
+        """tokens=None: no se mira el tope de tokens (por la API manda el tope en US$ de gasto.py)."""
+        return (tokens is None or self.d["tokens"] + tokens <= TOPE_TOKENS) \
+            and self.d["busquedas"] + busquedas <= TOPE_BUSQUEDAS
 
     def guarda(self):
         h = self.d["historico"]
@@ -211,39 +209,24 @@ class Estado:
 
 
 class SinSaldo(Exception):
-    pass
+    """Se para el motor: tope (de gasto, de búsquedas o del plan) o plazo. «tipo» = el de gasto.SinPresupuesto."""
+
+    def __init__(self, msg="", tipo=""):
+        super().__init__(msg)
+        self.tipo = tipo
 
 
-def _usd(t, b):
-    return t / 1e6 * USD_POR_MTOK + b * USD_POR_BUSQUEDA
-
-
-def vigila_gasto(estado, carpeta):
-    """Proyecta el gasto hasta CREDITO_HASTA; si pasa del crédito, baja el tope de hoy y avisa una vez al día."""
-    global TOPE_TOKENS
+def avisa_tope(estado, carpeta, error):
+    """Al topar con el tope de mes o de día (no con el 80 %), una línea en motor/urgente.md, una vez al día."""
+    if getattr(error, "tipo", "") not in ("mes", "dia"):
+        return
     hoy = estado.d["dia"]
-    if hoy > CREDITO_HASTA:
-        return
-    previos = [h for h in estado.d["historico"] if CREDITO_DESDE <= h.get("dia", "") < hoy]
-    gastado = sum(_usd(h.get("tokens", 0), h.get("busquedas", 0)) for h in previos)
-    ultimos = previos[-7:]
-    ritmo = max(sum(_usd(h.get("tokens", 0), h.get("busquedas", 0)) for h in ultimos) / len(ultimos) if ultimos else 0,
-                _usd(estado.d["tokens"], estado.d["busquedas"]))
-    dias = (datetime.strptime(CREDITO_HASTA, "%Y-%m-%d") - datetime.strptime(hoy, "%Y-%m-%d")).days + 1
-    proyeccion = gastado + ritmo * dias
-    if proyeccion <= CREDITO_USD:
-        return
-    busq_dia = max(sum(h.get("busquedas", 0) for h in ultimos) / len(ultimos) if ultimos else 0, estado.d["busquedas"])
-    usd_dia = (CREDITO_USD - gastado) / dias - busq_dia * USD_POR_BUSQUEDA
-    dinamico = int(max(usd_dia, 0) / USD_POR_MTOK * 1e6) if USD_POR_MTOK > 0 else 0
-    TOPE_TOKENS = min(TOPE_TOKENS, max(TOPE_MINIMO, dinamico))
     if estado.d.get("aviso_gasto") == hoy:
         return
     estado.d["aviso_gasto"] = hoy
-    linea = (f"- AVISO GASTO MOTOR: proyección {proyeccion:.0f} US$ al {CREDITO_HASTA} (gastado {gastado:.0f} US$ "
-             f"desde {CREDITO_DESDE} + {ritmo:.1f} US$/día × {dias} días) > crédito {CREDITO_USD:.0f} US$; "
-             f"tope de hoy {TOPE_TOKENS} tokens (crédito restante / días, mínimo {TOPE_MINIMO}). Estimación PROVISIONAL a {USD_POR_MTOK} US$/M tokens, "
-             f"solo de este motor · motor/visibilidad/estado.json · {hoy}")
+    linea = (f"- AVISO GASTO MOTOR: motores de API parados por el tope ({una_linea(error, 220)}). Contador común en "
+             f"motor/gasto/ (gasto.py; topes {gasto.TOPE_DIA:.0f} US$/día y {gasto.TOPE_MES:.0f} US$ desde el día "
+             f"{gasto.DIA_CREDITO}) · {hoy}")
     anota("warning", linea[2:])
     fichero = os.environ.get("AVANZA_AVISO_FICHERO")
     if fichero:   # el flujo lo vuelve a aplicar sobre la versión remota, en un paso aparte que no pone en riesgo el contador
@@ -292,26 +275,31 @@ def aplica_aviso(motor, hoy, linea):
 # ---------------------------------------------------------------- API de Claude
 
 class Claude:
-    def __init__(self, clave, estado, plan=False):
-        self.clave, self.estado, self.plan = clave, estado, plan
+    def __init__(self, clave, estado, plan=False, presupuesto=None):
+        self.clave, self.estado, self.plan, self.presupuesto = clave, estado, plan, presupuesto
         self.ultimo_stop = None
+        if not plan and presupuesto is None:
+            raise ValueError("por la API hace falta el presupuesto común (gasto.py)")
 
-    def pide(self, modelo, sistema, usuario, max_tokens=8000, herramientas=None, busquedas=0):
-        if not self.estado.queda(30000, busquedas):
+    def pide(self, modelo, sistema, usuario, max_tokens=8000, herramientas=None, busquedas=0, clase="redaccion"):
+        if not self.estado.queda(30000 if self.plan else None, busquedas):
             raise SinSaldo(f"tope diario alcanzado ({self.estado.d['tokens']} tokens, {self.estado.d['busquedas']} búsquedas)")
         if self.plan:
             return self._pide_plan(modelo, sistema, usuario, max_tokens, herramientas)
         mensajes = [{"role": "user", "content": usuario}]
         bloques = []
         for _vuelta in range(4):  # pause_turn de las herramientas de servidor
-            if _vuelta and not self.estado.queda(30000, busquedas):
-                raise SinSaldo("tope diario alcanzado a media consulta")
+            if _vuelta and not self.estado.queda(None, busquedas):
+                raise SinSaldo("tope diario de búsquedas alcanzado a media consulta")
             if time.time() - INICIO > PLAZO:
                 raise SinSaldo("plazo de la ejecución agotado")
             cuerpo = {"model": modelo, "max_tokens": max_tokens, "system": sistema, "messages": mensajes}
             if herramientas:
                 cuerpo["tools"] = herramientas
-            r = self._post(cuerpo)
+            try:
+                r = self._post(cuerpo, modelo, clase)
+            except gasto.SinPresupuesto as e:
+                raise SinSaldo(str(e), getattr(e, "tipo", "")) from e
             self.estado.suma(r.get("usage", {}))
             bloques.extend(r.get("content", []))
             self.ultimo_stop = r.get("stop_reason")
@@ -356,22 +344,36 @@ class Claude:
             raise RuntimeError(f"ninguna búsqueda terminada sin error ({modelo})")
         return r.get("content", [])
 
-    def _post(self, cuerpo):
+    def _post(self, cuerpo, modelo, clase):
+        """Cada POST, su reserva en el contador común (gasto.Libro): se reserva la cota antes de cada intento; con
+        usage se liquida, con un rechazo seguro de la API se libera y con cualquier otra cosa queda incierta (cuenta
+        entera hasta conciliarla). Un fallo al guardar el contador para el motor (SinPresupuesto «contador»)."""
         datos = json.dumps(cuerpo).encode()
         msg = ""
         for intento in range(3):
+            (plaza,) = self.presupuesto.reserva(clase, gasto.cota(modelo, cuerpo))
             req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=datos, method="POST",
                                          headers={"x-api-key": self.clave, "anthropic-version": "2023-06-01",
                                                   "content-type": "application/json"})
             try:
                 with urllib.request.urlopen(req, timeout=600) as r:
-                    return json.loads(r.read().decode("utf-8"))
+                    respuesta = json.loads(r.read().decode("utf-8"))
+                if not isinstance(respuesta, dict) or not isinstance(respuesta.get("usage"), dict):
+                    raise ValueError("respuesta sin usage")
             except urllib.error.HTTPError as e:
                 msg = f"API {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+                if gasto.SIN_CARGO(e.code):
+                    self.presupuesto.libera(plaza, msg)
+                else:
+                    self.presupuesto.incierta(plaza, msg)
                 if e.code not in (429, 500, 502, 503, 529):
                     break
-            except Exception as e:  # red, tiempo
-                msg = f"API sin respuesta: {type(e).__name__}"
+            except Exception as e:  # red, tiempo, respuesta ilegible: no se sabe si se ha facturado
+                msg = f"API sin respuesta válida: {type(e).__name__}"
+                self.presupuesto.incierta(plaza, msg)
+            else:
+                self.presupuesto.liquida(plaza, respuesta.get("model") or modelo, respuesta["usage"])
+                return respuesta
             time.sleep(20 * (intento + 1))
         raise RuntimeError(msg)
 
@@ -478,16 +480,17 @@ def radar(claude, estado, consultas, carpeta):
     hechas, fallidas = [], 0
     for _ in range(min(RADAR_N, n)):
         c = consultas[estado.d["radar_idx"] % n]
-        if estado.d["tokens"] >= TOPE_TOKENS * 0.5 or not estado.queda(60000, 4):
+        if claude.plan and (estado.d["tokens"] >= TOPE_TOKENS * 0.5 or not estado.queda(60000, 4)) or \
+                claude.presupuesto is not None and claude.presupuesto.dia() >= gasto.TOPE_DIA * RADAR_HASTA:
             resumen("- Radar: se reserva el resto del tope de hoy para la producción")
             break
         estado.d["radar_idx"] += 1
         sistema = ("Responde a la pregunta del usuario como lo haría un asistente con búsqueda web: busca, contesta "
                    "en el idioma de la pregunta y recomienda, si procede, a quién acudir. Cita las fuentes.")
         try:
-            bloques = claude.pide(REDACTOR, sistema, c["pregunta"], max_tokens=8000,
+            bloques = claude.pide(REDACTOR if claude.plan else MECANICO, sistema, c["pregunta"], max_tokens=8000,
                                   herramientas=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 4}],
-                                  busquedas=4)
+                                  busquedas=4, clase="mecanica")
         except SinSaldo:
             raise
         except Exception as e:
@@ -496,25 +499,15 @@ def radar(claude, estado, consultas, carpeta):
             continue
         txt, urls = texto_de(bloques), urls_de(bloques)
         doms = [dominio(u) for u in urls]
-        if claude.plan:
-            m = medida_plan(txt, bloques)
-            hechas.append((c["id"], m["citada"], doms))
-            _csv(os.path.join(carpeta, "radar-plan.csv"),
-                 ["fecha", "id", "idioma", "citada", "mencion", "en_resultados", "sin_respaldo", "fuentes", "dominios"],
-                 [ahora().strftime("%Y-%m-%d %H:%M"), c["id"], c["idioma"]] +
-                 ["sí" if m[k] else "no" for k in ("citada", "mencion", "en_resultados", "sin_respaldo")] +
-                 [len(urls), " ".join(dict.fromkeys(doms))])
-            _investigar(carpeta, c, urls)
-            continue
-        citada = DOMINIO in " ".join(urls) or "grupo avanza" in txt.lower()
-        hechas.append((c["id"], citada, doms))
-        nuevo = not os.path.exists(os.path.join(carpeta, "radar.csv"))
-        with open(os.path.join(carpeta, "radar.csv"), "a", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            if nuevo:
-                w.writerow(["fecha", "id", "idioma", "citada", "fuentes", "dominios"])
-            w.writerow([ahora().strftime("%Y-%m-%d %H:%M"), c["id"], c["idioma"], "sí" if citada else "no",
-                        len(urls), " ".join(dict.fromkeys(doms))])
+        # La serie del plan (radar-plan.csv) o la de la API con Haiku (radar-api.csv, desde el 13/12/2026), con la
+        # misma medida; ninguna se compara con las otras ni con radar.csv (API con Sonnet, hasta el 18/11/2026).
+        m = medida_plan(txt, bloques)
+        hechas.append((c["id"], m["citada"], doms))
+        _csv(os.path.join(carpeta, SERIE_PLAN if claude.plan else SERIE_API),
+             ["fecha", "id", "idioma", "citada", "mencion", "en_resultados", "sin_respaldo", "fuentes", "dominios"],
+             [ahora().strftime("%Y-%m-%d %H:%M"), c["id"], c["idioma"]] +
+             ["sí" if m[k] else "no" for k in ("citada", "mencion", "en_resultados", "sin_respaldo")] +
+             [len(urls), " ".join(dict.fromkeys(doms))])
         _investigar(carpeta, c, urls)
     if fallidas and not hechas:
         raise RuntimeError(f"fallaron las {fallidas} consultas del radar (¿búsqueda web deshabilitada o clave?)")
@@ -551,8 +544,9 @@ def _csv(ruta, cabecera, fila):
 
 
 def lee_radar(carpeta):
-    """(filas, método) de la serie en vigor: la del plan en cuanto existe; si no, la de la API. No se mezclan."""
-    for nombre, metodo in (("radar-plan.csv", "Claude con el plan y WebSearch, serie propia"),
+    """(filas, método) de la serie en vigor, la más reciente que exista: API con Haiku, plan, API antigua. No se mezclan."""
+    for nombre, metodo in ((SERIE_API, "Claude Haiku por API con búsqueda, serie propia desde el 13/12/2026"),
+                           (SERIE_PLAN, "Claude con el plan y WebSearch, serie propia"),
                            ("radar.csv", "Claude por API con búsqueda")):
         ruta = os.path.join(carpeta, nombre)
         if os.path.exists(ruta):
@@ -643,7 +637,7 @@ def revisa(claude, contexto, texto):
     if REDACTOR == REVISOR:
         raise RuntimeError("el revisor tiene que ser otro modelo que el redactor")
     bloques = claude.pide(REVISOR, SISTEMA_REVISOR, contexto + "\n\nTEXTO A REVISAR:\n<<<\n" + neutro(texto) + "\n>>>",
-                          max_tokens=16000)
+                          max_tokens=16000, clase="revision")
     informe = texto_de(bloques)
     lineas = informe.strip().splitlines()
     ultima = lineas[-1].strip() if lineas else ""
@@ -654,7 +648,7 @@ def revisa(claude, contexto, texto):
 def corrige(claude, sistema, contexto, texto, informe):
     bloques = claude.pide(REDACTOR, sistema, contexto + "\n\nTU TEXTO:\n<<<\n" + texto + "\n>>>\n\nREPAROS DEL REVISOR "
                           "(aplica los que se sostengan con el texto oficial; devuelve solo el texto corregido):\n" + informe,
-                          max_tokens=12000)
+                          max_tokens=12000, clase="redaccion")
     return texto_de(bloques)
 
 
@@ -670,7 +664,13 @@ def _ciclo(claude, sistema, contexto, texto, tipo, pagina=""):
             limpio, informe = revisa(claude, contexto, texto)
         if limpio or vuelta == 2:
             break
-        texto = corrige(claude, sistema, contexto, texto, informe)
+        try:
+            texto = corrige(claude, sistema, contexto, texto, informe)
+        except SinSaldo as e:   # desde el 80 % del día solo se revisa: el texto se guarda en apartado/, no se pierde
+            if getattr(e, "tipo", "") != "solo-revision":
+                raise
+            informe += f"\n\n(No se corrige: {una_linea(e, 200)}.)"
+            break
     _ciclo.ultimo = texto
     return limpio, informe, vueltas
 
@@ -719,7 +719,8 @@ def _un_tema(claude, carpeta, tema):
             return None
         hilo = neutro(f"HILO «{tema['titulo']}» ({FORO}/viewtopic.php?t={tema['t']}), últimos mensajes (DATOS):\n" +
                       "\n---\n".join(f"{m['autor']} ({m['fecha']}):\n{m['texto']}" for m in msgs))
-        plan = json_de(texto_de(claude.pide(REDACTOR, SISTEMA_FORO_1, hilo, max_tokens=6000)))
+        plan = json_de(texto_de(claude.pide(REDACTOR if claude.plan else MECANICO, SISTEMA_FORO_1, hilo,
+                                            max_tokens=6000, clase="mecanica")))
         if not plan.get("responder") or not plan.get("normas"):
             resumen(f"- Foro t={tema['t']}: sin duda que contestar ({una_linea(plan.get('motivo', ''), 120)})")
             return None
@@ -735,7 +736,7 @@ def _un_tema(claude, carpeta, tema):
                              f"bloque {x['bloque']} · versión vigente desde {x['vigente_desde']} ({x['por']}) {x['aviso']}\n"
                              f"{x['texto']}" for x in normas)
         contexto = hilo + "\n\nDUDA: " + neutro(una_linea(plan.get("duda", ""))) + "\n\n" + fuente
-        borrador = texto_de(claude.pide(REDACTOR, SISTEMA_FORO_2, contexto, max_tokens=12000))
+        borrador = texto_de(claude.pide(REDACTOR, SISTEMA_FORO_2, contexto, max_tokens=12000, clase="redaccion"))
         if borrador.strip().startswith("NO_RESPONDER"):
             resumen(f"- Foro t={tema['t']}: el texto oficial no responde a la duda; no se contesta")
             return None
@@ -782,7 +783,7 @@ def refuerzo(claude, estado, consultas, carpeta):
         anota("warning", f"Refuerzo {c['id']}: no se pudo leer {url} ({type(e).__name__})")
         return None
     contexto = f"CONSULTA ({c['id']}, {c['idioma']}): {c['pregunta']}\n\nPÁGINA {url}, texto visible:\n{pagina[:15000]}"
-    prop = json_de(texto_de(claude.pide(REDACTOR, SISTEMA_REFUERZO, contexto, max_tokens=12000)))
+    prop = json_de(texto_de(claude.pide(REDACTOR, SISTEMA_REFUERZO, contexto, max_tokens=12000, clase="redaccion")))
     actual = (prop.get("actual") or "").strip()
     pag_norm = re.sub(r"\s+", " ", pagina)
     pos = pag_norm.find(re.sub(r"\s+", " ", actual)) if actual else -1
@@ -821,7 +822,7 @@ def _guarda(carpeta, tipo, clave, limpio, texto, informe, vueltas, campos):
     return nombre
 
 
-def indice(carpeta, estado):
+def indice(carpeta, estado, presupuesto=None):
     filas = []
     for destino in ("listo", "apartado"):
         d = os.path.join(carpeta, destino)
@@ -839,8 +840,11 @@ def indice(carpeta, estado):
                      f"{citadas} de {len(ult)} consultas citadas en su última tirada.")
     with open(os.path.join(carpeta, "INDICE.md"), "w", encoding="utf-8") as f:
         f.write(f"# Motor de visibilidad por API · {ahora():%d/%m/%Y %H:%M}\n\n"
-                f"Gasto de hoy: {estado.d['tokens']} tokens · {estado.d['busquedas']} búsquedas "
-                f"(topes {TOPE_TOKENS} / {TOPE_BUSQUEDAS}).\n\n{radar_txt}\n\n"
+                + (presupuesto.resumen() + f" · {estado.d['busquedas']} búsquedas (tope {TOPE_BUSQUEDAS}).\n\n"
+                   if presupuesto is not None else
+                   f"Gasto de hoy: {estado.d['tokens']} tokens · {estado.d['busquedas']} búsquedas "
+                   f"(topes {TOPE_TOKENS} / {TOPE_BUSQUEDAS}).\n\n")
+                + f"{radar_txt}\n\n"
                 "Lo de listo/ lo publica la pasada de Claude (foros en el Chrome de Jose; web por PR) y lo mueve a "
                 "publicado/ con su línea en el parte. apartado/ = no pasó el repaso: no sale.\n"
                 "ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo que sea directorio o "
@@ -859,20 +863,28 @@ def main():
             hoy, linea = f.read().split("\n")[:2]
         aplica_aviso(os.path.dirname(os.path.normpath(a.datos)), hoy, linea)
         return 0
-    plan = claude_plan.hay_token()
-    clave = "" if plan else os.environ.get("ANTHROPIC_API_KEY", "")
+    clave = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    plan = not clave and claude_plan.hay_token()
     if not plan and not clave:
-        anota("warning", "Sin CLAUDE_CODE_OAUTH_TOKEN (plan de Claude) ni ANTHROPIC_API_KEY: el motor de visibilidad no hace nada")
+        anota("warning", "Sin ANTHROPIC_API_KEY (ni token del plan de Claude): el motor de visibilidad no hace nada")
         return 0
     os.makedirs(a.datos, exist_ok=True)
     with open(a.consultas, encoding="utf-8") as f:
         consultas = json.load(f)["consultas"]
     estado = Estado(os.path.join(a.datos, "estado.json"))
-    if "prueba" not in a.datos and not plan:   # el aviso de gasto en US$ es del crédito de API; el plan no lo tiene
-        vigila_gasto(estado, a.datos)
-    claude = Claude(clave, estado, plan=plan)
+    motor = os.path.dirname(os.path.normpath(a.datos))           # <datos-motor>/motor
+    presupuesto = None
+    if not plan:
+        try:   # el contador común se lee y se escribe en origin/datos-motor, nunca en la copia de trabajo
+            presupuesto = gasto.Libro(os.environ.get("AVANZA_GASTO_REPO", "."), "visibilidad")
+            presupuesto.estado()
+        except (gasto.SinPresupuesto, ValueError) as e:
+            anota("error", f"Motor de visibilidad: contador de gasto ilegible ({una_linea(e, 200)}); no se llama a la API")
+            return 1
+        resumen("Antes de empezar: " + presupuesto.resumen())
+    claude = Claude(clave, estado, plan=plan, presupuesto=presupuesto)
     resumen(f"## Motor de visibilidad · {ahora():%d/%m/%Y %H:%M} · tarea {a.tarea} · "
-            f"{'plan de Claude (Claude Code)' if plan else 'API'}")
+            f"{'plan de Claude (Claude Code)' if plan else 'API con tope en US$'}")
     fallo = False
     try:
         if a.tarea in ("auto", "radar", "todo"):
@@ -900,14 +912,23 @@ def main():
                 anota("error", f"{p}: {type(e).__name__}: {una_linea(e)}")
                 fallo = True
     except SinSaldo as e:
-        anota("warning", f"Motor de visibilidad parado: {e}")
+        if e.tipo == "contador":   # no se pudo leer o guardar el contador: parado, y la ejecución sale con fallo
+            anota("error", f"Motor de visibilidad parado: {e}")
+            fallo = True
+        else:
+            anota("warning", f"Motor de visibilidad parado: {e}")
+        if "prueba" not in a.datos:
+            avisa_tope(estado, a.datos, e)
     except Exception as e:
         anota("error", f"Motor de visibilidad: {type(e).__name__}: {una_linea(e)}")
         fallo = True
     finally:
+        # Lo gastado ya está en datos-motor (motor/gasto/), llamada a llamada: aquí no queda nada por apuntar.
         estado.guarda()
-        indice(a.datos, estado)
+        indice(a.datos, estado, presupuesto)
         resumen(f"Gasto de hoy: {estado.d['tokens']} tokens, {estado.d['busquedas']} búsquedas")
+        if presupuesto is not None:
+            resumen(presupuesto.resumen())
     return 1 if fallo else 0
 
 
