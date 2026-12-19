@@ -107,6 +107,23 @@
   // Quien llega por el enlace de Compare Expat Money encuentra marcada esa opción; puede cambiarla.
   try {
     var qp = new URLSearchParams(window.location.search);
+    var pagina = qp.get('pagina');
+    var aide = document.getElementById('f-caso-aide');
+    var message = '';
+    if (pagina === 'fr-modele-210-non-residents.html') {
+      message = 'Indiquez votre pays de résidence et l’année concernée. Le logement était-il loué, à votre disposition ou vendu au cours de cette année ?';
+    } else if (pagina === 'fr-service-creation-sl-espagne.html' || pagina === 'fr-creer-sl-espagne-etranger.html') {
+      message = 'Quelle activité envisagez-vous et dans quel pays résidez-vous ? Si vous le savez déjà, précisez le nombre d’associés et la date de début souhaitée.';
+    } else if (pagina === 'fr-teletravail-espagne-employeur-etranger.html') {
+      message = 'Indiquez l’année concernée, le pays où est établi votre employeur et votre date d’arrivée en Espagne.';
+    }
+    if (message) {
+      var caso = document.getElementById('f-caso');
+      aide.textContent = message;
+      aide.hidden = false;
+      caso.setAttribute('aria-describedby', 'f-caso-aide');
+      caso.removeAttribute('placeholder');
+    }
     if (qp.get('origen') !== 'anuncio' && qp.get('utm_source') === 'compareexpatmoney') {
       var selOrigen = document.getElementById('f-origen');
       if (selOrigen && !selOrigen.value) selOrigen.value = 'Compare Expat Money';

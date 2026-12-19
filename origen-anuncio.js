@@ -20,6 +20,19 @@
     var pasoGuiaVenta = window.location.pathname === '/selling-property-spain-non-resident.html' &&
       q.get('origen') === 'anuncio-guia';
     var bing = esBing(q) || pasoGuiaVenta && q.get('utm_source') === 'bing';
+    // Solo se conserva la etiqueta del enlace en el salto directo del servicio 210 al formulario inglés.
+    if (!marcado && !bing && /^\/modelo-210-filing-service-spain(?:\.html)?$/.test(window.location.pathname) &&
+        q.getAll('utm_source').length === 1 && q.get('utm_source') === 'chatgpt.com') {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+        var h = a.getAttribute('href');
+        if (!/^en-contact\.html(?:[?#]|$)/.test(h)) return;
+        var enlace = new URL(h, window.location.href);
+        if (enlace.searchParams.get('pagina') !== 'modelo-210-filing-service-spain.html') return;
+        enlace.searchParams.set('utm_source', 'chatgpt.com');
+        a.setAttribute('href', 'en-contact.html' + enlace.search + enlace.hash);
+      });
+      return;
+    }
     if (!marcado && !bing && !pasoGuiaVenta) return;
     var utm = [];
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
