@@ -582,3 +582,5 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-18 · `hersala.com` · X29 (en) · https://www.hersala.com/tramos-irpf-2026/comunidad-valenciana
 - 2026-12-18 · `vivendanova.com` · X29 (en) · https://vivendanova.com/retire-to-spain-costa-brava-2026/
 - 2026-12-18 · `homespain.de` · X30 (de) · https://homespain.de/faq/rentner/rentenbesteuerung-spanien-netto
+- 2026-12-19 · `roamhub.io` · X34 (en) · https://roamhub.io/guides/beckham-law-spain-explained/
+- 2026-12-19 · `employsome.com` · X34 (en) · https://employsome.com/blog/beckham-law-spain/
