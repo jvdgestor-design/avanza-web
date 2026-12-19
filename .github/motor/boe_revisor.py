@@ -247,7 +247,10 @@ def llama(clave, contenido):
             if e.code not in (429, 529) or intento:
                 return None, msg
             time.sleep(30)
-            plaza.anota("incierto", motivo="segundo intento en curso o cortado")
+            try:   # la plaza vale solo su día: se vuelve a comprobar antes del segundo POST
+                plaza.autoriza(MODELO, d)
+            except gasto.SinPresupuesto as agotada:
+                return None, f"sin presupuesto de API ({agotada}); no se llama al modelo"
             continue
         except Exception as e:
             return None, f"La API de Claude no contestó: {type(e).__name__} (no se reintenta: podría estar facturado)"

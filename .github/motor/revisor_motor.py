@@ -110,7 +110,10 @@ def llamar(clave, contenido):
             if e.code not in (429, 529) or intento:
                 return None, msg
             time.sleep(30)
-            plaza.anota("incierto", motivo="segundo intento en curso o cortado")
+            try:   # la plaza vale solo su día: se vuelve a comprobar antes del segundo POST
+                plaza.autoriza(MODELO, d)
+            except gasto.SinPresupuesto as agotada:
+                return None, f"sin presupuesto de API ({agotada})"
             continue
         except Exception as e:  # tiempo, red, respuesta ilegible: puede estar facturado
             return None, f"La API de Claude no contestó: {type(e).__name__} (la plaza queda incierta)"
