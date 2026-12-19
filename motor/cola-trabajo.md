@@ -16,6 +16,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 50279344959 · 2026-12-19 (sigue desde 2026-12-12)
 - YANDEX-ENVIO · 1 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-19
 - RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desd · gsc-titulo · 2026-12-19
+- NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 50475390071 · 2026-12-19
 
 ## 2026-12-18
 
