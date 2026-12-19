@@ -1,0 +1,14 @@
+{
+ "flujo": "boe-revision",
+ "dia": "2026-12-19",
+ "usd": 0.03092,
+ "reserva": "boe-revision-50477254570-1-reserva-1-fd6a99d9",
+ "reservado": 1.56062,
+ "modelo": "claude-opus-5-5",
+ "clase": "revision",
+ "entrada": 2275,
+ "salida": 1091,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
