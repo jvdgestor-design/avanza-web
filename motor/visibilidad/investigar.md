@@ -584,3 +584,11 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-18 · `homespain.de` · X30 (de) · https://homespain.de/faq/rentner/rentenbesteuerung-spanien-netto
 - 2026-12-19 · `roamhub.io` · X34 (en) · https://roamhub.io/guides/beckham-law-spain-explained/
 - 2026-12-19 · `employsome.com` · X34 (en) · https://employsome.com/blog/beckham-law-spain/
+- 2026-12-20 · `cireragroup.com` · X35 (de) · https://cireragroup.com/regimen-de-impatriados-en-espana/
+- 2026-12-20 · `easy2spain.es` · X35 (de) · https://easy2spain.es/de/beckham-gesetz-spanien/
+- 2026-12-20 · `raisin.com` · X36 (fr) · https://www.raisin.com/es-es/tributacion/ley-beckham/
+- 2026-12-20 · `libravo.eu.com` · X36 (fr) · https://www.libravo.eu.com/es/blog/spain-beckham-law-2026
+- 2026-12-20 · `lexstart.eu` · X36 (fr) · https://lexstart.eu/post-003-ley-beckham-guia-2026
+- 2026-12-20 · `sgmlegalspain.com` · X37 (ru) · https://sgmlegalspain.com/how-to-apply-for-spains-beckham-law/
+- 2026-12-20 · `lawsentis.com` · X37 (ru) · https://lawsentis.com/articles/beckham-law-in-spain/
+- 2026-12-20 · `joancerda.com` · X37 (ru) · https://joancerda.com/regimen-de-ley-beckham/
