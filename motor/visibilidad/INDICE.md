@@ -1,8 +1,8 @@
-# Motor de visibilidad por API · 20/12/2026 14:45
+# Motor de visibilidad por API · 21/12/2026 18:12
 
-Gasto API: esta ejecución 0.0963 US$ · hoy 0.27 de 6.00 US$ · desde el 12/12 1.38 de 185 US$ · 1 reservas vivas · 6 búsquedas (tope 60).
+Gasto API: esta ejecución 0.2570 US$ · hoy 0.60 de 6.00 US$ · desde el 12/12 1.81 de 185 US$ · 1 reservas vivas · 6 búsquedas (tope 60).
 
-Radar (indicador, Claude Haiku por API con búsqueda, serie propia desde el 13/12/2026; no es la medición de la meta): 0 de 12 consultas citadas en su última tirada.
+Radar (indicador, Claude Haiku por API con búsqueda, serie propia desde el 13/12/2026; no es la medición de la meta): 0 de 15 consultas citadas en su última tirada.
 
 Lo de listo/ lo publica la pasada de Claude (foros en el Chrome de Jose; web por PR) y lo mueve a publicado/ con su línea en el parte. apartado/ = no pasó el repaso: no sale.
 ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo que sea directorio o foro gratuito de su reparto, a su cola.
@@ -10,6 +10,7 @@ ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo q
 - listo/2026-11-18-0039_foro_t11767.md
 - listo/2026-11-16-2140_refuerzo_X08.md
 - listo/2026-11-16-1109_foro_t12040.md
+- apartado/2026-12-21-1812_refuerzo_X14.md
 - apartado/2026-12-19-1136_refuerzo_X13.md
 - apartado/2026-12-17-1537_refuerzo_X07.md
 - apartado/2026-12-15-0502_refuerzo_X06.md

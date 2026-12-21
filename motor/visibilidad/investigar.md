@@ -592,3 +592,15 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-20 · `sgmlegalspain.com` · X37 (ru) · https://sgmlegalspain.com/how-to-apply-for-spains-beckham-law/
 - 2026-12-20 · `lawsentis.com` · X37 (ru) · https://lawsentis.com/articles/beckham-law-in-spain/
 - 2026-12-20 · `joancerda.com` · X37 (ru) · https://joancerda.com/regimen-de-ley-beckham/
+- 2026-12-21 · `ruizsogueroabogadas.com` · X38 (es) · https://ruizsogueroabogadas.com/constituir-sociedad-limitada-pasos-capital-minimo/
+- 2026-12-21 · `susociedadlimitada.com` · X38 (es) · https://susociedadlimitada.com/blog/creacion-de-una-sociedad-circe-caracteristicas-y-ventajas/
+- 2026-12-21 · `asesorfy.net` · X38 (es) · https://asesorfy.net/crear-empresa-1-euro-espana/
+- 2026-12-21 · `yuzz.org.es` · X38 (es) · https://yuzz.org.es/pae-virtual-y-circe/
+- 2026-12-21 · `asesorialegislae.com` · X38 (es) · https://asesorialegislae.com/blog/constituir-sl-circe-2026
+- 2026-12-21 · `mmrconsultant.co.uk` · X39 (en) · https://www.mmrconsultant.co.uk/2020/11/13/blog-1/
+- 2026-12-21 · `focalygroup.com` · X39 (en) · https://focalygroup.com/set-up-company-in-spain-foreigner/
+- 2026-12-21 · `companyformationwiki.com` · X39 (en) · https://companyformationwiki.com/company-formation/spain/
+- 2026-12-21 · `xiphiasimmigration.ae` · X39 (en) · https://xiphiasimmigration.ae/corporate/spain/entrepreneur-company-formation
+- 2026-12-21 · `managora.net` · X40 (de) · https://managora.net/guias/constituir-una-sociedad-limitada-sl
+- 2026-12-21 · `nodisea.com` · X40 (de) · https://nodisea.com/es/company-incorporation/
+- 2026-12-21 · `gruenderkanzlei.com` · X40 (de) · https://gruenderkanzlei.com/0429d39e77103b202/0429d39e77118aa08/index.html
