@@ -837,3 +837,18 @@ main p,.band p,.hero .lead,.card li,.guias span,.op p,.step p,dd{font-weight:400
  .topbar__acc{margin-inline-start:auto}
 }
 
+
+/* Móvil (21/12/2026): el botón de contacto de la cabecera se ve también por debajo de 640 px,
+   en la línea del nombre, a la derecha. No cambia la altura de la cabecera. */
+@media screen and (max-width:640px){
+  .topbar .topbar__in{flex-wrap:wrap}
+  .topbar .topbar__acc{flex:1 0 100%}
+  .topbar .navtoggle{margin-left:auto}
+  .topbar .btn.topbar__cta{display:flex!important;align-items:center;justify-content:center;
+    position:absolute;right:0;top:10px;box-sizing:border-box;min-height:42px;max-width:calc(100% - 168px);
+    padding:5px 14px!important;font-size:12.5px!important;line-height:1.2;letter-spacing:.02em!important;
+    text-transform:none!important;white-space:normal;text-align:center;box-shadow:none}
+}
+@media screen and (max-width:380px){
+  .topbar .btn.topbar__cta{padding:3px 9px!important;font-size:11px!important;line-height:1.15;letter-spacing:0!important}
+}
