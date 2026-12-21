@@ -11,6 +11,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://accountanty.com/spain/paterna/grupo-avanza-consultores/ · 2026-12-21
 - RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna · 2026-12-21
 - RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 250 impr. y 8 clics en Google, 1 consultas nuevas, 6 suben y 6 b · informe · 2026-12-21
+- NORMA · Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261221 (antes: 20260925T080815Z). Revisar contra el BOE: cambiar-de-asesoria.html, carta-de-hacienda-requerimiento.html, de-schreiben-spanisches-finanzamt.html, fr-courrier-agence-fiscale.html, letter-from-spanish-tax-agency.htm · Vigilancia del BOE run 50799220209 · 2026-12-21
+- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261221 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 50799220209 · 2026-12-21
 
 ## 2026-12-20
 
