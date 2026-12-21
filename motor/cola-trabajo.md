@@ -1,7 +1,16 @@
-<!-- dia 2026-12-20 -->
+<!-- dia 2026-12-21 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-21
+
+- CADUCADO · vence en 30 días (20/01/2027): «bis 20. Januar 2027: Frist für eine erforderliche Nullerklärung zu Mieteinnahmen aus 2026.» · de-modelo-210-nichtansaessige.html · 2026-12-21
+- YANDEX-ENVIO · 1 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-21
+- INFORME · informe de la semana listo en motor/informe-semanal.md: 203 impr. y 9 clics en Google, 1 consultas nuevas, 3 suben y 6 bajan · motor/informe-semanal.md · 2026-12-21
+- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://accountanty.com/spain/paterna/grupo-avanza-consultores/ · 2026-12-21
+- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna · 2026-12-21
+- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 250 impr. y 8 clics en Google, 1 consultas nuevas, 6 suben y 6 b · informe · 2026-12-21
 
 ## 2026-12-20
 
@@ -22,22 +31,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - YANDEX-ENVIO · 1 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-19
 - RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desd · gsc-titulo · 2026-12-19
 - NORMA · Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra el BOE: amazon-kdp-impuestos-espana.html, autonomo-extranjero-en-espana.html, buying-property-spain-foreigner.html, comprar-vivienda-en-espana-extranjero.html, de-immobilie-spanie · Vigilancia del BOE run 50475390071 · 2026-12-19
-
-## 2026-12-18
-
-- FICHA · falta el nombre «Grupo Avanza» · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-18 (sigue desde 2026-11-20)
-- FICHA · falta el teléfono bueno 614 365 547 · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-18 (sigue desde 2026-11-20)
-- FICHA · no enlaza a grupoavanzaconsultores.es · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-18 (sigue desde 2026-11-20)
-- PRESENCIA-ILEGIBLE · no se pudo leer desde GitHub (HTTP 403): comprobar a mano si se repite · https://www.guiagestoria.com/mejores-gestorias/paterna-valencia · 2026-12-18 (sigue desde 2026-10-30)
-- CADUCADO · VENCIDO (10/12/2026): «Bei Schenkungen bis 10. Dezember 2026 muss die öffentliche Urkunde Herkunft und Belegenheitsort des Geldes angeben.» · de-erbschaft-schenkung-steuer-regionen-spanien.html · 2026-12-18
-- CADUCADO · VENCIDO (20/10/2026): «the first three quarters of 2026 kept their original deadlines of 20 April, 20 July and 20 October 2026 respectively.» · modelo-210-non-resident-tax-spain.html · 2026-12-18 (sigue desde 2026-12-11)
-- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 50039945814 · 2026-12-18 (sigue desde 2026-12-04)
-- CONGELADO · se cumple la condición para levantar el congelado de páginas nuevas (dominios enlazantes 0, en índice 156 de 248): decide Jose · Bing Webmaster · 2026-12-18 (sigue desde 2026-12-11)
-- MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-18
-- YANDEX-ENVIO · 12 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-18
-- NORMA · Real Decreto Legislativo 2/2004 = BOE-A-2004-4214 (BOE-A-2004-4214): fecha actualizada, 20261218 (antes: 20261201T075607Z). Revisar contra el BOE: alicante-costa-blanca-property-tax-service.html, asesoria-y-gestoria-en-burjassot.html, asesoria-y-gestoria-en-leliana.html, asesoria-y-gestoria-en-pater · Vigilancia del BOE run 50279344959 · 2026-12-18
-- NORMA · BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 50279344959 · 2026-12-18
-- GSC-TITULO · candidata a título/descripción (regla F; título actual «Herencia de no residentes: Valencia y España | Grupo Avanza», sin cambios desde 2026-10-30): «herencias no residentes valencia» 29 impr. pos. 15.0; «herencia no residente valencia» 28 impr. pos. 8.3; «herencia no residente alicante» 25 impr. po · herencia-en-espana-heredero-no-residente.html · 2026-12-18 (sigue desde 2026-11-27)
-- GSC-TITULO · candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios desde 2026-10-30): «asesoría paterna» 28 impr. pos. 19.4; «asesoría laboral paterna» 25 impr. pos. 21.2 · contacto.html · 2026-12-18 (sigue desde 2026-11-27)
-- GSC-TITULO · candidata a título/descripción (regla F; título actual «Succession en Espagne : héritier non-résident», sin cambios desde 2026-10-30): «291987 euros» 26 impr. pos. 11.5 · fr-succession-heritier-non-resident.html · 2026-12-18 (sigue desde 2026-11-27)
-- RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-18
