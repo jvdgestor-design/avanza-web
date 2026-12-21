@@ -841,7 +841,7 @@ main p,.band p,.hero .lead,.card li,.guias span,.op p,.step p,dd{font-weight:400
 /* Móvil (21/12/2026): el botón de contacto de la cabecera se ve también por debajo de 640 px.
    Con selector de idioma va en la línea del nombre, a la derecha; sin él, junto al menú.
    Con selector, algunas cabeceras pasan de una a dos líneas; sin selector, siete páginas crecen 2 px a 360 y 390 px.
-   Sin selector y con 340 px o menos el botón sigue oculto, como antes: no cabe junto al menú. */
+   Sin selector y con 340 px o menos el botón sigue oculto, como antes. */
 @supports selector(:has(*)){
 @media screen and (max-width:640px){
   .topbar .btn.topbar__cta{display:flex!important;align-items:center;justify-content:center;
