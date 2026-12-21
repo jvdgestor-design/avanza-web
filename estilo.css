@@ -837,3 +837,28 @@ main p,.band p,.hero .lead,.card li,.guias span,.op p,.step p,dd{font-weight:400
  .topbar__acc{margin-inline-start:auto}
 }
 
+
+/* Móvil (21/12/2026): el botón de contacto de la cabecera se ve también por debajo de 640 px.
+   Con selector de idioma va en la línea del nombre, a la derecha; sin él, junto al menú.
+   Con selector, algunas cabeceras pasan de una a dos líneas; sin selector, siete páginas crecen 2 px a 360 y 390 px.
+   Sin selector y con 340 px o menos el botón sigue oculto, como antes. */
+@supports selector(:has(*)){
+@media screen and (max-width:640px){
+  .topbar .btn.topbar__cta{display:flex!important;align-items:center;justify-content:center;
+    box-sizing:border-box;min-height:38px;max-width:128px;padding:3px 9px!important;
+    font-size:11px!important;line-height:1.15;letter-spacing:0!important;text-transform:none!important;
+    white-space:normal;text-align:center;box-shadow:none}
+  .topbar .topbar__in:not(:has(.langsw)){flex-wrap:nowrap}
+  .topbar .topbar__in:has(.langsw){flex-wrap:wrap}
+  .topbar .topbar__acc:has(.langsw){flex:1 0 100%}
+  .topbar .topbar__acc:has(.langsw) .navtoggle{margin-left:auto}
+  .topbar .topbar__acc:has(.langsw) .btn.topbar__cta{position:absolute;right:0;top:10px;min-height:42px;
+    max-width:calc(100% - 168px);padding:5px 14px!important;font-size:12.5px!important;line-height:1.2;letter-spacing:.02em!important}
+}
+@media screen and (max-width:380px){
+  .topbar .topbar__acc:has(.langsw) .btn.topbar__cta{padding:3px 9px!important;font-size:11px!important;line-height:1.15;letter-spacing:0!important}
+}
+@media screen and (max-width:340px){
+  .topbar .topbar__acc:not(:has(.langsw)) .btn.topbar__cta{display:none!important}
+}
+}
