@@ -1334,6 +1334,11 @@
   "huella": "47b0825656ed",
   "titulo": "Spanish nationality by residence and tax | Grupo Avanza"
  },
+ "spanish-residence-permit-renewal-service.html": {
+  "desde": "2026-12-21",
+  "huella": "49d5fe667461",
+  "titulo": "Spanish residence permit renewal service | Grupo Avanza"
+ },
  "spanish-sl-setup-service-for-foreigners.html": {
   "desde": "2026-12-04",
   "huella": "d2644e87a023",
@@ -1363,6 +1368,11 @@
   "desde": "2026-11-05",
   "huella": "767710e9f9eb",
   "titulo": "Teletrabajo en España para empresa extranjera | Avanza"
+ },
+ "tramites-extranjeria-online.html": {
+  "desde": "2026-12-21",
+  "huella": "3c281b1000dd",
+  "titulo": "Renovar la residencia y trámites de extranjería | Avanza"
  },
  "tramites.html": {
   "desde": "2026-11-06",
