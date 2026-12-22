@@ -32,6 +32,11 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (FICHA): no enlaza a grupoavanzaconsultores.es · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-22
 - RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios d · gsc-titulo · 2026-12-22
 - RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin  · gsc-titulo · 2026-12-22
+- NORMA · BOE-A-2020-14368: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
+- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
+- NORMA · BOE-A-2025-1560: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
+- NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
+- MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-22
 
 ## 2026-12-21
 
