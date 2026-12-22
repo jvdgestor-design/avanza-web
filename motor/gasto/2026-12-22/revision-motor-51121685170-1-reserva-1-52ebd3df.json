@@ -1,0 +1,14 @@
+{
+ "flujo": "revision-motor",
+ "dia": "2026-12-22",
+ "usd": 0.071412,
+ "reserva": "revision-motor-51121685170-1-reserva-1-52ebd3df",
+ "reservado": 1.159492,
+ "modelo": "claude-opus-5-5",
+ "clase": "revision",
+ "entrada": 5913,
+ "salida": 2388,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
