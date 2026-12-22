@@ -1,0 +1,118 @@
+# Lectura de la web entera por la API de Claude (22/12/2026), con el crédito promocional que caduca el 12/01/2027. Qué hace
+# y por qué, en .github/motor/auditoria.py. Solo a mano y solo desde main:
+#   gh workflow run auditoria.yml -f modo=pagina -f usd=4 -f paginas=en.html,de.html    (vacío = todas, hasta donde llegue)
+#   gh workflow run auditoria.yml -f modo=idioma -f usd=5 -f paginas=de                 · -f modo=tema -f usd=4
+# No instala nada, no toca ninguna página y no manda más que el texto público de las páginas. El gasto, como en
+# boe-revision.yml y dentro del mismo tope de día: «reserva» y «gasto» escriben en datos-motor y no llaman al modelo; «lee»
+# llama y no puede escribir. Clase «redaccion»: a partir del 80 % del día deja sitio a las revisiones.
+name: Lectura de la web por la API
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "pagina, idioma o tema"
+        required: true
+        default: "pagina"
+      usd:
+        description: "Lo más que puede gastar esta pasada, en US$ (1 a 5); lo que no quepa queda dicho en el registro"
+        required: false
+        default: "4"
+      paginas:
+        description: "Solo estas (ficheros, idiomas o tema-01, separados por comas). Vacío = todo"
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: auditoria
+  cancel-in-progress: false
+jobs:
+  reserva:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+    outputs:
+      plazas: ${{ steps.reserva.outputs.plazas }}
+    steps:
+      - name: Main (el programa que reserva)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Una plaza para la pasada
+        id: reserva
+        env:
+          MODO: ${{ github.event.inputs.modo }}
+          USD: ${{ github.event.inputs.usd }}
+        run: |
+          case "$MODO" in pagina|idioma|tema) ;; *) echo "::error::modo no válido"; exit 1;; esac
+          case "$USD" in [1-5]) ;; *) echo "::error::usd, de 1 a 5"; exit 1;; esac
+          python3 -I main/.github/motor/gasto.py reserva --repo main --flujo auditoria --clase redaccion \
+            --usd "$USD" --salida "$RUNNER_TEMP/plazas.json"
+          echo "plazas=$(cat "$RUNNER_TEMP/plazas.json")" >> "$GITHUB_OUTPUT"
+  lee:
+    needs: reserva
+    if: needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Leer
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AVANZA_GASTO_PLAZA: ${{ toJson(fromJson(needs.reserva.outputs.plazas)[0]) }}
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/auditoria.json
+          MODO: ${{ github.event.inputs.modo }}
+          PAGINAS: ${{ github.event.inputs.paginas }}
+        run: python3 .github/motor/auditoria.py --modo="$MODO" --paginas="$PAGINAS" --salida "$RUNNER_TEMP/salida"
+      - name: Fichas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: auditoria-${{ github.event.inputs.modo }}
+          path: ${{ runner.temp }}/salida/*.json
+          if-no-files-found: warn
+          retention-days: 1
+      - name: Resultado para cerrar la plaza
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gasto-auditoria
+          path: ${{ runner.temp }}/gasto/
+          if-no-files-found: ignore
+          retention-days: 3
+  gasto:
+    # Cierra la plaza: usada → gasto real; sin resultado o sin prueba → incierta (cuenta entera hasta conciliarla).
+    needs: [reserva, lee]
+    if: always() && needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+      actions: read
+    steps:
+      - name: Main (el programa que cierra)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Resultado de la pasada
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gasto-auditoria
+          path: gastos
+          merge-multiple: true
+      - name: Cerrar la plaza
+        env:
+          PLAZAS: ${{ needs.reserva.outputs.plazas }}
+        run: |
+          shopt -s nullglob
+          printf '%s' "$PLAZAS" > "$RUNNER_TEMP/plazas.json"
+          f=(gastos/*.json)
+          python3 -I main/.github/motor/gasto.py liquida --repo main --flujo auditoria \
+            --reservas "$RUNNER_TEMP/plazas.json" --resultados "${f[@]}"
