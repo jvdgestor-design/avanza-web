@@ -52,3 +52,41 @@ function motivoConsulta_(nombre, caso, trampa, tiempo) {
     rechazar: function(formulario) { avisar(formulario, 'rechazo'); }
   };
 })();
+
+// De dónde viene la consulta: la página de esta web que llevó al formulario y, si se siguió un enlace marcado de un
+// asistente de IA (ChatGPT pone utm_source=chatgpt.com), su nombre. Se lee de la dirección del formulario y, si ahí no
+// está, de la página anterior de esta misma web. No guarda nada en el dispositivo y no toca lo que declara el cliente.
+window.avanzaProcedencia = function() {
+  var res = { desde: '', ia: '' };
+  try {
+    var IA = { 'chatgpt.com': 'ChatGPT', 'perplexity': 'Perplexity', 'perplexity.ai': 'Perplexity', 'copilot.com': 'Copilot',
+      'copilot.microsoft.com': 'Copilot', 'gemini': 'Gemini', 'gemini.google.com': 'Gemini' };
+    var sitio = function(h) { return h.replace(/^www\./, ''); };
+    var deAnuncio = function(p) {
+      return p.get('origen') === 'anuncio' || ['gclid', 'gbraid', 'wbraid', 'msclkid'].some(function(k) { return p.has(k); }) ||
+        p.getAll('utm_medium').some(function(m) { return /^(cpc|ppc|paidsearch|paid-search|paid|paid_social|display|cpm)$/i.test(m.trim()); });
+    };
+    var consulta = new URLSearchParams(window.location.search), previa = null;
+    try { previa = document.referrer ? new URL(document.referrer) : null; } catch (err) {}
+    if (previa && sitio(previa.hostname) !== sitio(window.location.hostname)) previa = null;
+    var declarada = consulta.get('pagina') || '';
+    if (/^[a-z0-9-]+\.html$/.test(declarada)) {
+      res.desde = declarada;
+    } else if (previa) {
+      var actual = window.location.pathname.split('/').pop() || 'index.html';
+      var nombre = previa.pathname.split('/').pop() || 'index.html';
+      if (nombre.indexOf('.') === -1) nombre += '.html';
+      if (/^[a-z0-9-]+\.html$/.test(nombre) && nombre !== actual) res.desde = nombre;
+    }
+    var marcas = previa ? [consulta, previa.searchParams] : [consulta];
+    if (!marcas.some(deAnuncio)) {
+      marcas.some(function(p) {
+        var fuente = p.getAll('utm_source');
+        if (fuente.length !== 1 || !Object.prototype.hasOwnProperty.call(IA, fuente[0].toLowerCase())) return false;
+        res.ia = IA[fuente[0].toLowerCase()];
+        return true;
+      });
+    }
+  } catch (err) {}
+  return res;
+};
