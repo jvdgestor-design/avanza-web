@@ -8,12 +8,13 @@
 name: Motor sin consumo
 on:
   schedule:
+    - cron: "17 11 * * 1-6"  # sumario del BOE tras la publicación del día (sale de lunes a sábado)
     - cron: "23 5 * * *"   # diario: 06:23 en Madrid en invierno, 07:23 en verano (después de la Vigilancia del BOE)
     - cron: "7 * * * *"    # cada hora: web viva
   workflow_dispatch:
     inputs:
       piezas:
-        description: "Piezas separadas por comas (fichas,presencia,caducados,sitemap,boe,menciones,indexacion,semanal o web). Vacío = las diarias (y el lunes, también semanal)"
+        description: "Piezas separadas por comas (fichas,presencia,caducados,sitemap,boe,sumario,menciones,indexacion,semanal o web). Vacío = las diarias (y el lunes, también semanal)"
         required: false
         default: ""
       bing_lote:
@@ -34,6 +35,8 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/motor/boe.py"
+      - ".github/motor/tests/test_boe*.py"
       - ".github/motor/vigia.py"
       - ".github/motor/indexa.py"
       - ".github/motor/bing_exacto.py"
@@ -73,6 +76,7 @@ jobs:
           if [ "$EVENTO" = "push" ]; then P=""
           elif [ "$EVENTO" = "workflow_dispatch" ]; then P="${PEDIDAS:-$DIARIAS}"
           elif [ "$CRON" = "7 * * * *" ]; then P="web"
+          elif [ "$CRON" = "17 11 * * 1-6" ]; then P="sumario"
           else P="$DIARIAS"; fi
           # Lunes (hora de Madrid), la diaria lleva además el informe semanal
           if [ "$P" = "$DIARIAS" ] && [ "$(TZ=Europe/Madrid date +%u)" = "1" ]; then P="$P,semanal"; fi
@@ -83,6 +87,17 @@ jobs:
         if: github.event_name != 'schedule'
         continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}   # a mano, que no bloquee una ejecución de emergencia
         run: python3 -B -m unittest discover -s .github/motor/tests -p "test_*.py"
+      - name: Identificadores de las normas vigiladas
+        # boe-estado.json lo escribe solo boe.yml («Guardar estado», con clave boe-estado-<ejecución>) y aquí se lee el último,
+        # con la misma acción, versión y prefijo con los que se restaura allí. Queda en la raíz, desde donde corre vigia.py; «Rama datos-motor»
+        # solo crea la carpeta datos/. Sirve para no preguntar al BOE lo que ya se sabe: si falta, cada referencia se coteja
+        # por el título que da el BOE y sale un aviso.
+        if: contains(steps.piezas.outputs.piezas, 'sumario')
+        uses: actions/cache/restore@v5
+        with:
+          path: boe-estado.json
+          key: boe-estado-sumario
+          restore-keys: boe-estado-
       - name: Rama datos-motor
         if: steps.piezas.outputs.piezas != ''
         run: |

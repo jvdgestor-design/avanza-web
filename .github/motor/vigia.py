@@ -778,6 +778,9 @@ def ejecuta_piezas(cola, piezas, raiz, datos):
                 pieza_caducados(cola, raiz)
             elif p == "sitemap":
                 pieza_sitemap(cola, raiz)
+            elif p == "sumario":
+                import boe
+                boe.sumario(cola, raiz)
             elif p == "boe":
                 pieza_boe(cola)
             elif p == "menciones":

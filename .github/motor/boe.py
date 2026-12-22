@@ -13,8 +13,12 @@
 
 También sale en rojo si el BOE no contesta, si una cita no se puede identificar o si se ha perdido el estado
 anterior: un verde tiene que significar que todo lo citado está vigilado y sin cambios.
-Los documentos conocidos sin texto consolidado se controlan en el XML del diario: fecha, texto,
-metadatos y referencias posteriores. Un fallo de esa fuente también da error.
+Los documentos sin texto consolidado se controlan en el XML del diario: fecha, texto, metadatos y referencias
+posteriores. Los de DOCUMENTOS_XML llevan comprobado su título; otro que la web enlace por su BOE-A sale en rojo con
+su título hasta que alguien confirma que es ese y lo marca como revisado. Un fallo de esa fuente también da error.
+
+Con cola (vigia.py, pieza «sumario»), lee además cada día la sección I del sumario del BOE: avisa de lo que modifica
+una norma citada o toca los temas de la web, sin esperar a que salga su texto consolidado.
 Solo biblioteca estándar de Python.
 """
 import argparse
@@ -22,7 +26,7 @@ import glob
 import hashlib
 import html as htmlmod
 import json
-from datetime import date
+from datetime import date, timedelta
 import os
 import re
 import sys
@@ -264,8 +268,8 @@ def ficha_xml(boe_id):
         nodo = meta.find(nombre)
         return " ".join("".join(nodo.itertext()).split()) if nodo is not None else ""
     titulo, departamento = campo("titulo"), campo("departamento")
-    comienzo, contiene, emisor = DOCUMENTOS_XML[boe_id]
-    if (campo("identificador") != boe_id or not titulo.startswith(comienzo)
+    comienzo, contiene, emisor = DOCUMENTOS_XML.get(boe_id, ("", "", ""))
+    if (not titulo or not departamento or not RX_ID.fullmatch(boe_id) or campo("identificador") != boe_id or not titulo.startswith(comienzo)
             or contiene not in titulo.lower() or emisor not in departamento.lower()):
         raise LookupError(f"identidad del XML no coincide con {boe_id}: {titulo[:100]} / {departamento}")
     fecha = raiz.get("fecha_actualizacion", "")
@@ -286,7 +290,12 @@ def ficha_xml(boe_id):
 def ficha(boe_id):
     if boe_id in DOCUMENTOS_XML:
         return ficha_xml(boe_id)
-    datos = pide(f"{API}/id/{boe_id}/metadatos")
+    try:
+        datos = pide(f"{API}/id/{boe_id}/metadatos")
+    except LookupError as e:
+        if str(e) != "404" or not RX_ID.fullmatch(boe_id):
+            raise
+        return ficha_xml(boe_id)
     return {
         "titulo": busca(datos, ["titulo"]) or "",
         "actualizacion": busca(datos, ["fecha_actualizacion"]) or "",
@@ -318,15 +327,282 @@ def resuelve(norma):
     return None, "no aparece en la legislación consolidada del BOE"
 
 
-def citas_de(raiz):
+
+# Solo cuenta un ID que figure en un enlace oficial de la misma página.
+ELI = {
+    "/eli/es/o/2007/10/11/eha3020": "BOE-A-2007-18191",
+    "/eli/es/o/2026/06/26/hac652": "BOE-A-2026-14011",
+}
+
+
+def enlaces_boe(s):
+    ids = set()
+    for href in re.findall(r"""\bhref\s*=\s*['"]([^'"]+)['"]""", s, re.I):
+        url = urllib.parse.urlsplit(htmlmod.unescape(href))
+        if url.hostname not in ("boe.es", "www.boe.es") or url.scheme not in ("http", "https"):
+            continue
+        for ident in urllib.parse.parse_qs(url.query).get("id", []):
+            if RX_ID.fullmatch(ident):
+                ids.add(ident)
+        ruta = url.path.rstrip("/").removesuffix("/con")
+        if ruta in ELI:
+            ids.add(ELI[ruta])
+    return ids
+
+
+def id_en_paginas(clave, paginas, enlaces, por_id):
+    """La misma norma debe quedar identificada sin conflicto en todas las páginas."""
+    encontrados = set()
+    for pagina in paginas:
+        candidatos = {i for i in enlaces.get(pagina, ()) if i in por_id
+                      and es_esa_norma(clave, por_id[i]["ficha"]["titulo"])}
+        if len(candidatos) != 1:
+            return None
+        encontrados.update(candidatos)
+    return next(iter(encontrados)) if len(encontrados) == 1 else None
+
+
+SUFIJO = r"(?:bis(?!\s*\d)|ter|qu[áa]ter|quinquies|sexies|septies|octies|novies|decies)"
+NUM = r"\d+(?:\.\d+)*(?:\s*" + SUFIJO + r"\b(?:\.\d+)*)?"
+RX_ARTS = re.compile(
+    r"(?:\b(?:arts?|artículos?|articles?|artikel|стать[ияею]|ст)\.?|§{1,2})\s*"
+    r"(" + NUM + r"(?:\s*(?:[,;–—-]|\ba\b|\bal\b|\by\b|\be\b|\bund\b|\bbis\b|\bto\b|\band\b|\bet\b|à|и|по)"
+    r"\s*" + NUM + r")*)", re.I)
+
+
+def cita_bloque(texto, ident, bloque, norma=""):
+    if re.search(re.escape(ident) + r"(?:&[^\s#]*)?#" + re.escape(bloque["id"]) + r"(?![\w-])", texto, re.I):
+        return True
+    def corresponde(fin):
+        if not norma:
+            return True
+        resto = re.sub(r"^\s*(?:de la|del|de)\s+", "", texto[fin:], flags=re.I)
+        otra = RX_NORMA.match(resto) or RX_ALIAS.match(resto)
+        if not otra:
+            return True
+        clave = ALIAS.get(otra[0], otra[0])
+        return SEMILLA.get(clave) == ident or es_esa_norma(clave, norma + ",")
+
+    titulo = bloque["titulo"].strip()
+    articulo = re.match(r"Art[ií]culo\s+(\d+)\b\s*(" + SUFIJO + r")?", titulo, re.I)
+    if not articulo:
+        rotulo = titulo.split(".", 1)[0].strip()
+        return bool(rotulo and any(corresponde(m.end()) for m in
+                                    re.finditer(r"\b" + re.escape(rotulo) + r"\b", texto, re.I)))
+    numero, sufijo = int(articulo[1]), (articulo[2] or "").lower().replace("á", "a")
+    for m in RX_ARTS.finditer(texto):
+        if not corresponde(m.end()):
+            continue
+        lista = re.sub(r"(?:\.\d+)+", "", m[1].lower().replace("á", "a"))
+        for n in re.finditer(r"(\d+)\s*(" + SUFIJO + r")?", lista):
+            if numero == int(n[1]) and (n[2] or "") == sufijo:
+                return True
+        for a, b in re.findall(r"(\d+)\s*(?:-|–|—|a|al|bis|to|à|по)\s*(\d+)", lista, re.I):
+            if int(a) <= numero <= int(b):
+                return True
+    return False
+
+
+def alcance(raiz, ident, paginas, antes, norma=""):
+    """Qué artículos, disposiciones o anexos han cambiado desde «antes» y qué páginas los citan, en texto. Es una ayuda para
+    quien revisa: una cita escrita de otra forma puede no localizarse, así que no sirve para dar nada por bueno."""
+    datos = pide(f"{API}/id/{ident}/texto/indice")
+    grupos = datos.get("data") if isinstance(datos, dict) else None
+    if isinstance(grupos, dict):
+        grupos = [grupos]
+    if not isinstance(grupos, list) or not grupos:
+        raise LookupError("índice BOE sin datos")
+    bloques = []
+    for grupo in grupos:
+        lista = grupo.get("bloque") if isinstance(grupo, dict) else None
+        if not isinstance(lista, list) or not lista:
+            raise LookupError("índice BOE sin bloques")
+        for b in lista:
+            if (not isinstance(b, dict) or not b.get("id") or not isinstance(b.get("titulo"), str)
+                    or not re.fullmatch(r"\d{8}", str(b.get("fecha_actualizacion", "")))):
+                raise LookupError("bloque del BOE incompleto")
+            fecha = str(b["fecha_actualizacion"])
+            date.fromisoformat(fecha[:4] + "-" + fecha[4:6] + "-" + fecha[6:])
+            # La resolución del índice es diaria. Se incluye el día inicial por precaución.
+            if fecha >= antes[:8]:
+                bloques.append(b)
+    detalle = []
+    for b in bloques:
+        titulo = b["titulo"].strip()
+        if not re.match(r"(?:art[ií]culo\b|disposici[oó]n\b|anexo\b)", titulo, re.I):
+            continue
+        citan = []
+        for pagina in sorted(paginas):
+            with open(os.path.join(raiz, pagina), encoding="utf-8") as f:
+                html = f.read()
+            if cita_bloque(normaliza_html(html), ident, b, norma):
+                citan.append(pagina)
+        detalle.append(f"{titulo} ({b['fecha_actualizacion']}): " + (", ".join(citan) or "sin cita localizada"))
+    return "; ".join(detalle) or "ninguno en artículos, disposiciones o anexos, según el índice del BOE"
+
+
+TEMAS = re.compile(
+    r"\b(?:IRPF|IVA|IRNR|impuesto sobre (?:la renta de las personas f[ií]sicas|el valor a[nñ]adido|"
+    r"sociedades|el patrimonio|sucesiones y donaciones)|no residentes?|patrimonio|sucesiones|"
+    r"(?<!comunidad )(?<!comunidades )(?<!ciudad )(?<!ciudades )aut[oó]nom[oa]s?|seguridad social|extranjer(?:[ií]a|os)|causas? de disoluci[oó]n)\b", re.I)
+
+
+def items(nodo):
+    if isinstance(nodo, list):
+        for hijo in nodo:
+            yield from items(hijo)
+    elif isinstance(nodo, dict):
+        if "identificador" in nodo or "url_xml" in nodo or "url_html" in nodo:
+            yield nodo
+        else:
+            for hijo in nodo.values():
+                yield from items(hijo)
+
+
+def sumario(cola, raiz):
+    hoy = cola.hoy.strftime("%Y%m%d")
+    estado = cola.pieza("sumario")
+    dias = set(estado.get("pendientes", []))
+    completo = estado.get("completo")
+    if completo != hoy:
+        # Un domingo puede tener BOE extraordinario que aún no ha salido: hoy domingo no entra; lo recupera el lunes.
+        if cola.hoy.isoweekday() != 7:
+            dias.add(hoy)
+        # Se recuperan todos los días que el flujo no llegó a mirar, domingos incluidos (números extraordinarios).
+        if completo:
+            dia = date.fromisoformat(completo[:4] + "-" + completo[4:6] + "-" + completo[6:]) + timedelta(days=1)
+            while dia < cola.hoy:
+                dias.add(dia.strftime("%Y%m%d"))
+                dia += timedelta(days=1)
+            # Un 404 en domingo es lo normal: no hubo BOE. Por si fue un fallo suyo, el martes y el miércoles se repite.
+            if cola.hoy.isoweekday() in (2, 3):
+                dias.add((cola.hoy - timedelta(days=cola.hoy.isoweekday())).strftime("%Y%m%d"))
+    if not dias:
+        return
+    fallos = []
+    for fecha in sorted(dias):
+        try:
+            sumario_fecha(cola, raiz, fecha)
+        except Exception as exc:  # un fallo de un día no pierde los demás: queda pendiente y el flujo sale en rojo
+            fallos.append((fecha, f"{type(exc).__name__}: {exc}"))
+        else:
+            estado["completo"] = max(estado.get("completo", ""), fecha)
+    estado["pendientes"] = [f for f, _ in fallos]
+    if fallos:
+        raise LookupError(f"Sumarios pendientes de recuperar: {fallos}")
+
+
+def nombres_vigilados(citas, previo):
+    """Los nombres por los que una referencia sin ID puede hablar de lo que la web vigila: los citados y, de una norma que
+    solo se enlaza por su BOE-A, el de SEMILLA o el principio de su título oficial («Ley 35/2006»). Si de alguna no se
+    puede saber, falla: el día queda pendiente y en rojo, no por mirado."""
+    nombres = {c for c in citas if not RX_ID.fullmatch(c)}
+    titulos = {v["id"]: v.get("titulo") for v in previo.values() if isinstance(v, dict) and v.get("id")}
+    for ident in set(citas) - nombres:
+        propios = {n for n, i in SEMILLA.items() if i == ident}
+        if not propios:
+            propio = (titulos.get(ident) or ficha(ident)["titulo"] or "").split(",")[0].strip()
+            if not propio:
+                raise LookupError(f"sin título para {ident}")
+            propios = {propio}
+        nombres |= propios
+    return nombres
+
+
+def sumario_fecha(cola, raiz, fecha):
+    domingo = date.fromisoformat(fecha[:4] + "-" + fecha[4:6] + "-" + fecha[6:]).isoweekday() == 7
+    try:
+        datos = pide("https://www.boe.es/datosabiertos/api/boe/sumario/" + fecha)["data"]["sumario"]
+    except LookupError as exc:
+        # Domingo sin número extraordinario: el BOE contesta 404 y no hay nada que leer. Cualquier otro fallo, pendiente.
+        if domingo and str(exc) == "404":
+            return
+        raise
+    if datos["metadatos"]["fecha_publicacion"] != fecha or not datos["diario"]:
+        raise LookupError("sumario sin diario o con fecha incorrecta")
+    citas = citas_de(raiz)
+    ids = {SEMILLA.get(c, c) for c in citas}
+    nombres = {n for n in ids if not RX_ID.fullmatch(n)}
+    consultados, previo, vigilados = {}, {}, None
+    if os.path.isfile("boe-estado.json"):
+        with open("boe-estado.json", encoding="utf-8") as f:
+            previo = json.load(f)
+        for nombre in nombres:
+            if RX_ID.fullmatch(str((previo.get(nombre) or {}).get("id"))):
+                ids.add(previo[nombre]["id"])
+    else:
+        anota("notice", "Sumario sin boe-estado.json: cada referencia se coteja por el título que da el BOE.")
+    vistos = set()
+    for diario in datos["diario"]:
+        if not diario.get("seccion"):
+            raise LookupError("diario sin secciones")
+        for seccion in diario["seccion"]:
+            if str(seccion["codigo"]) != "1":
+                continue
+            entradas = list(items(seccion))
+            if not entradas:
+                raise LookupError("sección I vacía")
+            for item in entradas:
+                ident = item["identificador"]
+                if ident in vistos:
+                    continue
+                if not RX_ID.fullmatch(ident):
+                    raise LookupError("identificador de disposición no válido")
+                xml = ET.fromstring(pide("https://www.boe.es/diario_boe/xml.php?id=" + ident, formato="xml"))
+                texto = " ".join(" ".join(xml.find("texto").itertext()).split())
+                titulo = " ".join(xml.findtext("metadatos/titulo", "").split())
+                if (not texto or not titulo or xml.findtext("metadatos/identificador") != ident
+                        or xml.findtext("metadatos/fecha_publicacion") != fecha
+                        or titulo != " ".join(item["titulo"].split())):
+                    raise LookupError(f"diario incompleto o distinto del sumario: {ident}")
+                vistos.add(ident)
+                causas = set()
+                for ref in xml.findall(".//anteriores/anterior"):
+                    if re.search("modifica|prorroga|deroga|ampl[ií]a|sustituye|a[nñ]ade", ref.findtext("palabra", ""), re.I):
+                        anterior = ref.get("referencia", "")
+                        if anterior.strip() == "---":
+                            # Norma ajena al BOE (p. ej. un decreto del BOCM): no tiene ID; se coteja por su nombre.
+                            # Ante la duda, avisa: basta que el nombre citado en la web aparezca en la referencia.
+                            nombrada = " ".join(ref.findtext("texto", "").split())
+                            if vigilados is None:
+                                vigilados = nombres_vigilados(citas, previo)
+                            causas.update(n for n in vigilados
+                                          if re.search(r"\b" + re.escape(n) + r"(?![\w/])", nombrada, re.I))
+                            continue
+                        if not RX_ID.fullmatch(anterior):
+                            raise LookupError(f"referencia incompleta: {ident}")
+                        if anterior not in ids and nombres:
+                            if anterior not in consultados:
+                                consultados[anterior] = ficha(anterior)["titulo"]
+                            if any(es_esa_norma(n, consultados[anterior]) for n in nombres):
+                                ids.add(anterior)
+                        if anterior in ids:
+                            causas.add(anterior)
+                materias = " ".join(" ".join(n.itertext())
+                                    for n in xml.findall("analisis/materias/materia"))
+                for m in TEMAS.finditer(titulo + " " + materias):
+                    causas.add(m[0].lower())
+                if causas:
+                    cola.aviso("NORMA", f"{ident} · {', '.join(sorted(causas))} · {titulo}",
+                               "https://www.boe.es/diario_boe/txt.php?id=" + ident,
+                               fuente="sumario:" + fecha, clave="SUMARIO|" + ident)
+    if not vistos:
+        raise LookupError("falta la sección I del sumario")
+    cola.revisada("sumario:" + fecha)
+
+
+def citas_de(raiz, enlaces=None):
     citas = {}
     for ruta in sorted(glob.glob(os.path.join(raiz, "*.html"))):
         pagina = os.path.basename(ruta)
         if pagina in ("404.html", "gracias.html"):
             continue
         with open(ruta, encoding="utf-8") as f:
-            texto = normaliza_html(f.read())
-        claves = set()
+            original = f.read()
+        texto = normaliza_html(original)
+        claves = enlaces_boe(original)
+        if enlaces is not None:
+            enlaces[pagina] = claves.copy()
         claves |= {f"{canon_tipo(m.group(1))} {m.group(2)}/{m.group(3)}" for m in RX_NORMA.finditer(texto)}
         claves |= {f"{INGLES[m.group(1)]} {m.group(2)}/{m.group(3)}" for m in RX_INGLES.finditer(texto)}
         claves |= {f"Orden {m.group(1)}/{m.group(2)}/{m.group(3)}" for m in RX_ORDEN.finditer(texto)}
@@ -355,7 +631,8 @@ def main():
                     help="no hay estado anterior a propósito (primera ejecución): se toma como punto de partida")
     a = ap.parse_args()
 
-    citas = citas_de(a.raiz)
+    enlaces = {}
+    citas = citas_de(a.raiz, enlaces)
     previo = {}
     if os.path.isfile(a.estado):
         with open(a.estado, encoding="utf-8") as f:
@@ -367,7 +644,7 @@ def main():
     por_id = {}  # BOE-A -> {"claves": set, "paginas": set, "ficha": dict}
     previo_por_id = {v.get("id"): v for v in previo.values() if isinstance(v, dict) and v.get("id")}
 
-    for clave, paginas in sorted(citas.items()):
+    for clave, paginas in sorted(citas.items(), key=lambda par: (not RX_ID.fullmatch(par[0]), par[0])):
         candidatos = [clave] if RX_ID.fullmatch(clave) else [SEMILLA.get(clave), "BUSCAR"]
         guardado = None if RX_ID.fullmatch(clave) else (previo.get(clave) or {}).get("id")
         hallado, motivo = None, ""
@@ -375,7 +652,9 @@ def main():
             for cand in dict.fromkeys(c for c in candidatos if c):
                 if cand == "BUSCAR":
                     try:
-                        cand, motivo = resuelve(clave)
+                        cand = id_en_paginas(clave, paginas, enlaces, por_id)
+                        if not cand:
+                            cand, motivo = resuelve(clave)
                     except SinRespuesta:
                         if not guardado:
                             raise
@@ -422,7 +701,17 @@ def main():
         guardar = fi["actualizacion"]
         guardar_huella = fi.get("huella")
         if guardar_huella and not anterior.get("huella"):
-            avisos.append(f"{nombres} ({boe_id}): comienza la vigilancia del XML oficial; se guarda su primera huella")
+            if boe_id in DOCUMENTOS_XML or a.inicial or "todo" in revisado or boe_id in revisado or info["claves"] & revisado:
+                avisos.append(f"{nombres} ({boe_id}): comienza la vigilancia del XML oficial; se guarda su primera huella")
+            else:
+                # Sin texto consolidado y sin apuntar en DOCUMENTOS_XML: el identificador es el del enlace de la página, pero
+                # nadie ha mirado que sea la norma que la página dice. Rojo cada día hasta que alguien lea el título y la
+                # marque como revisada; desde entonces se vigila su XML como las demás.
+                cambio = (f"{nombres} ({boe_id}): sin texto consolidado. Confirmar que es lo que cita la página y marcarla como "
+                          f"revisada: «{fi['titulo'][:200]}», {fi['departamento'][:60]}. Páginas: {paginas}")
+                cambios.append(cambio)
+                pendientes[boe_id] = hashlib.sha1(cambio.encode()).hexdigest()[:12]
+                guardar_huella = None
         if fi.get("anulada"):
             errores.append(f"{nombres} ({boe_id}): el BOE la da por judicialmente anulada. Revisar: {paginas}")
         if fi["derogada"] or fi["agotada"]:
@@ -440,8 +729,14 @@ def main():
                 detalle = "contenido o referencias del XML modificados" if contenido_cambiado else "fecha actualizada"
                 cambio = (f"{nombres} ({boe_id}): {detalle}, {fi['actualizacion'][:8]} (antes: {antes[:20]}). "
                           f"Revisar contra el BOE: {paginas}")
-                cambios.append(cambio)
                 pendientes[boe_id] = hashlib.sha1(cambio.encode()).hexdigest()[:12]
+                if not guardar_huella and re.match(r"^\d{8}", antes):
+                    # Qué ha cambiado y quién lo cita, para revisar antes. No decide nada: el rojo es el mismo sin esto.
+                    try:
+                        cambio += ". Cambios: " + alcance(a.raiz, boe_id, info["paginas"], antes, fi["titulo"])
+                    except (SinRespuesta, LookupError, ValueError, OSError) as exc:
+                        cambio += f". Índice no comprobado: {exc}"
+                cambios.append(cambio)
         for c in info["claves"]:
             nuevo[c] = {"id": boe_id, "actualizacion": guardar, "titulo": fi["titulo"][:160]}
             if guardar_huella:
@@ -496,7 +791,8 @@ def main():
         anota("notice", "BOE-PENDIENTES/1 " + json.dumps({
             "normas": pendientes, "completa": not sin_red and not errores,
         }, separators=(",", ":")))
-        anota("notice", cabeza)
+        for i in range(0, len(cabeza), 3500):
+            anota("notice", cabeza[i:i+3500])
         trozo, trozos = "", []
         for linea in vigiladas:
             if len(trozo) + len(linea) > 3500:
@@ -506,7 +802,7 @@ def main():
         trozos.append(trozo)
         for n, t in enumerate(trozos[:4], 1):
             anota("notice", f"Vigiladas ({n}/{len(trozos)}):\n{t}")
-        for e in (cambios + errores)[:9]:
+        for e in cambios + errores:
             anota("error", e)
         if sin_red and not errores:
             anota("warning", avisos[-1] if avisos else f"BOE caído: {len(sin_red)} normas sin comprobar")

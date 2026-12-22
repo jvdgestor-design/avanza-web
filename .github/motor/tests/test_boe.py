@@ -56,7 +56,17 @@ class FichaXML(unittest.TestCase):
                 self.ficha(xml)
 
     def test_documento_desconocido_no_pasa_silenciosamente_a_xml(self):
-        with mock.patch.object(boe, "pide", side_effect=LookupError("404")) as pedir:
+        """Se lee en el XML del diario, solo si el identificador es el suyo, y main() lo deja en rojo hasta que alguien
+        confirma cuál es (test_un_documento_sin_consolidar_queda_en_rojo_hasta_que_alguien_confirma_cual_es)."""
+        nuevo = "BOE-A-2026-999999"
+        with mock.patch.object(boe, "pide", side_effect=[LookupError("404"), XML]):
+            with self.assertRaisesRegex(LookupError, "identidad del XML no coincide"):
+                boe.ficha(nuevo)
+        with mock.patch.object(boe, "pide", side_effect=[LookupError("404"), XML.replace(IDENT.encode(), nuevo.encode())]):
+            self.assertIn("modelo 151", boe.ficha(nuevo)["titulo"])
+
+    def test_error_distinto_de_404_no_pasa_silenciosamente_a_xml(self):
+        with mock.patch.object(boe, "pide", side_effect=LookupError("403")) as pedir:
             with self.assertRaises(LookupError):
                 boe.ficha("BOE-A-2026-999999")
             self.assertIn("legislacion-consolidada", pedir.call_args.args[0])
@@ -159,6 +169,49 @@ class FlujoVigilancia(unittest.TestCase):
         self.assertEqual(self.ejecutar(cambio)[0], 1)
         self.assertEqual(self.ejecutar(cambio)[0], 1)
         self.assertEqual(self.ejecutar(cambio, ("--revisado", "todo"))[0], 0)
+
+    def test_un_cambio_sin_cita_localizada_sigue_en_rojo(self):
+        """Localizar qué artículo se cita es una ayuda: si no lo encuentra, o el índice falla, el aviso no se apaga."""
+        ley, titulo = "BOE-A-2006-20764", "Ley 35/2006, de 28 de noviembre, de prueba"
+        def ficha(fecha):
+            return {"titulo": titulo, "actualizacion": fecha, "departamento": "Jefatura del Estado", "derogada": False, "agotada": False}
+        citas = {ley: {"uno.html"}}
+        with mock.patch.object(boe, "ficha", return_value=ficha("20261101T080000Z")):
+            self.assertEqual(self.ejecutar(citas=citas, extra=("--inicial",))[0], 0)
+        for efecto in ({"return_value": "Artículo 9 (20261222): sin cita localizada"}, {"side_effect": LookupError("404")}):
+            with mock.patch.object(boe, "ficha", return_value=ficha("20261222T080000Z")), \
+                    mock.patch.object(boe, "alcance", **efecto):
+                for _ in range(2):                                   # y al día siguiente, lo mismo
+                    codigo, salida = self.ejecutar(citas=citas)
+                    self.assertEqual(codigo, 1)
+                    self.assertIn("1 cambiadas sin revisar", salida)
+                    self.assertIn("uno.html", salida)
+        with mock.patch.object(boe, "ficha", return_value=ficha("20261222T080000Z")):
+            self.assertEqual(self.ejecutar(citas=citas, extra=("--revisado", ley))[0], 0)
+
+    def test_un_documento_sin_consolidar_queda_en_rojo_hasta_que_alguien_confirma_cual_es(self):
+        """Un BOE-A que la página enlaza y no está ni en la legislación consolidada ni en DOCUMENTOS_XML."""
+        nuevo, titulo = "BOE-A-2026-9999", "«Orden HFP/1338/2023, de 13 de diciembre, modelo 151.»"
+        def red(url, formato="json"):
+            if formato == "xml":
+                return XML.replace(IDENT.encode(), nuevo.encode())
+            raise LookupError("404")
+        self.ejecutar(extra=("--inicial",))                                         # ya había vigilancia de otra norma
+        citas = {IDENT: {"beckham.html"}, nuevo: {"uno.html"}}
+        def red_dos(url, formato="json"):
+            return XML if IDENT in url else red(url, formato)
+        for _ in range(2):                                                          # y al día siguiente, lo mismo
+            codigo, salida = self.ejecutar(citas=citas, error=red_dos)
+            self.assertEqual(codigo, 1)
+            self.assertIn(titulo, salida)
+            self.assertIn("uno.html", salida)
+            self.assertNotIn("huella", json.loads(Path(self.estado).read_text(encoding="utf-8"))[nuevo])
+        codigo, salida = self.ejecutar(citas=citas, error=red_dos, extra=("--revisado", nuevo))
+        self.assertEqual(codigo, 0)
+        self.assertEqual(self.ejecutar(citas=citas, error=red_dos)[0], 0)           # confirmada, se vigila y no repite aviso
+        cambio = lambda url, formato="json": (r := red_dos(url, formato)) and (
+            r.replace(b"Se aprueba", b"Se modifica") if nuevo.encode() in r else r)
+        self.assertEqual(self.ejecutar(citas=citas, error=cambio)[0], 1)            # y si cambia, rojo
 
     def test_red_o_xml_incompleto_dan_error_con_estado_anterior_intacto(self):
         self.ejecutar(extra=("--inicial",))
@@ -291,6 +344,308 @@ class IdentificacionNormas(unittest.TestCase):
         self.assertFalse(boe.es_esa_norma("Ley 4/2000", titulo))
         self.assertEqual(boe.SEMILLA["Ley Org\u00e1nica 4/2000"], "BOE-A-2000-544")
         self.assertEqual([m.group(1) for m in boe.RX_NORMA.finditer(titulo)], ["Ley Org\u00e1nica"])
+
+
+
+class Reparos279(unittest.TestCase):
+    def test_articulos_sufijos_ordinales_y_otra_ley(self):
+        for titulo, cita, esperado in [
+            ("Artículo primero. Procedimiento.", "artículo primero", True),
+            ("Disposición adicional segunda. Acceso.", "disposición adicional segunda", True),
+            ("Artículo 75.", "artículos 74 bis.2 y 75", True),
+            ("Artículo 74 bis.", "artículos 74 bis.2 y 75", True),
+            ("Artículo 74 ter.", "artículo 74 bis", False),
+            ("Artículo 20.", "art. 20 de la Ley 1/2024", False),
+            ("Artículo 20.", "art. 20 de la LIVA", False),
+            ("Disposición adicional segunda. Acceso.", "disposición adicional segunda de la Ley 1/2024", False),
+            ("Disposición adicional segunda. Acceso.", "disposición adicional segunda de la Ley 3/2024", True),
+            ("Artículo 20.", "art. 20 de la Ley 3/2024", True),
+        ]:
+            with self.subTest(titulo=titulo, cita=cita):
+                self.assertEqual(boe.cita_bloque(cita, IDENT, {"id": "abc", "titulo": titulo},
+                                                "Ley 3/2024, de 5 de enero"), esperado)
+
+    def test_indice_retrasado_y_formato_diccionario(self):
+        b = dict(id="a1", titulo="Artículo 1", fecha_actualizacion="20241201")
+        with mock.patch.object(boe, "pide", return_value={"data": {"bloque": [b]}}):
+            self.assertIn("ninguno en artículos", boe.alcance(".", IDENT, [], "20261101"))
+
+    def test_no_cierra_sin_seccion_y_recupera_ayer(self):
+        from datetime import date
+        cola = mock.Mock(hoy=date(2026, 12, 21))
+        cola.pieza.return_value = {}
+        datos = {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261221"},
+                                      "diario": [{"seccion": [{"codigo": "2A"}]}]}}}
+        with mock.patch.object(boe, "citas_de", return_value={}), mock.patch.object(boe, "pide", return_value=datos):
+            with self.assertRaises(LookupError):
+                boe.sumario(cola, ".")
+        cola.hoy = date(2026, 12, 22)
+        with mock.patch.object(boe, "sumario_fecha") as diario:
+            boe.sumario(cola, ".")
+            self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261221", "20261222"])
+            self.assertEqual(cola.pieza.return_value["pendientes"], [])
+
+    def test_recupera_los_dias_sin_ejecucion_domingos_incluidos(self):
+        from datetime import date
+        for completo, hoy, esperado in [
+            ("20261218", date(2026, 12, 21), ["20261219", "20261220", "20261221"]),  # faltó el sábado; el domingo se mira por si hay extraordinario
+            ("20261224", date(2026, 12, 28), ["20261225", "20261226", "20261227", "20261228"]),  # el 25 de diciembre sí sale
+            ("20261221", date(2026, 12, 22), ["20261220", "20261222"]),  # martes y miércoles repiten el domingo, por si su
+            ("20261222", date(2026, 12, 23), ["20261220", "20261223"]),  # 404 fue un fallo del BOE y sí hubo extraordinario
+            ("20261223", date(2026, 12, 24), ["20261224"]),
+            ("20261223", date(2026, 12, 23), []),
+            (None, date(2026, 12, 23), ["20261223"]),
+        ]:
+            with self.subTest(completo=completo, hoy=hoy):
+                cola = mock.Mock(hoy=hoy)
+                cola.pieza.return_value = {"completo": completo} if completo else {}
+                with mock.patch.object(boe, "sumario_fecha") as diario:
+                    boe.sumario(cola, ".")
+                self.assertEqual([x.args[-1] for x in diario.call_args_list], esperado)
+
+    def test_un_dia_que_falla_queda_pendiente_y_no_corta_los_demas(self):
+        from datetime import date
+        cola = mock.Mock(hoy=date(2026, 12, 23))
+        cola.pieza.return_value = {"completo": "20261221"}
+        with mock.patch.object(boe, "sumario_fecha", side_effect=[None, RuntimeError("inesperado"), None]) as diario:
+            with self.assertRaises(LookupError):
+                boe.sumario(cola, ".")
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261220", "20261222", "20261223"])
+        self.assertEqual(cola.pieza.return_value, {"completo": "20261223", "pendientes": ["20261222"]})
+        with mock.patch.object(boe, "sumario_fecha") as diario:
+            boe.sumario(cola, ".")
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261222"])
+
+
+class Ampliacion279(unittest.TestCase):
+    def test_solo_404_admite_diario_con_identidad_comprobada(self):
+        nuevo = "BOE-A-2026-9999"
+        with mock.patch.object(boe, "pide", side_effect=[LookupError("404"), XML.replace(IDENT.encode(), nuevo.encode())]):
+            self.assertEqual(len(boe.ficha(nuevo)["huella"]), 64)
+        with mock.patch.object(boe, "pide", side_effect=[LookupError("404"), XML]):
+            with self.assertRaises(LookupError):
+                boe.ficha(nuevo)
+
+    def test_enlaces_locales_sin_cruzar_normas(self):
+        b = "BOE-A-2021-11473"
+        html = f"<a href='https://www.boe.es/buscar/act.php?id={b}#a4'>Ley 11/2021</a>"
+        self.assertEqual(boe.enlaces_boe(html), {b})
+        self.assertFalse(boe.enlaces_boe(html.replace("www.boe.es", "www.boe.es.example.org")))
+        f = {"ficha": {"titulo": "Ley 11/2021, de 9 de julio"}}
+        ids = {b: f, IDENT: f}
+        for enlaces, esperado in [({"p": {b}}, b), ({"x": {b}}, None), ({"p": {b, IDENT}}, None)]:
+            self.assertEqual(boe.id_en_paginas("Ley 11/2021", ["p"], enlaces, ids), esperado)
+        self.assertIsNone(boe.id_en_paginas("Ley 11/2021", ["p", "q"], {"p": {b}, "q": {IDENT}}, ids))
+
+    def test_indice_y_citas_por_numero_rango_y_ancla(self):
+        b = dict(id="a8-5", titulo="Artículo 83", fecha_actualizacion="20261222")
+        with tempfile.TemporaryDirectory() as directorio:
+            for pagina, texto in {"uno": "arts. 81 a 84", "dos": "article 83.2", "tres": "Art. 830",
+                                  "cuatro": f'<a href="https://www.boe.es/?id={IDENT}#a8-5">art.</a>'}.items():
+                Path(directorio, pagina).write_text(texto, encoding="utf-8")
+            with mock.patch.object(boe, "pide", return_value={"data": [{"bloque": [b]}]}):
+                self.assertIn("Artículo 83 (20261222): cuatro, dos, uno",
+                              boe.alcance(directorio, IDENT, ["uno","dos","tres","cuatro"], "20261221"))
+                self.assertIn("sin cita localizada", boe.alcance(directorio, IDENT, ["tres"], "20261221"))
+                self.assertIn("ninguno en artículos", boe.alcance(directorio, IDENT, ["uno"], "20261223"))
+            with mock.patch.object(boe, "pide", return_value={"data": [{"bloque": []}]}):
+                with self.assertRaises(LookupError):
+                    boe.alcance(directorio, IDENT, ["uno"], "20261221")
+
+    def test_sumario_mismo_id_una_vez_y_fecha_comprobada(self):
+        from datetime import date
+        cola = mock.Mock(hoy=date(2026, 12, 22))
+        cola.pieza.return_value = {}
+        item = {"identificador": "BOE-A-2026-26785", "titulo": "Medidas urgentes"}
+        sec = [{"codigo": "1", "departamento": [{"item": [item, item]}]},
+               {"codigo": "2A", "item": [{"identificador": "BOE-A-2026-1"}]}]
+        datos = {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261222"},
+                                      "diario": [{"seccion": sec}]}}}
+        diario = """<documento><metadatos><identificador>BOE-A-2026-26785</identificador>
+          <titulo>Medidas urgentes</titulo><fecha_publicacion>20261222</fecha_publicacion></metadatos>
+          <texto>Prórroga</texto><analisis><referencias><anteriores><anterior referencia="BOE-A-2020-14368">
+          <palabra>MODIFICA</palabra></anterior></anteriores></referencias></analisis></documento>"""
+        with mock.patch.object(boe, "citas_de", return_value={"BOE-A-2020-14368":{"p"}}):
+            with mock.patch.object(boe, "pide", side_effect=[datos, diario.replace("20261222", "20261221")]):
+                with self.assertRaises(LookupError):
+                    boe.sumario(cola, ".")
+                self.assertEqual(cola.pieza.return_value, {'pendientes': ['20261222']})
+            with mock.patch.object(boe, "pide", side_effect=[datos, diario]):
+                boe.sumario(cola, ".")
+                boe.sumario(cola, ".")
+        cola.aviso.assert_called_once()
+        self.assertIn("BOE-A-2020-14368", cola.aviso.call_args.args[1])
+        cola.pieza.return_value = {}
+        with mock.patch.object(boe, "citas_de", return_value={"Real Decreto Legislativo 1/2020": {"p"}}), \
+                mock.patch.object(boe, "pide", side_effect=[datos, diario.replace("14368", "4859")]), \
+                mock.patch.object(boe, "ficha", return_value={"titulo": "Real Decreto Legislativo 1/2020, de 5 de mayo"}):
+            boe.sumario(cola, ".")
+            self.assertIn("BOE-A-2020-4859", cola.aviso.call_args.args[1])
+        self.assertTrue(boe.TEMAS.search("Impuesto sobre Sociedades"))
+        self.assertFalse(boe.TEMAS.search("comunidades autónomas"))
+
+
+class Temas280(unittest.TestCase):
+    def test_temas_solo_titulo_y_materias_y_referencias_conservadas(self):
+        item = {"identificador": "BOE-A-2026-26785", "titulo": "Medidas urgentes"}
+        datos = {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261222"},
+                    "diario": [{"seccion": [{"codigo": "1", "item": [item]}]}]}}}
+        xml = """<documento><metadatos><identificador>BOE-A-2026-26785</identificador>
+            <titulo>Medidas urgentes</titulo><fecha_publicacion>20261222</fecha_publicacion>
+            </metadatos><texto>IVA e IRPF en una cita incidental.</texto>
+            <analisis>{}</analisis></documento>"""
+        for analisis, citas, esperado in [
+            ("", {}, False),
+            ("<materias><materia codigo='1'>Seguridad Social</materia></materias>", {}, True),
+            ("<referencias><anteriores><anterior referencia='BOE-A-2020-14368'>"
+             "<palabra>MODIFICA</palabra></anterior></anteriores></referencias>",
+             {"BOE-A-2020-14368": {"p"}}, True),
+        ]:
+            with self.subTest(analisis=analisis):
+                cola = mock.Mock()
+                with mock.patch.object(boe, "citas_de", return_value=citas), \
+                     mock.patch.object(boe, "pide", side_effect=[datos, xml.format(analisis)]):
+                    boe.sumario_fecha(cola, ".", "20261222")
+                self.assertEqual(cola.aviso.called, esperado)
+        # El título basta aunque el análisis no tenga materias.
+        item["titulo"] = "Medidas sobre IRPF"
+        cola = mock.Mock()
+        with mock.patch.object(boe, "citas_de", return_value={}), \
+             mock.patch.object(boe, "pide", side_effect=[datos, xml.format("").replace("Medidas urgentes", item["titulo"]) ]):
+            boe.sumario_fecha(cola, ".", "20261222")
+        self.assertIn("irpf", cola.aviso.call_args.args[1])
+
+
+class Reparos280(unittest.TestCase):
+    """Repaso de Claude a la v2: referencias sin ID (BOE-A-2026-26581, 19/12), léxico de extranjería y domingo."""
+    ANALISIS = ("<referencias><anteriores>"
+                "<anterior referencia='---'><palabra>DEROGA</palabra>"
+                "<texto>el Decreto 22/1999, de 11 de febrero (BOCM núm. 41, de 18 de febrero de 1999)</texto></anterior>"
+                "<anterior referencia='---'><palabra>MODIFICA</palabra>"
+                "<texto>los arts. 30.4 y 38.1 del Decreto 21/2002, de 24 de enero (BOCM núm. 30)</texto></anterior>"
+                "</anteriores></referencias>")
+
+    def _dia(self, citas, analisis, titulo="Ley 7/2026, de 3 de noviembre, de Defensa del Contribuyente"):
+        item = {"identificador": "BOE-A-2026-26581", "titulo": titulo}
+        datos = {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261219"},
+                    "diario": [{"seccion": [{"codigo": "1", "item": [item]}]}]}}}
+        xml = (f"<documento><metadatos><identificador>BOE-A-2026-26581</identificador><titulo>{titulo}</titulo>"
+               f"<fecha_publicacion>20261219</fecha_publicacion></metadatos><texto>Texto.</texto>"
+               f"<analisis>{analisis}</analisis></documento>")
+        cola = mock.Mock()
+        with mock.patch.object(boe, "citas_de", return_value=citas), \
+             mock.patch.object(boe, "pide", side_effect=[datos, xml]), \
+             mock.patch.object(boe, "ficha", side_effect=AssertionError("no debe pedir ficha sin ID")):
+            boe.sumario_fecha(cola, ".", "20261219")
+        return cola
+
+    def test_referencia_sin_id_no_bloquea_el_dia(self):
+        cola = self._dia({}, self.ANALISIS)
+        cola.revisada.assert_called_once_with("sumario:20261219")
+        self.assertFalse(cola.aviso.called)
+
+    def test_referencia_sin_id_avisa_si_es_una_norma_citada_por_nombre(self):
+        for citada in ("Decreto 22/1999", "Decreto 21/2002"):  # la segunda va tras «los arts. 30.4 y 38.1 del»
+            cola = self._dia({citada: {"p"}}, self.ANALISIS)
+            self.assertIn(citada, cola.aviso.call_args.args[1])
+        self.assertFalse(self._dia({"Decreto 22/19": {"p"}}, self.ANALISIS).aviso.called)
+
+    def test_referencia_con_id_mal_formado_sigue_en_rojo(self):
+        malo = self.ANALISIS.replace("referencia='---'", "referencia='BOE-X'", 1)
+        with self.assertRaises(LookupError):
+            self._dia({}, malo)
+
+    def test_materia_extranjeros_y_titulo_del_reglamento(self):
+        self.assertTrue(boe.TEMAS.search("Acuerdos internacionales; Extranjeros; Migraciones"))
+        self.assertTrue(boe.TEMAS.search("sobre derechos y libertades de los extranjeros en España"))
+        self.assertTrue(boe.TEMAS.search("Extranjería"))
+        self.assertFalse(boe.TEMAS.search("inversiones extranjeras directas"))
+
+    def test_domingo_de_hoy_no_entra_y_lo_recupera_el_lunes(self):
+        from datetime import date
+        cola = mock.Mock(hoy=date(2026, 12, 27))
+        cola.pieza.return_value = {"completo": "20261225"}
+        with mock.patch.object(boe, "sumario_fecha") as diario:
+            boe.sumario(cola, ".")
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261226"])
+        self.assertEqual(cola.pieza.return_value, {"completo": "20261226", "pendientes": []})
+        cola = mock.Mock(hoy=date(2020, 10, 26))  # confirmación de ChatGPT: domingo 25/10/2020 con BOE-S-2020-282
+        cola.pieza.return_value = {"completo": "20201024"}
+        with mock.patch.object(boe, "sumario_fecha") as diario:
+            boe.sumario(cola, ".")
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20201025", "20201026"])
+
+    def test_domingo_sin_edicion_queda_mirado_y_otro_fallo_pendiente(self):
+        cola = mock.Mock()
+        with mock.patch.object(boe, "pide", side_effect=LookupError("404")):
+            boe.sumario_fecha(cola, ".", "20261220")
+        self.assertFalse(cola.revisada.called)           # un 404 no es una lectura: no da nada por resuelto
+        with mock.patch.object(boe, "pide", side_effect=LookupError("404")), self.assertRaises(LookupError):
+            boe.sumario_fecha(mock.Mock(), ".", "20261221")  # en lunes, un 404 es fallo
+        with mock.patch.object(boe, "pide", side_effect=LookupError("500")), self.assertRaises(LookupError):
+            boe.sumario_fecha(mock.Mock(), ".", "20261220")
+
+    def test_con_la_cola_de_verdad_guarda_el_dia_y_la_linea(self):
+        """El sumario por dentro de vigia.py, sin sustituir la cola: la pieza se acepta, el aviso llega a cola-trabajo.md, el
+        día queda guardado en estado.json y la misma jornada no se vuelve a leer."""
+        from datetime import date
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        self.addCleanup(sys.path.remove, sys.path[0])
+        import vigia
+        item = {"identificador": "BOE-A-2026-26581", "titulo": "Real Decreto-ley 9/2026, de medidas de prueba"}
+        dia = {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261224"},
+                                    "diario": [{"seccion": [{"codigo": "1", "item": [item]}]}]}}}
+        xml = (f"<documento><metadatos><identificador>BOE-A-2026-26581</identificador><titulo>{item['titulo']}</titulo>"
+               "<fecha_publicacion>20261224</fecha_publicacion></metadatos><texto>Texto.</texto><analisis><referencias>"
+               "<anteriores><anterior referencia='BOE-A-2006-20764'><palabra>MODIFICA</palabra><texto>la Ley 35/2006</texto>"
+               "</anterior></anteriores></referencias></analisis></documento>")
+        def red(url, formato="json"):
+            if url.endswith("/sumario/20261224"):
+                return dia
+            if formato == "xml" and url.endswith("BOE-A-2026-26581"):
+                return xml
+            raise AssertionError("no se esperaba " + url)
+        with tempfile.TemporaryDirectory() as datos, tempfile.TemporaryDirectory() as raiz:
+            Path(raiz, "una.html").write_text('<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764">IRPF</a>', "utf-8")
+            cola = vigia.Cola(datos, date(2026, 12, 24))
+            with mock.patch.object(boe, "pide", side_effect=red) as pedir, mock.patch.dict(sys.modules, {"boe": boe}), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                vigia.ejecuta_piezas(cola, ["sumario"], raiz, datos)
+                cola.cierra()
+                self.assertEqual(pedir.call_count, 2)
+                self.assertIn("- NORMA · BOE-A-2026-26581 - BOE-A-2006-20764", Path(datos, "cola-trabajo.md").read_text("utf-8"))
+                self.assertEqual(json.loads(Path(datos, "estado.json").read_text("utf-8"))["piezas"]["sumario"],
+                                 {"completo": "20261224", "pendientes": []})
+                otra = vigia.Cola(datos, date(2026, 12, 24))         # otra ejecución del mismo día, con lo guardado
+                vigia.ejecuta_piezas(otra, ["sumario"], raiz, datos)
+                self.assertEqual(pedir.call_count, 2)
+
+    def test_referencia_sin_id_avisa_tambien_con_norma_de_semilla(self):
+        """Contraejemplo de ChatGPT: «---» y una ley que SEMILLA traduce a ID."""
+        analisis = self.ANALISIS.replace("el Decreto 22/1999, de 11 de febrero (BOCM núm. 41, de 18 de febrero de 1999)",
+                                         "el artículo 1 de la Ley 35/2006, de 28 de noviembre", 1)
+        with mock.patch.dict(boe.SEMILLA, {"Ley 35/2006": "BOE-A-2006-20764"}):
+            cola = self._dia({"Ley 35/2006": {"p"}}, analisis)
+        self.assertIn("Ley 35/2006", cola.aviso.call_args.args[1])
+
+    def test_referencia_sin_id_avisa_con_norma_que_la_web_solo_enlaza(self):
+        """Segundo contraejemplo de ChatGPT (v3): la web vigila la norma por su enlace BOE-A y no la nombra."""
+        def analisis(norma):
+            return self.ANALISIS.replace("el Decreto 22/1999, de 11 de febrero (BOCM núm. 41, de 18 de febrero de 1999)",
+                                         f"el artículo 1 de la {norma}, de 28 de noviembre", 1)
+        with mock.patch.dict(boe.SEMILLA, {"Ley 35/2006": "BOE-A-2006-20764"}):
+            cola = self._dia({"BOE-A-2006-20764": {"p"}}, analisis("Ley 35/2006"))
+        self.assertIn("Ley 35/2006", cola.aviso.call_args.args[1])
+        self.assertFalse(self._dia({"BOE-A-2006-20764": {"p"}}, self.ANALISIS).aviso.called)      # otra norma: no avisa
+        # Fuera de SEMILLA: el nombre sale del estado guardado o de la ficha del BOE. Sin ninguno, el día no se da por mirado.
+        ident, titulo = "BOE-A-2031-77", "Ley 9/2031, de 28 de noviembre, de prueba"
+        self.assertEqual(boe.nombres_vigilados({ident: {"p"}}, {ident: {"id": ident, "titulo": titulo}}), {"Ley 9/2031"})
+        with mock.patch.object(boe, "ficha", return_value={"titulo": titulo}) as pide_ficha:
+            self.assertEqual(boe.nombres_vigilados({ident: {"p"}, "Ley 1/2000": {"p"}}, {}), {"Ley 9/2031", "Ley 1/2000"})
+        pide_ficha.assert_called_once_with(ident)
+        for respuesta in ({"return_value": {"titulo": ""}}, {"side_effect": LookupError("404")}):
+            with mock.patch.object(boe, "ficha", **respuesta), self.assertRaises(LookupError):
+                boe.nombres_vigilados({ident: {"p"}}, {})
 
 
 if __name__ == "__main__":
