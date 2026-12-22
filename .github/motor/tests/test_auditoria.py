@@ -177,10 +177,60 @@ class Fichas(unittest.TestCase):
         c = auditoria.cuerpo_de("ficha", "x", "ÍNDICE", "22/12/2026")
         (sistema,) = c["system"]
         for si in ("copiada carácter a carácter", "va en «faltan». No lo escribas", "Sin precios que la ficha no tenga",
-                   "Steuerberater", '"cita": "literal de esa página"', "Hoy es 22/12/2026"):
+                   "Steuerberater", '"c": [["x.html", "cita literal de esa página"]]', "Hoy es 22/12/2026",
+                   "Los encabezados y las preguntas no llevan ningún dato que no esté, con su cita, en el texto de debajo"):
             self.assertIn(si, sistema["text"])
         self.assertNotIn("Lees la web", sistema["text"])          # no hereda el papel de lector
         self.assertEqual(c["max_tokens"], auditoria.SALIDA["ficha"])
+        self.assertEqual(auditoria.FORMATO["ficha"].count('"c": [['), 5)      # título, párrafo, lista, respuesta y cambio
+        self.assertIn('"titulo": "encabezado que diga algo", "c": [[', auditoria.FORMATO["ficha"])
+
+    def test_una_ficha_cabe_en_la_plaza_minima_y_no_sale_si_ya_no_queda_saldo(self):
+        c = auditoria.cuerpo_de("ficha", "x" * auditoria.TOPE_APOYO, "", "22/12/2026")
+        cota = gasto.cota(c["model"], c)
+        self.assertLess(cota, 1.0)                     # cabe hasta en la plaza más pequeña que admite el flujo
+        bolsa = auditoria.Bolsa(mock.Mock(usd=1.0, dia=gasto.hoy_madrid().isoformat()))
+        bolsa.gastado = 1.0 - cota + 0.001
+        with self.assertRaises(gasto.SinPresupuesto):  # con lo ya gastado no cabe: no sale
+            bolsa.autoriza(c)
+
+    def test_las_lecturas_largas_de_la_web_de_hoy_caben_en_un_dia(self):
+        # con el tope de salida nuevo, un idioma entero o un lote de temas no puede pasar de lo que admite un día
+        web_real = auditoria.pon_enlaces(auditoria.paginas_de(str(MOTOR.parents[1])))
+        for modo in ("idioma", "tema"):
+            trabajo = auditoria.encargos(modo, web_real)
+            self.assertTrue(trabajo)
+            for clave, usuario in trabajo:
+                c = auditoria.cuerpo_de(modo, usuario, "", "22/12/2026")
+                self.assertLess(gasto.cota(c["model"], c), gasto.umbral_revision(), clave)
+
+    def test_coteja_cada_cita_con_su_pagina(self):
+        self.ficha["texto"] = "El plazo es del [1 al 20 de enero](x.html) y l’impôt se paie en ligne."
+        cita = lambda t, f="de-service-x.html": [[f, t]]       # noqa: E731
+        buena, falsa = cita("plazo es del 1 al 20 de enero"), cita("del 1 al 31 de enero")
+        def borrador(**x):
+            return dict({"secciones": [{"titulo": "T", "c": buena, "parrafos": [{"t": "P", "c": buena}],
+                                        "lista": [{"t": "L", "c": cita("l'impôt se paie en ligne")}]}],
+                         "preguntas": [{"pregunta": "¿?", "respuesta": "R", "c": buena}],
+                         "cambiar": [{"de": "a", "a": "B", "c": buena}], "faltan": ["algo"]}, **x)
+        self.assertEqual(auditoria.coteja(borrador(), self.paginas), ([], []))
+        mal = auditoria.coteja(borrador(preguntas=[{"pregunta": "¿?", "respuesta": "R", "c": falsa + buena}]), self.paginas)
+        self.assertEqual(mal, (falsa, []))                                  # una cita inventada se ve aunque haya otra buena
+        de_otra = cita("plazo es del 1 al 20 de enero", "service-x.html")   # existe, pero no en la página que dice
+        self.assertEqual(auditoria.coteja(borrador(cambiar=[{"de": "a", "a": "B", "c": de_otra}]), self.paginas), (de_otra, []))
+        no_hay = cita("el plazo es del 1", "no-existe.html")
+        self.assertEqual(auditoria.coteja(borrador(cambiar=[{"a": "B", "c": no_hay}]), self.paginas), (no_hay, []))
+        for c in ([], None, "texto", [["solo-fichero.html"]], cita("  "), cita("&nbsp;"), cita("&nbsp;", "no-existe.html"),
+                  cita("el plazo es"), [[["de-service-x.html"], "el plazo es del 1"]], [[{"f": 1}, "el plazo es del 1"]],
+                  [["de-service-x.html", 7]], [{"de-service-x.html": "el plazo es del 1"}]):  # sin cita, con otra forma o corta
+            self.assertEqual(auditoria.coteja({"preguntas": [{"respuesta": "R", "c": c}]}, self.paginas), ([], ["R"]))
+        viejo = {"secciones": [{"titulo": "T", "c": buena, "parrafos": ["suelto"], "lista": []}]}   # el formato anterior
+        self.assertEqual(auditoria.coteja(viejo, self.paginas), ([], ["suelto"]))
+        self.assertEqual(auditoria.coteja({"secciones": "roto", "preguntas": None}, self.paginas), ([], []))
+
+    def test_deja_sitio_para_pensar(self):
+        # el modelo piensa siempre y eso cuenta en la salida: con 10.000 o menos, fichas cortadas sin texto (22/12/2026)
+        self.assertGreaterEqual(min(auditoria.SALIDA.values()), 16000)
 
     def test_el_flujo_la_admite(self):
         yml = (MOTOR.parent / "workflows" / "auditoria.yml").read_text(encoding="utf-8")
@@ -337,6 +387,30 @@ class Programa(unittest.TestCase):
         self.assertEqual(codigo, 0)
         self.assertEqual([x["clave"] for x in self.lee()], ["dos.html", "tres.html", "uno.html"])
         self.assertNotIn("PRIVADO", registro)
+
+    def test_una_ficha_guarda_sus_citas_falsas_y_el_registro_solo_las_cuenta(self):
+        borrador = {"preguntas": [{"pregunta": "¿?", "respuesta": "PRIVADO", "c": [["uno.html", "una frase inventada entera"]]},
+                                  {"pregunta": "¿?", "respuesta": "SIN", "c": [[["uno.html"], "una cita con otra forma"]]}]}
+        with mock.patch.object(auditoria, "llama", side_effect=[self.r(json.dumps(borrador))]), \
+                mock.patch.dict(os.environ, {
+                    "ANTHROPIC_API_KEY": "k", "AVANZA_GASTO_SALIDA": str(Path(self.tmp.name, "gasto.json")),
+                    "AVANZA_GASTO_PLAZA": '{"id": "p1", "usd": 5, "dia": "2026-12-23"}'}), \
+                mock.patch("sys.stdout", new=io.StringIO()) as registro:
+            auditoria.main(["--raiz", str(self.web), "--modo", "ficha", "--salida", str(self.salida), "--paginas", "uno.html"])
+        dato = json.loads((self.salida / "ficha-uno.json").read_text(encoding="utf-8"))
+        self.assertEqual((dato["citas_falsas"], dato["sin_cita"]), ([["uno.html", "una frase inventada entera"]], ["SIN"]))
+        self.assertIn("uno.html: 1 citas no están literales en su página y 1 textos van sin cita", registro.getvalue())
+        self.assertNotIn("PRIVADO", registro.getvalue())
+
+    def test_una_ficha_con_otra_forma_se_guarda_y_no_corta_la_pasada(self):
+        web(self.web, uno=("es", "Uno", [], ""), dos=("es", "Dos", [], ""), tres=("es", "Tres", [], ""))
+        rotas = [self.r('[{"titulo": "una lista"}]'), self.r('{"preguntas": [{"respuesta": "R", "c": [[["x"], "cita"]]}]}'), self.r("7")]
+        with mock.patch.object(auditoria, "ficha", side_effect=[([], [1], "sin JSON válido"), ("", json.loads(
+                rotas[1]["content"][0]["text"]), ""), ("7", 7, "sin JSON válido")]):
+            codigo, registro = self.ejecuta(rotas, "--modo", "ficha", "--paginas", "uno.html,dos.html,tres.html")
+        self.assertEqual(codigo, 0)
+        self.assertIn("ficha: 3 de 3", registro)
+        self.assertEqual(len(list(self.salida.iterdir())), 3)
 
     def test_un_fallo_no_corta_y_sale_en_rojo(self):
         codigo, _ = self.ejecuta([RuntimeError("API 500"), self.r("{}"), self.r("roto")])
