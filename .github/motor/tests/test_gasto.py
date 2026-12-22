@@ -263,6 +263,32 @@ class Libro(unittest.TestCase):
         lib.cierra([(p1, "usado", "claude-sonnet-5-5", uso, "")])
         self.assertEqual(self.o.ficheros(), f)
 
+    def test_un_consumo_que_no_se_conoce_no_libera_dinero(self):
+        """Repaso de ChatGPT del 281 (22/12/2026): una respuesta sin contadores se cerraba como gasto 0."""
+        malos = [{}, None, {"input_tokens": 1000}, {"output_tokens": 5}, {"input_tokens": -1000, "output_tokens": 0},
+                 {"input_tokens": 1000, "output_tokens": 100, "cache_creation": {"ephemeral_5m_input_tokens": 100000}},
+                 {"input_tokens": 10, "output_tokens": 5, "server_tool_use": {"web_search_requests": -1}},
+                 {"input_tokens": 10, "output_tokens": 5, "server_tool_use": {"web_search_requests": 0.5}},
+                 {"input_tokens": 10, "output_tokens": True}, {"input_tokens": 10, "output_tokens": 5, "cache_creation": {"x": -1}},
+                 {"input_tokens": 10, "output_tokens": 5, "cache_creation": 7}]
+        for uso in malos:
+            self.assertFalse(gasto.uso_valido(uso), uso)
+        for uso in ({"input_tokens": 10, "output_tokens": 0, "cache_read_input_tokens": None, "server_tool_use": {
+                        "web_search_requests": 1}},
+                    {"input_tokens": 9, "output_tokens": 9, "cache_creation": None, "server_tool_use": None},
+                    {"input_tokens": 9, "output_tokens": 9, "cache_creation_input_tokens": 30, "cache_read_input_tokens": 2,
+                     "cache_creation": {"ephemeral_5m_input_tokens": 10, "ephemeral_1h_input_tokens": 20}}):
+            self.assertTrue(gasto.uso_valido(uso), uso)
+        origen = Origen({})
+        self.addCleanup(origen.cierra)
+        libro = gasto.Libro(origen.clon(), "auditoria")
+        for uso in malos:
+            plaza = libro.reserva("redaccion", 0.1)[0]
+            self.assertEqual(libro.liquida(plaza, "claude-opus-5-5", uso)[0][:2], ("incierto", 0.1), uso)
+        dia, mes, vivas = gasto.totales(origen.ficheros().items(), gasto.hoy_madrid())
+        n = len(malos)
+        self.assertEqual((round(dia, 6), round(mes, 6), vivas), (round(n / 10, 6), round(n / 10, 6), n))   # cuentan enteras
+
     def test_concilia(self):
         lib = self.libro()
         (p,) = lib.reserva("revision", 0.5)
