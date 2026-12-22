@@ -95,7 +95,7 @@ class Encargos(unittest.TestCase):
         self.assertIn("la enlazan 0 páginas de la web, 0 desde su contenido", por["c.html"])
 
     def test_el_encargo_pide_evidencia(self):
-        for modo in auditoria.FORMATO:
+        for modo in ("pagina", "idioma", "tema"):
             sistema = auditoria.cuerpo_de(modo, "x", "ÍNDICE", "22/12/2026")["system"][0]["text"]
             self.assertIn("¿has leído completas las páginas comparadas", sistema)
             self.assertIn("No deduzcas duplicidad del título ni falta de demanda", sistema)
@@ -125,6 +125,66 @@ class Encargos(unittest.TestCase):
             self.assertGreater(gasto.cota(c["model"], c), 0)
             self.assertIn("Hoy es 22/12/2026", c["system"][0]["text"])
             self.assertEqual(len(c["system"]), 2 if modo == "pagina" else 1)
+
+
+class Fichas(unittest.TestCase):
+    """El borrador de una página de servicio: qué páginas la acompañan y qué se le pide."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        def pagina(nombre, lang, enlaces=(), parejas=(), relleno=40):
+            cuerpo = "".join(f'<p>Véase <a href="{e}?pagina={nombre}">{e}</a>.</p>' for e in enlaces)
+            alt = "".join(f'<link rel="alternate" hreflang="x" href="https://grupoavanzaconsultores.es/{q}">' for q in parejas)
+            Path(self.tmp.name, nombre).write_text(
+                f'<!DOCTYPE html><html lang="{lang}"><head><title>{nombre}</title>{alt}</head><body><main><h1>{nombre}</h1>'
+                f'<p>{"palabra " * relleno}</p>{cuerpo}</main></body></html>', encoding="utf-8")
+        pagina("de-service-x.html", "de", ["de-guia.html", "de-kontakt.html", "guide.html"], ["service-x.html", "ru-x.html", "fr-x.html"])
+        pagina("service-x.html", "en")
+        pagina("fr-x.html", "fr")
+        pagina("ru-x.html", "ru")
+        pagina("de-guia.html", "de")
+        pagina("de-otra.html", "de", ["de-service-x.html"])
+        pagina("de-ajena.html", "de")
+        pagina("guide.html", "en")
+        pagina("de-kontakt.html", "de", ["de-service-x.html"])
+        pagina("de.html", "de", ["de-service-x.html"])
+        self.paginas = auditoria.pon_enlaces(auditoria.paginas_de(self.tmp.name))
+        self.ficha = next(p for p in self.paginas if p["fichero"] == "de-service-x.html")
+
+    def apoyo(self):
+        return [p["fichero"] for p in auditoria.apoyo_de(self.ficha, self.paginas)]
+
+    def test_solo_las_pedidas(self):
+        self.assertEqual(auditoria.encargos("ficha", self.paginas), [])
+        self.assertEqual(auditoria.encargos("ficha", self.paginas, {"no-existe.html"}), [])
+        ((clave, texto),) = auditoria.encargos("ficha", self.paginas, {"de-service-x.html"})
+        self.assertEqual(clave, "de-service-x.html")
+        self.assertTrue(texto.startswith("FICHA\n=== de-service-x.html"))
+        self.assertLess(texto.index("PÁGINAS DE APOYO"), texto.index("=== service-x.html"))
+
+    def test_apoyo_del_mismo_tramite(self):
+        # primero dos versiones de la ficha, luego las guías de su idioma, luego las demás versiones; ni portada, ni
+        # formulario, ni una guía de otro idioma, ni una que no trata el trámite, ni ella misma
+        self.assertEqual(self.apoyo(), ["service-x.html", "fr-x.html", "de-guia.html", "de-otra.html", "ru-x.html"])
+
+    def test_la_que_no_cabe_se_salta(self):
+        grande = next(p for p in self.paginas if p["fichero"] == "de-guia.html")
+        grande["texto"] = "x" * (auditoria.TOPE_APOYO + 1)
+        self.assertEqual(self.apoyo(), ["service-x.html", "fr-x.html", "de-otra.html", "ru-x.html"])
+
+    def test_el_encargo_solo_admite_datos_con_su_cita(self):
+        c = auditoria.cuerpo_de("ficha", "x", "ÍNDICE", "22/12/2026")
+        (sistema,) = c["system"]
+        for si in ("copiada carácter a carácter", "va en «faltan». No lo escribas", "Sin precios que la ficha no tenga",
+                   "Steuerberater", '"cita": "literal de esa página"', "Hoy es 22/12/2026"):
+            self.assertIn(si, sistema["text"])
+        self.assertNotIn("Lees la web", sistema["text"])          # no hereda el papel de lector
+        self.assertEqual(c["max_tokens"], auditoria.SALIDA["ficha"])
+
+    def test_el_flujo_la_admite(self):
+        yml = (MOTOR.parent / "workflows" / "auditoria.yml").read_text(encoding="utf-8")
+        self.assertIn('case "$MODO" in pagina|idioma|tema|ficha) ;;', yml)
 
 
 class Flujo(unittest.TestCase):
