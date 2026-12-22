@@ -2,7 +2,7 @@
 
 Cada bloque se salta solo si falta su secreto, y lo dice en el registro:
   BING_API_KEY  Bing Webmaster API: solo consultas de cuota, páginas en índice, dominios enlazantes
-                (GetLinkCounts → GetUrlLinks) y errores de rastreo. Conserva los cambios pendientes.
+                (GetLinkCounts → GetUrlLinks) y errores de rastreo. Conserva los cambios pendientes de ambos mapas.
                 Los envíos se hacen exclusivamente mediante el lote manual revisado de bing_exacto.py.
                 Doc: learn.microsoft.com/en-us/bingwebmaster/getting-access y
                 learn.microsoft.com/en-us/dotnet/api/microsoft.bing.webmaster.api.interfaces.iwebmasterapi
@@ -22,10 +22,12 @@ import http.client
 import hashlib
 import html
 import json
+import math
 import os
 import re
 import subprocess
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -45,6 +47,7 @@ GSC_MIN_IMPR = 20
 YANDEX_ESPERA = 20            # segundos por petición a Yandex
 YANDEX_TOPE = 120             # segundos para todo el bloque de Yandex: si no ha acabado, se deja para mañana
 CAIDA_DIAS = 7                # un 5xx o un silencio de la API es aviso normal; a los 7 días seguidos, rojo
+GSC_REINTENTOS = (5, 10)      # espera antes del segundo y del tercer intento
 
 
 class ErrorApi(Exception):
@@ -99,8 +102,26 @@ def fecha_ms(v):
         return None
 
 
-def urls_sitemap(raiz):
-    arbol = ET.parse(os.path.join(raiz, "sitemap.xml")).getroot()
+def locs_mapa(arbol):
+    entradas = list(arbol)
+    if arbol.tag != f"{{{NS['s']}}}urlset" or not entradas:
+        raise ValueError("se esperaba un urlset con al menos una URL")
+    urls = []
+    for entrada in entradas:
+        locs = entrada.findall("s:loc", NS)
+        if entrada.tag != f"{{{NS['s']}}}url" or len(locs) != 1 or len(locs[0]):
+            raise ValueError("cada entrada del mapa debe contener un loc")
+        url = (locs[0].text or "").strip()
+        if not url.startswith(BASE) or any(c.isspace() for c in url):
+            raise ValueError("loc vacío o fuera del dominio")
+        urls.append(url)
+    return urls
+
+
+def urls_sitemap(raiz, fichero="sitemap.xml"):
+    arbol = ET.parse(os.path.join(raiz, fichero)).getroot()
+    if fichero == "sitemap-bing.xml":
+        return locs_mapa(arbol)
     return [(x.text or "").strip() for x in arbol.findall("s:url/s:loc", NS)]
 
 
@@ -116,7 +137,7 @@ def git(raiz, *args):
 def cambiadas(raiz, est, urls):
     """URL nuevas en el sitemap o con su página cambiada desde la última ejecución."""
     previas = set(est.get("urls", []))
-    nuevas = [u for u in urls if previas and u not in previas]
+    nuevas = [u for u in urls if u not in previas] if "urls" in est else []
     sha = est.get("sha")
     tocadas = []
     if sha and git(raiz, "cat-file", "-e", sha + "^{commit}") is not None:
@@ -248,6 +269,42 @@ def bing(cola, urls, cambios, est, metr, clave, abre=None, raiz=None):
 
 
 # ------------------------------------------------------------------ Search Console
+def respuesta_gsc_valida(operacion, respuesta):
+    if not isinstance(respuesta, dict) or "error" in respuesta:
+        return False
+    if operacion == "inspect":
+        inspeccion = respuesta.get("inspectionResult")
+        estado = inspeccion.get("indexStatusResult") if isinstance(inspeccion, dict) else None
+        return isinstance(estado, dict) and estado.get("verdict") in ("PASS", "PARTIAL", "FAIL", "NEUTRAL")
+    if "rows" not in respuesta:
+        return respuesta.get("responseAggregationType") in ("byPage", "byProperty")
+    filas = respuesta["rows"]
+    return isinstance(filas, list) and all(
+        isinstance(fila, dict) and isinstance(fila.get("keys"), list) and len(fila["keys"]) == 2
+        and all(isinstance(clave, str) for clave in fila["keys"])
+        and all(type(fila.get(campo)) in (int, float) and math.isfinite(fila[campo])
+                for campo in ("clicks", "impressions", "position"))
+        for fila in filas
+    )
+
+
+def pide_gsc(operacion, url, cuerpo, cabeceras, abre):
+    for espera in (*GSC_REINTENTOS, None):
+        try:
+            estado, respuesta = pide(url, "POST", cuerpo, cabeceras, abre)
+            if estado == 200 and not respuesta_gsc_valida(operacion, respuesta):
+                detalle = "HTTP 200 sin respuesta válida"
+            elif 500 <= estado < 600:
+                detalle = f"HTTP {estado}"
+            else:
+                return estado, respuesta
+        except (OSError, http.client.HTTPException, ValueError, OverflowError) as e:
+            detalle = f"sin respuesta válida ({type(e).__name__})"
+        if espera is None:
+            raise ErrorTransitorio(f"Search Console {operacion}: {detalle}")
+        time.sleep(espera)
+
+
 def token_google(clave_json):
     from google.oauth2 import service_account  # pip install google-auth (solo si hay GSC_KEY)
     import google.auth.transport.requests
@@ -288,10 +345,10 @@ def gsc(cola, raiz, urls, est, metr, clave_json, titulos, abre=None, token=None)
     no_index, caidas = [], []
     for i, u in enumerate(urls):
         cuerpo = {"inspectionUrl": u, "siteUrl": sitio, "languageCode": "es"}
-        st, r = pide(GSC_INSPECT, "POST", cuerpo, cab, abre)
+        st, r = pide_gsc("inspect", GSC_INSPECT, cuerpo, cab, abre)
         if st == 403 and i == 0 and sitio.startswith("sc-domain:"):
             sitio = BASE   # propiedad de prefijo de URL
-            st, r = pide(GSC_INSPECT, "POST", dict(cuerpo, siteUrl=sitio), cab, abre)
+            st, r = pide_gsc("inspect", GSC_INSPECT, dict(cuerpo, siteUrl=sitio), cab, abre)
         if st != 200:
             raise ErrorApi(f"Search Console inspect: HTTP {st} {codigo(r)}".strip())
         res = (r or {}).get("inspectionResult", {}).get("indexStatusResult", {})
@@ -317,7 +374,7 @@ def gsc(cola, raiz, urls, est, metr, clave_json, titulos, abre=None, token=None)
     fin = hoy - dt.timedelta(days=3)
     cuerpo = {"startDate": (fin - dt.timedelta(days=27)).isoformat(), "endDate": fin.isoformat(),
               "dimensions": ["query", "page"], "rowLimit": 5000, "searchType": "web"}
-    st, r = pide(GSC_QUERY.format(urllib.parse.quote(sitio, safe="")), "POST", cuerpo, cab, abre)
+    st, r = pide_gsc("query", GSC_QUERY.format(urllib.parse.quote(sitio, safe="")), cuerpo, cab, abre)
     if st != 200:
         raise ErrorApi(f"Search Console query: HTTP {st} {codigo(r)}".strip())
     por_pagina = {}
@@ -442,20 +499,22 @@ def yandex_con_tope(cola, urls, cambios, est, metr, token, abre=None, tope=None)
 
 
 def caida(cola, nombre, est, e, fallos):
-    """5xx o silencio de una API: aviso normal; si dura CAIDA_DIAS seguidos, fallo (rojo)."""
+    """Primer día con aviso; Search Console pasa a rojo al siguiente día consecutivo."""
     hoy = cola.hoy.isoformat()
     try:
         desde = dt.date.fromisoformat(est.get("caida_desde", hoy))
         ultimo = dt.date.fromisoformat(est.get("caida_ultimo", hoy))
     except (TypeError, ValueError):
         desde = ultimo = cola.hoy
-    if (cola.hoy - ultimo).days > 2:       # hubo días sin caída o sin ejecutar: la cuenta empieza de nuevo
-        desde = cola.hoy
+    gsc = nombre == "gsc"
+    salto = (cola.hoy - ultimo).days
+    if not 0 <= salto <= (1 if gsc else 2):
+        desde = cola.hoy                  # hubo días sin caída o sin ejecutar: empieza de nuevo
     est.update(caida_desde=desde.isoformat(), caida_ultimo=hoy)
     dias = (cola.hoy - desde).days
     desde = desde.isoformat()
     cola.revisada(f"indexa:{nombre}")      # leído: resuelve el MOTOR de días anteriores
-    if dias >= CAIDA_DIAS:
+    if dias >= (1 if gsc else CAIDA_DIAS):
         fallos.append(f"{nombre}: {type(e).__name__}")
         cola.aviso("MOTOR", f"{nombre} sin servicio desde {desde}: {str(e)[:120]}", "indexa.py",
                    clave=f"MOTOR|indexa-{nombre}-caida", fuente=f"indexa:{nombre}")
@@ -481,26 +540,65 @@ def guarda_metricas(datos, hoy, metr):
         f.write(",".join(CAMPOS) + "\n" + "\n".join(filas) + "\n")
 
 
+def alcance_bing(raiz, urls, mapa_bing, anterior):
+    alcance = list(dict.fromkeys(urls + mapa_bing))
+    previo_bing = anterior.get("urls_mapa_bing", [])
+    previo = {"sha": anterior.get("sha")}
+    if "urls" in anterior:
+        previo["urls"] = anterior["urls"] + previo_bing
+    google_retira = set(anterior.get("urls", [])) - set(urls)
+    bing_retira = set(previo_bing) - set(mapa_bing)
+    traslados = [u for u in mapa_bing if u in google_retira] + [u for u in urls if u in bing_retira]
+    return alcance, list(dict.fromkeys(cambiadas(raiz, previo, alcance) + traslados))
+
+
 def ejecuta(cola, raiz, entorno=None, abre=None, token_gsc=None):
     env = entorno if entorno is not None else os.environ
     est = cola.pieza("indexacion")
     urls = urls_sitemap(raiz)
     cambios = cambiadas(raiz, est, urls)
+    anterior_bing = est.setdefault("referencia_bing", {campo: est[campo] for campo in
+                                    ("sha", "urls", "urls_mapa_bing") if campo in est})
     metr = {}
     fallos = []
+    try:
+        try:
+            mapa_bing = urls_sitemap(raiz, "sitemap-bing.xml")
+        except FileNotFoundError:
+            if anterior_bing.get("urls_mapa_bing") or git(
+                raiz, "log", "-1", "--format=format:mapa-bing", "--diff-filter=A", "HEAD", "--", "sitemap-bing.xml"
+            ) == "mapa-bing":
+                raise
+            mapa_bing = []
+    except (OSError, ET.ParseError, LookupError, ValueError) as e:
+        mapa_bing = None
+        fallos.append(f"bing mapa: {type(e).__name__}")
+        cola.aviso("MOTOR", f"Bing conserva sus pendientes: sitemap-bing.xml no disponible o inválido ({type(e).__name__})",
+                   "indexa.py", clave="MOTOR|indexa-bing-mapa", fuente="indexa:bing-mapa")
+    else:
+        cola.revisada("indexa:bing-mapa")
+        if mapa_bing or anterior_bing.get("sha") != est.get("sha"):
+            urls_bing, cambios_bing = alcance_bing(raiz, urls, mapa_bing, anterior_bing)
+        else:
+            urls_bing, cambios_bing = urls, cambios
     titulos = huellas_titulo(raiz, cola.pieza("titulos"), cola.hoy)
     with open(os.path.join(cola.datos, "titulos.json"), "w", encoding="utf-8") as f:
         json.dump(titulos, f, ensure_ascii=False, indent=1, sort_keys=True)
     bloques = (
-        ("bing", "BING_API_KEY", lambda k: bing(cola, urls, cambios, est.setdefault("bing", {}), metr, k, abre, raiz)),
+        ("bing", "BING_API_KEY", lambda k: bing(cola, urls_bing, cambios_bing, est.setdefault("bing", {}),
+                                                 metr, k, abre, raiz)),
         ("gsc", "GSC_KEY", lambda k: gsc(cola, raiz, urls, est.setdefault("gsc", {}), metr, k, titulos, abre,
                                          token_gsc)),
         ("yandex", "YANDEX_TOKEN", lambda k: yandex_con_tope(cola, urls, cambios, est.setdefault("yandex", {}), metr, k,
                                                              abre)))
-    for nombre in ("bing", "yandex"):        # lo cambiado queda en pendientes antes de llamar a nada
-        if (env.get({"bing": "BING_API_KEY", "yandex": "YANDEX_TOKEN"}[nombre]) or "").strip():
-            encola(est.setdefault(nombre, {}), "pendientes", cambios, set(urls))
+    # Lo cambiado queda en pendientes antes de llamar a nada.
+    if mapa_bing is not None and (env.get("BING_API_KEY") or "").strip():
+        encola(est.setdefault("bing", {}), "pendientes", cambios_bing, set(urls_bing))
+    if (env.get("YANDEX_TOKEN") or "").strip():
+        encola(est.setdefault("yandex", {}), "pendientes", cambios, set(urls))
     for nombre, secreto, fn in bloques:
+        if nombre == "bing" and mapa_bing is None:
+            continue
         k = (env.get(secreto) or "").strip()
         if not k:
             print(f"indexacion: sin {secreto}, se salta {nombre}")
@@ -523,6 +621,10 @@ def ejecuta(cola, raiz, entorno=None, abre=None, token_gsc=None):
     sha = git(raiz, "rev-parse", "HEAD")
     if sha:
         est["sha"] = sha        # lo cambiado ya está en las colas de pendientes de cada buscador
+    if mapa_bing is not None:
+        est["urls_mapa_bing"] = mapa_bing
+        est["referencia_bing"] = {"urls": urls, "urls_mapa_bing": mapa_bing,
+                                  "sha": sha or anterior_bing.get("sha")}
     if metr:
         guarda_metricas(cola.datos, cola.hoy, metr)
     return metr, fallos

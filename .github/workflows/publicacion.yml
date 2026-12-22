@@ -1,6 +1,7 @@
 # Tras cada publicación en main: pone en el sitemap la fecha real de cada página (lastmod = día en que su
 # último cambio llegó a main) y, si cambia, la sube a main; espera a que la web sirva lo publicado (misma huella
-# SHA-256), avisa a IndexNow con las páginas cambiadas o nuevas y repasa la salud en vivo. Sin usos de Claude.
+# SHA-256), avisa a IndexNow con las páginas cambiadas o nuevas de ambos mapas y repasa la salud en vivo.
+# Sin usos de Claude.
 # La subida del sitemap la hace el GITHUB_TOKEN: no vuelve a lanzar este flujo (GitHub no encadena flujos con él).
 name: Después de publicar
 on:
@@ -9,6 +10,7 @@ on:
     paths:
       - "**.html"
       - "sitemap.xml"
+      - "sitemap-bing.xml"
       - "llms.txt"
       - "robots.txt"
   workflow_dispatch:
