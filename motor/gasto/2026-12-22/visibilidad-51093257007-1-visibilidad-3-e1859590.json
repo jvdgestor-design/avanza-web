@@ -1,0 +1,14 @@
+{
+ "flujo": "visibilidad",
+ "dia": "2026-12-22",
+ "usd": 0.023689,
+ "reserva": "visibilidad-51093257007-1-visibilidad-3-e1859590",
+ "reservado": 2.144306,
+ "modelo": "claude-haiku-5-5",
+ "clase": "mecanica",
+ "entrada": 23689,
+ "salida": 2640,
+ "cache": 0,
+ "busquedas": 2,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
