@@ -8,6 +8,6 @@ https://valencia.comercioscomunitatvalenciana.com/es/comercios/view/grupo-avanza
 https://www.emprenemjunts.es/?op=36&id=45578
 https://expato.eu/ru/directory/gestoria/c101 | sin-tel
 https://accountanty.com/spain/paterna/grupo-avanza-consultores/ | sin-tel | sin-enlace  # 31/10: el directorio no pone teléfono ni web a ninguna firma (petición de presupuesto por su formulario); datos correctos, mirada a mano
-https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia
+https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna | sin-enlace  # 22/12: la de Valencia da 404; ficha sin verificar, sin enlace a la web
 https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna | sin-enlace
 https://costabridge.co.uk/directory/grupo-avanza-consultores-begy | sin-tel  # 04/11: reclamada; inglés solo por escrito, sin teléfono
