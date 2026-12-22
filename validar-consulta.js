@@ -53,40 +53,51 @@ function motivoConsulta_(nombre, caso, trampa, tiempo) {
   };
 })();
 
-// De dónde viene la consulta: la página de esta web que llevó al formulario y, si se siguió un enlace marcado de un
-// asistente de IA (ChatGPT pone utm_source=chatgpt.com), su nombre. Se lee de la dirección del formulario y, si ahí no
-// está, de la página anterior de esta misma web. No guarda nada en el dispositivo y no toca lo que declara el cliente.
+// Desde qué página de esta web se llega al formulario. Primero, la página anterior que da el propio navegador; si no la da,
+// la que nombra el enlace (?pagina=), que se apunta como dicha por el enlace. No guarda nada en el dispositivo.
 window.avanzaProcedencia = function() {
-  var res = { desde: '', ia: '' };
+  var res = { desde: '', visto: false };
+  var valida = /^[a-z0-9-]+\.html$/;
   try {
-    var IA = { 'chatgpt.com': 'ChatGPT', 'perplexity': 'Perplexity', 'perplexity.ai': 'Perplexity', 'copilot.com': 'Copilot',
-      'copilot.microsoft.com': 'Copilot', 'gemini': 'Gemini', 'gemini.google.com': 'Gemini' };
+    var sitio = function(h) { return h.replace(/^www\./, ''); };
+    var previa = null;
+    try { previa = document.referrer ? new URL(document.referrer) : null; } catch (err) {}
+    if (previa && sitio(previa.hostname) === sitio(window.location.hostname)) {
+      var actual = window.location.pathname.split('/').pop() || 'index.html';
+      var nombre = previa.pathname.split('/').pop() || 'index.html';
+      if (nombre.indexOf('.') === -1) nombre += '.html';
+      if (valida.test(nombre) && nombre !== actual) { res.desde = nombre; res.visto = true; }
+    }
+    if (!res.visto) {
+      var dicha = new URLSearchParams(window.location.search).get('pagina') || '';
+      if (valida.test(dicha)) res.desde = dicha;
+    }
+  } catch (err) {}
+  return res;
+};
+window.avanzaVieneDe = function() {
+  var p = window.avanzaProcedencia();
+  return p.desde ? ' · Viene de: ' + p.desde + (p.visto ? '' : ' (según el enlace)') : '';
+};
+
+// Quien entra por un enlace que un asistente de IA marca como suyo (ChatGPT añade utm_source=chatgpt.com) encuentra elegida
+// esa respuesta en «¿Cómo nos has conocido?». La ve antes de enviar y puede cambiarla; si ya hay una respuesta, no se toca.
+(function() {
+  try {
+    var campo = document.getElementById('f-origen');
+    if (!campo || campo.value) return;
+    var IA = /^(chatgpt\.com|perplexity|perplexity\.ai|copilot\.com|copilot\.microsoft\.com|gemini|gemini\.google\.com)$/i;
     var sitio = function(h) { return h.replace(/^www\./, ''); };
     var deAnuncio = function(p) {
       return p.get('origen') === 'anuncio' || ['gclid', 'gbraid', 'wbraid', 'msclkid'].some(function(k) { return p.has(k); }) ||
         p.getAll('utm_medium').some(function(m) { return /^(cpc|ppc|paidsearch|paid-search|paid|paid_social|display|cpm)$/i.test(m.trim()); });
     };
-    var consulta = new URLSearchParams(window.location.search), previa = null;
+    var marcas = [new URLSearchParams(window.location.search)], previa = null;
     try { previa = document.referrer ? new URL(document.referrer) : null; } catch (err) {}
-    if (previa && sitio(previa.hostname) !== sitio(window.location.hostname)) previa = null;
-    var declarada = consulta.get('pagina') || '';
-    if (/^[a-z0-9-]+\.html$/.test(declarada)) {
-      res.desde = declarada;
-    } else if (previa) {
-      var actual = window.location.pathname.split('/').pop() || 'index.html';
-      var nombre = previa.pathname.split('/').pop() || 'index.html';
-      if (nombre.indexOf('.') === -1) nombre += '.html';
-      if (/^[a-z0-9-]+\.html$/.test(nombre) && nombre !== actual) res.desde = nombre;
-    }
-    var marcas = previa ? [consulta, previa.searchParams] : [consulta];
-    if (!marcas.some(deAnuncio)) {
-      marcas.some(function(p) {
-        var fuente = p.getAll('utm_source');
-        if (fuente.length !== 1 || !Object.prototype.hasOwnProperty.call(IA, fuente[0].toLowerCase())) return false;
-        res.ia = IA[fuente[0].toLowerCase()];
-        return true;
-      });
-    }
+    if (previa && sitio(previa.hostname) === sitio(window.location.hostname)) marcas.push(previa.searchParams);
+    if (marcas.some(deAnuncio)) return;
+    if (!marcas.some(function(p) { var f = p.getAll('utm_source'); return f.length === 1 && IA.test(f[0].trim()); })) return;
+    var opcion = Array.from(campo.options).filter(function(o) { return o.value === 'ChatGPT u otro asistente de IA'; })[0];
+    if (opcion) campo.value = opcion.value;
   } catch (err) {}
-  return res;
-};
+})();

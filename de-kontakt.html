@@ -62,7 +62,7 @@
   </div>
   <div class="form__pie">
     <button class="btn btn--primary" type="submit">Anfrage senden</button>
-    <p class="form__nota">Ihre Anfrage wird persönlich beantwortet. Ihre Daten verwenden wir zur Bearbeitung Ihrer Anfrage und, falls Sie es angeben, um zu erfahren, wie Sie uns gefunden haben. Mit Ihrer Anfrage wird übermittelt, von welcher Seite Sie kommen und, sofern der Link dies erkennen lässt, ob Sie über eine Anzeige oder über einen KI-Assistenten wie ChatGPT zu uns gelangt sind: <a href="de-datenschutz.html">Datenschutzerklärung</a>.</p>
+    <p class="form__nota">Ihre Anfrage wird persönlich beantwortet. Ihre Daten verwenden wir zur Bearbeitung Ihrer Anfrage und, falls Sie es angeben, um zu erfahren, wie Sie uns gefunden haben. Mit Ihrer Anfrage übermitteln wir, soweit erkennbar, die zuvor besuchte Seite unserer Website und, wenn Sie über eine unserer Anzeigen gekommen sind, den Namen der Kampagne: <a href="de-datenschutz.html">Datenschutzerklärung</a>.</p>
   </div>
   <p class="form__nota" data-envio-recibido role="status" tabindex="-1" hidden>Diese Anfrage ist bereits bei uns eingegangen (Referenz <span data-envio-ref></span>). Sie müssen sie nicht erneut senden. Wenn Sie etwas anderes fragen möchten, ändern Sie den Text und senden Sie ihn ab.</p>
   <p class="form__nota" data-envio-error role="alert" tabindex="-1" hidden>Der Eingang Ihrer Anfrage konnte nicht bestätigt werden. Ihr Text bleibt im Formular erhalten. Sie können erneut auf „Anfrage senden“ klicken. Funktioniert es weiterhin nicht, schreiben Sie uns per <a href="https://wa.me/34614365547" target="_blank" rel="noopener noreferrer">WhatsApp</a> oder <a href="mailto:avanza@grupoavanzaconsultores.es">E-Mail</a>.</p>
@@ -171,9 +171,7 @@
     guardarEnvio(envio);
     datos.set('client_submit_id', envio.id);
     datos.set('pagina', window.location.pathname);
-    var procedencia = window.avanzaProcedencia ? window.avanzaProcedencia() : { desde: '', ia: '' };
-    var desde = procedencia.desde;
-    var enlaceIA = procedencia.ia ? ' · Enlace etiquetado: ' + procedencia.ia : '';
+    var vieneDe = window.avanzaVieneDe ? window.avanzaVieneDe() : '';
     var anuncio = '', campana = '';
     try {
       var qs = new URLSearchParams(window.location.search);
@@ -198,7 +196,7 @@
         datos.set('utm_source', 'compareexpatmoney');
       }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + enlaceIA + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + vieneDe + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;

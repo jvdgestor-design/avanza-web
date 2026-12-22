@@ -84,9 +84,7 @@
     guardarEnvio(envio);
     datos.set('client_submit_id', envio.id);
     datos.set('pagina', window.location.pathname);
-    var procedencia = window.avanzaProcedencia ? window.avanzaProcedencia() : { desde: '', ia: '' };
-    var desde = procedencia.desde;
-    var enlaceIA = procedencia.ia ? ' · Enlace etiquetado: ' + procedencia.ia : '';
+    var vieneDe = window.avanzaVieneDe ? window.avanzaVieneDe() : '';
     var anuncio = '', campana = '';
     try {
       var qs = new URLSearchParams(window.location.search);
@@ -111,7 +109,7 @@
         datos.set('utm_source', 'compareexpatmoney');
       }
     } catch (err) {}
-    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + (desde ? ' · Viene de: ' + desde : '') + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + enlaceIA + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
+    datos.set('caso', (datos.get('caso') || '') + '\n\n[Página: ' + window.location.pathname + vieneDe + anuncio + (campana ? ' · Campaña: ' + campana : '') + colaborador + ' · Nos conoció por: ' + (conocio || 'sin indicar') + ']');
     datos.set('formato', 'json');
     var cuerpo = new URLSearchParams(datos);
     var finalizado = false;
