@@ -35,7 +35,7 @@ class Encargos(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         web(self.tmp.name, index=("es", "Inicio", ["en.html"], ""), en=("en", "Home", ["", "de.html"], ""),
-            de=("de", "Start", [], '<meta name="googlebot" content="noindex">'), sola=("es", "Sola", [], ""),
+            de=("de", "Start", [], '<meta name="robots" content="index,follow"><meta name="googlebot" content="noindex,follow">'), sola=("es", "Sola", [], ""),
             privacidad=("es", "Privacidad", [], ""), gracias=("es", "Gracias", [], ""),
             vieja=("es", "Vieja", [], '<meta http-equiv="refresh" content="0;url=index.html">'))
         self.paginas = auditoria.pon_enlaces(auditoria.paginas_de(self.tmp.name))

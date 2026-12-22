@@ -40,7 +40,7 @@ MODELO = "claude-opus-5-5"          # el de la revisión del motor, con precio y
 URL = "https://api.anthropic.com/v1/messages"
 FUERA = re.compile(r"^(404|gracias.*|cookies|aviso-legal|privacidad|en-privacy|de-datenschutz|fr-confidentialite|"
                    r"yandex_.*|google[0-9a-f]+|BingSiteAuth)\.html$")
-SALIDA = {"pagina": 6000, "idioma": 24000, "tema": 8000}
+SALIDA = {"pagina": 10000, "idioma": 24000, "tema": 8000}
 TOPE_TEMA = 220_000       # bytes de texto por llamada de «tema»: agrupa varios temas pequeños en una
 INTENTOS = 3
 
@@ -56,6 +56,8 @@ Cómo miras:
 - No tienes las visitas ni las búsquedas de cada página: se cruzarán después con lo que digas. Antes de recomendar unir o fuera, ¿has leído completas las páginas comparadas y qué respalda la decisión? Cita la evidencia de los textos; si falta, deja la propuesta como hipótesis pendiente de comprobación. No deduzcas duplicidad del título ni falta de demanda de que no tengas datos.
 - Copia las frases literalmente, en su idioma. El resto de tu respuesta, en español llano.
 - Nada de relleno: si algo está bien, no lo comentes. Listas vacías si no hay nada.
+
+- Breve: cada explicación, una o dos frases.
 
 Contestas solo con un objeto JSON válido, sin texto antes ni después y sin comillas tipográficas en las claves."""
 
@@ -215,7 +217,7 @@ def lee_pagina(raiz, fichero):
         crudo = f.read()
     analizador = _Texto("<main" in crudo.lower())
     analizador.feed(crudo)
-    robots = _uno(r'<meta\s+name="(?:robots|googlebot)"\s+content="([^"]*)"', crudo)
+    robots = " ".join(re.findall(r'<meta\s+name="(?:robots|googlebot)"\s+content="([^"]*)"', crudo, re.I))   # suele haber dos
     return {
         "fichero": fichero,
         "idioma": _uno(r'<html[^>]*\blang="([a-z]{2})', crudo) or "es",
