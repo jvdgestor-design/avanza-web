@@ -604,3 +604,11 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-21 · `managora.net` · X40 (de) · https://managora.net/guias/constituir-una-sociedad-limitada-sl
 - 2026-12-21 · `nodisea.com` · X40 (de) · https://nodisea.com/es/company-incorporation/
 - 2026-12-21 · `gruenderkanzlei.com` · X40 (de) · https://gruenderkanzlei.com/0429d39e77103b202/0429d39e77118aa08/index.html
+- 2026-12-22 · `debitoor.es` · X41 (fr) · https://debitoor.es/blog/puedo-crear-una-sociedad-con-un-socio-extranjero
+- 2026-12-22 · `mdgadvisors.es` · X41 (fr) · https://mdgadvisors.es/es/como-abrir-una-empresa-en-espana-sin-ser-residente-y-no-morir-en-el-intento/
+- 2026-12-22 · `abogadoamigo.com` · X42 (ru) · https://www.abogadoamigo.com/sociedad-mercantil-por-extranjeros/
+- 2026-12-22 · `giambronelaw.es` · X42 (ru) · https://www.giambronelaw.es/site/articulos/registro-de-sociedad-en-espana-para-un-empresario-no-residente
+- 2026-12-22 · `declarando.es` · X43 (es) · https://declarando.es/alta-como-autonomo/como-ser-autonomo-espana
+- 2026-12-22 · `serrapiera.es` · X43 (es) · https://serrapiera.es/como-darse-de-alta-como-autonomo-en-espana-siendo-extranjero/
+- 2026-12-22 · `fiscalbot.es` · X43 (es) · https://fiscalbot.es/modelos-tributarios/modelo-036/
+- 2026-12-22 · `sundepot.es` · X43 (es) · https://www.sundepot.es/wp-content/uploads/2025/03/Guia_cumplimentacion_modelo_censal_036.pdf
