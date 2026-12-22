@@ -11,7 +11,9 @@ unas 250 páginas en cinco idiomas. Tres lecturas, cada una con su encargo:
 Y un borrador:
 - ficha: una llamada por página de servicio pedida, con sus versiones en otros idiomas y las guías de su idioma que
   tratan el trámite. Propone lo que le falta para contratar, cada dato con la cita literal de la página nuestra que lo
-  sostiene; lo que no está en ellas lo dice y no lo escribe. Es un borrador: se coteja, se revisa y se publica aparte.
+  sostiene; lo que no está en ellas lo dice y no lo escribe. Es un borrador: el programa coteja que cada cita esté literal
+  en su página y lo deja escrito en la ficha; después se revisa y se publica aparte.
+Ningún programa del repositorio lee después estas fichas: se bajan a mano del artefacto.
 
 No decide ni cambia nada: cada error se comprueba en la fuente antes de tocar una página, y unir o quitar una se decide
 después, fuera de aquí, con sus visitas delante.
@@ -44,11 +46,13 @@ MODELO = "claude-opus-5-5"          # el de la revisión del motor, con precio y
 URL = "https://api.anthropic.com/v1/messages"
 FUERA = re.compile(r"^(404|gracias.*|cookies|aviso-legal|privacidad|en-privacy|de-datenschutz|fr-confidentialite|"
                    r"yandex_.*|google[0-9a-f]+|BingSiteAuth)\.html$")
-SALIDA = {"pagina": 10000, "idioma": 24000, "tema": 8000, "ficha": 9000}
+# El modelo piensa siempre y lo que piensa cuenta en la salida: con 9.000 y 10.000 salieron fichas cortadas, sin texto (22/12).
+SALIDA = {"pagina": 16000, "idioma": 40000, "tema": 16000, "ficha": 24000}
 TOPE_TEMA = 220_000       # bytes de texto por llamada de «tema»: agrupa varios temas pequeños en una
 TOPE_APOYO = 80_000      # bytes de las páginas de apoyo que acompañan a una ficha de servicio
 SIN_APOYO = re.compile(r"^(index|en|de|fr|ru|.*contact.*|.*kontakt.*)\.html$")    # portadas y formularios no explican el trámite
 INTENTOS = 3
+MIN_CITA = 4             # palabras: lo que se le pide al modelo; con menos, casi cualquier página la contendría
 
 COMUN = """Lees la web de un despacho de asesoría fiscal, contable y laboral de Valencia que atiende a clientes españoles y extranjeros, en español, inglés, alemán, francés y ruso. No la has escrito tú y no conoces a quien la ha escrito: di lo que ves, aunque sea duro.
 
@@ -74,7 +78,7 @@ Te doy primero la FICHA: la página donde se contrata un servicio. Después, las
 La ficha se queda corta. Quien llega tiene un problema concreto y, antes de escribir, quiere saber qué incluye el encargo, hasta cuándo hay plazo, qué papeles tiene que mandar, cómo autoriza a presentar en su nombre si vive fuera, cómo se paga el impuesto y qué recibe al final. Escribe lo que le falta, en el idioma de la ficha.
 
 Los datos:
-- Solo los que estén en la ficha o en las páginas de apoyo. Cada afirmación factual que escribas, incluidas las relativas al despacho, al servicio, a lo que incluye, a la autorización, al pago y a lo que recibe el cliente, en títulos, párrafos, listas, respuestas o sustituciones va también en «hechos», con tu frase, el fichero y la cita que lo sostiene, copiada carácter a carácter de esa página (de 5 a 40 palabras, sin puntos suspensivos).
+- Solo los que estén en la ficha o en las páginas de apoyo. Cada afirmación factual que escribas, incluidas las relativas al despacho, al servicio, a lo que incluye, a la autorización, al pago y a lo que recibe el cliente, en títulos, párrafos, listas, respuestas o sustituciones lleva en «c» el fichero y la cita que la sostiene, copiada carácter a carácter de esa página (de 4 a 25 palabras, sin puntos suspensivos). Un párrafo con dos afirmaciones lleva dos citas. Los encabezados y las preguntas no llevan ningún dato que no esté, con su cita, en el texto de debajo.
 - No amplíes lo que dice la cita: ni a otras personas, ni a otros bienes, ni a otros países, ni a otros años.
 - Lo que haría falta decir y no está en ellas va en «faltan». No lo escribas.
 - Si dos páginas se contradicen, dilo en «faltan» y no uses el dato.
@@ -130,11 +134,11 @@ Devuelve:
 {"diferencias": [{"grupo": "número del grupo", "paginas": ["a.html", "b.html"], "frase_a": "literal", "frase_b": "literal", "que": "cifra, fecha, requisito, excepción o servicio que dice una y no dice o dice distinto la otra", "gravedad": "error" | "falta"}]}
 «error» es que las dos no pueden ser verdad para el mismo lector; «falta», que una avisa de algo importante y otra no. No cuentes las diferencias de estilo ni lo que cambia porque el lector es de otro país (convenio, Seguridad Social de origen, moneda). Los errores, primero.""",
     "ficha": """Devuelve:
-{"secciones": [{"titulo": "encabezado que diga algo", "parrafos": ["…"], "lista": ["…"], "despues_de": "encabezado literal de la ficha tras cuyo apartado va"}],
- "preguntas": [{"pregunta": "como la haría el cliente", "respuesta": "…"}],
- "cambiar": [{"de": "frase literal de la ficha", "a": "…", "por_que": "…"}],
+{"secciones": [{"titulo": "encabezado que diga algo", "c": [["x.html", "cita literal de esa página"]], "despues_de": "encabezado literal de la ficha tras cuyo apartado va",
+   "parrafos": [{"t": "…", "c": [["x.html", "cita literal de esa página"]]}], "lista": [{"t": "…", "c": [["x.html", "cita literal de esa página"]]}]}],
+ "preguntas": [{"pregunta": "como la haría el cliente", "respuesta": "…", "c": [["x.html", "cita literal de esa página"]]}],
+ "cambiar": [{"de": "frase literal de la ficha", "a": "…", "por_que": "…", "c": [["x.html", "cita literal de esa página"]]}],
  "quitar": [{"frase": "literal de la ficha", "por_que": "…"}],
- "hechos": [{"frase": "literal de lo que has escrito", "fichero": "x.html", "cita": "literal de esa página"}],
  "faltan": ["qué dato haría falta, y para contestar a qué"]}
 Hasta cuatro secciones y cinco preguntas que no estén ya en la ficha, con un máximo de 450 palabras nuevas en total y sin mínimo obligatorio. Solo escribe contenido respaldado por las fuentes aportadas. Si no hay datos suficientes, devuelve vacías las listas de contenido que no puedas completar y explica en el campo faltan qué información falta. «lista» puede ir vacía: solo para papeles o pasos. «cambiar», «quitar» y «faltan», en español salvo el texto que va a la página.""",
 }
@@ -448,6 +452,36 @@ def ficha(respuesta):
     return texto, objeto, "" if isinstance(objeto, dict) else "sin JSON válido"
 
 
+def _llano(texto):
+    """Texto para cotejar una cita: sin la marca de los enlaces y con espacios, apóstrofos y mayúsculas iguales."""
+    texto = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", html.unescape(str(texto)))
+    return " ".join(texto.replace("\u2019", "'").replace("\u2018", "'").split()).lower()
+
+
+def coteja(objeto, paginas):
+    """De un borrador de ficha, (citas que no están literales en su página, textos que no llevan ninguna cita). Un texto o
+    una cita con otra forma que la pedida, o de menos de MIN_CITA palabras, cuenta como texto sin cita; una página que no
+    existe, como cita falsa. Dice si la cita existe, no si el dato es correcto."""
+    por = {p["fichero"]: _llano(p["texto"]) for p in paginas}
+    lista = lambda x: x if isinstance(x, list) else []     # noqa: E731
+    textos = []
+    for s in lista(objeto.get("secciones")):
+        s = s if isinstance(s, dict) else {"titulo": s}
+        textos.append((s.get("titulo"), s.get("c")))
+        textos += [(x.get("t"), x.get("c")) if isinstance(x, dict) else (x, None)
+                   for x in lista(s.get("parrafos")) + lista(s.get("lista"))]
+    for clave, campo in (("preguntas", "respuesta"), ("cambiar", "a")):
+        textos += [(x.get(campo), x.get("c")) if isinstance(x, dict) else (x, None) for x in lista(objeto.get(clave))]
+    falsas, sin_cita = [], []
+    for texto, citas in textos:
+        buenas = [c for c in lista(citas) if isinstance(c, list) and len(c) == 2 and all(isinstance(x, str) for x in c)
+                  and len(_llano(c[1]).split()) >= MIN_CITA]
+        if not buenas:
+            sin_cita.append(str(texto))
+        falsas += [c for c in buenas if c[0] not in por or _llano(c[1]) not in por[c[0]]]
+    return falsas, sin_cita
+
+
 def guarda(dato, destino):
     """El .json solo existe con su nombre cuando está completo: un corte no deja una ficha a medias."""
     with open(destino + ".tmp", "w", encoding="utf-8") as f:
@@ -491,8 +525,14 @@ def main(argv=None):
             print(f"::warning::{clave_pagina}: {e}")
             continue
         texto, objeto, motivo = ficha(r)
-        guarda({"clave": clave_pagina, "modo": a.modo, "modelo": r.get("model"), "json": objeto,
-                "texto": "" if objeto else texto, "motivo": motivo, "uso": r["usage"]},
+        dato = {"clave": clave_pagina, "modo": a.modo, "modelo": r.get("model"), "json": objeto,
+                "texto": "" if objeto else texto, "motivo": motivo, "uso": r["usage"]}
+        if a.modo == "ficha" and isinstance(objeto, dict):
+            dato["citas_falsas"], dato["sin_cita"] = coteja(objeto, paginas)
+            if dato["citas_falsas"] or dato["sin_cita"]:
+                print(f"::warning::{clave_pagina}: {len(dato['citas_falsas'])} citas no están literales en su página y "
+                      f"{len(dato['sin_cita'])} textos van sin cita")
+        guarda(dato,
                os.path.join(a.salida, f"{a.modo}-{clave_pagina.removesuffix('.html')}.json"))
         hechas += 1
         if motivo:
