@@ -215,6 +215,10 @@ details p+p{padding-top:0;margin-top:-10px}
 .cta-final{background:var(--navy);color:#fff;padding:76px 0;text-align:center}
 .cta-final h2{color:#fff}
 .cta-final .lead{margin-inline:auto;color:var(--on-navy-soft)}
+/* Enlaces de texto del bloque final (correo, página de servicio): heredaban el azul del fondo y no se veían */
+.cta-final a:not(.btn){color:#fff;text-decoration:underline;text-underline-offset:3px}
+.cta-final p:not(.lead){max-width:710px;margin:12px auto 0}
+.cta-final .ctas+p:not(.lead){margin-top:20px;text-align:center!important;text-align-last:center}
 .cta-final .ctas{justify-content:center}
 
 /* ---- pie ---- */
