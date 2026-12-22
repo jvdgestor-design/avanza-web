@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Después de cada publicación en main, sin gastar usos de Claude:
 1. Saca lo que ha cambiado entre la versión anterior y la publicada (páginas, renombradas incluidas,
-   y URL nuevas del sitemap).
+   y URL añadidas a los mapas de Google o Bing).
 2. Espera a que GitHub Pages sirva esos ficheros con la misma huella SHA-256 que el repositorio
    (o que la última versión de main, si mientras tanto se ha vuelto a publicar).
 3. Avisa a IndexNow (Bing y, a través de él, Copilot, Yandex, Seznam, Naver) solo con esas URL.
@@ -20,11 +20,13 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from indexa import locs_mapa
 
 DOMINIO = "grupoavanzaconsultores.es"
 BASE = f"https://{DOMINIO}/"
 ESPERA_MAX = int(os.environ.get("AVANZA_ESPERA_MAX", 15 * 60))  # segundos
-NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+MAPA_GOOGLE = "sitemap.xml"
+MAPA_BING = "sitemap-bing.xml"
 
 
 def git(*args, binario=False):
@@ -34,12 +36,16 @@ def git(*args, binario=False):
     return r.stdout if binario else r.stdout.decode("utf-8", "replace")
 
 
-def locs(xml_texto):
-    try:
-        raiz = ET.fromstring(xml_texto)
-    except ET.ParseError:
-        return set()
-    return {(x.text or "").strip() for x in raiz.findall("s:url/s:loc", NS)}
+def mapa_anterior(referencia, fichero, opcional=False):
+    entrada = git("ls-tree", referencia, "--", fichero)
+    if entrada == "":
+        if opcional and git("log", "-1", "--format=%H", "--diff-filter=A", referencia, "--", fichero) == "":
+            return set()
+        raise ValueError(f"{fichero} falta en {referencia}")
+    contenido = git("show", f"{referencia}:{fichero}", binario=True) if entrada is not None else None
+    if contenido is None:
+        raise ValueError(f"no se pudo leer {fichero} en {referencia}")
+    return set(locs_mapa(ET.fromstring(contenido)))
 
 
 def url_de(fichero):
@@ -72,19 +78,34 @@ def main():
     ap.add_argument("--antes", default="")
     a = ap.parse_args()
     antes = a.antes
-    if not antes or set(antes) == {"0"} or git("cat-file", "-e", antes + "^{commit}") is None:
+    if not antes or set(antes) == {"0"}:
         antes = "HEAD~1"
 
-    salida = git("diff", "--no-renames", "-z", "--name-only", "--diff-filter=AM", antes, "HEAD") or ""
+    try:
+        salida = git("diff", "--no-renames", "-z", "--name-only", "--diff-filter=AM", antes, "HEAD")
+        if salida is None:
+            raise ValueError(f"no se pudo comparar {antes} con HEAD")
+        sitemap = set(locs_mapa(ET.parse(MAPA_GOOGLE).getroot()))
+        google_previo = mapa_anterior(antes, MAPA_GOOGLE)
+        bing_anterior = mapa_anterior(antes, MAPA_BING, opcional=True)
+        try:
+            mapa_bing = set(locs_mapa(ET.parse(MAPA_BING).getroot()))
+        except FileNotFoundError:
+            if bing_anterior or git("ls-tree", "HEAD", "--", MAPA_BING) != "":
+                raise
+            mapa_bing = set()
+    except (OSError, ET.ParseError, LookupError, ValueError) as e:
+        anota("error", f"IndexNow cancelado al comprobar los mapas: {e}")
+        return 1
     cambiados = [f for f in salida.split("\0") if f]
-    with open("sitemap.xml", encoding="utf-8") as f:
-        sitemap = locs(f.read())
-    previo = git("show", f"{antes}:sitemap.xml") or ""
-    nuevas_en_sitemap = sitemap - locs(previo) if previo else set()
+    nuevas = sitemap - google_previo
+    nuevas |= mapa_bing - bing_anterior
+    nuevas |= (google_previo - sitemap) & mapa_bing
+    nuevas |= (bing_anterior - mapa_bing) & sitemap
+    vigentes = sitemap | mapa_bing
 
-    urls = sorted({url_de(f) for f in cambiados if f.endswith(".html") and url_de(f) in sitemap}
-                  | nuevas_en_sitemap)
-    vigilar = sorted({f for f in cambiados if f in ("sitemap.xml", "llms.txt", "robots.txt")}
+    urls = sorted({url_de(f) for f in cambiados if f.endswith(".html") and url_de(f) in vigentes} | nuevas)
+    vigilar = sorted({f for f in cambiados if f in (MAPA_GOOGLE, MAPA_BING, "llms.txt", "robots.txt")}
                      | {fichero_de(u) for u in urls})
     print("Cambiados en esta publicación:", ", ".join(cambiados) or "(ninguno)")
     if not vigilar:
