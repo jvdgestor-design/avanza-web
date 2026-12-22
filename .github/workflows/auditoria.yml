@@ -2,6 +2,8 @@
 # y por qué, en .github/motor/auditoria.py. Solo a mano y solo desde main:
 #   gh workflow run auditoria.yml -f modo=pagina -f usd=4 -f paginas=en.html,de.html    (vacío = todas, hasta donde llegue)
 #   gh workflow run auditoria.yml -f modo=idioma -f usd=5 -f paginas=de                 · -f modo=tema -f usd=4
+#   gh workflow run auditoria.yml -f modo=ficha -f usd=5 -f paginas=de-service-x.html,fr-service-y.html   (borrador de lo que
+#   le falta a esas páginas de servicio; sin nombres no hace nada)
 # No instala nada, no toca ninguna página y no manda más que el texto público de las páginas. El gasto, como en
 # boe-revision.yml y dentro del mismo tope de día: «reserva» y «gasto» escriben en datos-motor y no llaman al modelo; «lee»
 # llama y no puede escribir. Clase «redaccion»: a partir del 80 % del día deja sitio a las revisiones.
@@ -10,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "pagina, idioma o tema"
+        description: "pagina, idioma, tema o ficha"
         required: true
         default: "pagina"
       usd:
@@ -46,7 +48,7 @@ jobs:
           MODO: ${{ github.event.inputs.modo }}
           USD: ${{ github.event.inputs.usd }}
         run: |
-          case "$MODO" in pagina|idioma|tema) ;; *) echo "::error::modo no válido"; exit 1;; esac
+          case "$MODO" in pagina|idioma|tema|ficha) ;; *) echo "::error::modo no válido"; exit 1;; esac
           case "$USD" in [1-5]) ;; *) echo "::error::usd, de 1 a 5"; exit 1;; esac
           python3 -I main/.github/motor/gasto.py reserva --repo main --flujo auditoria --clase redaccion \
             --usd "$USD" --salida "$RUNNER_TEMP/plazas.json"
