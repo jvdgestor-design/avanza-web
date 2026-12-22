@@ -1,9 +1,12 @@
 # Buscadores y asistentes de IA: acceso permitido a todo el sitio (02/10/2026).
+# 22/12/2026: Google y Bing no recorren las variantes de los formularios con ?pagina= (son la misma página de contacto).
 User-agent: Googlebot
 Allow: /
+Disallow: /*?pagina=
 
 User-agent: Bingbot
 Allow: /
+Disallow: /*?pagina=
 
 User-agent: OAI-SearchBot
 Allow: /
