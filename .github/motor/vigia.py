@@ -12,7 +12,7 @@ Piezas (--piezas):
              «Cerrado permanentemente»), falta de nombre, teléfono bueno o enlace, ficha caída
   presencia  listados de directorios: avisa solo cuando pasamos a salir o dejamos de salir
   caducados  fechas y plazos de la web ya vencidos o que vencen en 30 días
-  sitemap    lastmod del sitemap frente a la fecha del último commit, y llms.txt frente al sitemap
+  sitemap    lastmod del sitemap frente al último cambio de verdad (fechas.py), y llms.txt frente al sitemap
   boe        normas actualizadas según la última «Vigilancia del BOE» → páginas a revisar
   menciones  RSS de Google Alerts (secreto ALERTA_RSS): menciones nuevas, con datos malos o sin enlace
   indexacion Bing Webmaster, Search Console y Yandex (indexa.py), solo con sus secretos
@@ -42,6 +42,8 @@ import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
+
+import fechas
 
 DOMINIO = "grupoavanzaconsultores.es"
 BASE = f"https://{DOMINIO}/"
@@ -519,14 +521,6 @@ def pieza_caducados(cola, raiz):
                        fuente=fuente, clave=f"CADUCADO|{nombre}|{fecha}|{'vencido' if vencido else 'proximo'}")
 
 
-def git_fecha(raiz, fichero):
-    """Día en que el cambio llegó a main: con --first-parent, la fusión de un PR cuenta con su fecha,
-    no con la del commit de la rama (que puede ser de días antes)."""
-    r = subprocess.run(["git", "-C", raiz, "log", "-1", "--first-parent", "--format=%cs", "--", fichero],
-                       capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else ""
-
-
 def superficial(raiz):
     return subprocess.run(["git", "-C", raiz, "rev-parse", "--is-shallow-repository"],
                           capture_output=True, text=True).stdout.strip() != "false"
@@ -539,22 +533,20 @@ def pieza_sitemap(cola, raiz):
         cola.aviso("SITEMAP", f"sitemap.xml ilegible ({type(e).__name__})", "sitemap.xml", urgente=True,
                    clave="SITEMAP|ilegible", fuente="sitemap.xml")
         return
-    sin_historia = superficial(raiz)
+    reales = {} if superficial(raiz) else fechas.momentos(raiz)   # el último cambio de verdad, no el último commit
     desfasadas, urls = [], []
     for nodo in arbol.findall("s:url", NS):
         loc = (nodo.findtext("s:loc", default="", namespaces=NS) or "").strip()
         urls.append(loc)
         fch = (loc[len(BASE):] or "index.html") if loc.startswith(BASE) else ""
-        if not fch or sin_historia:
-            continue
-        real = git_fecha(raiz, fch)
+        real = reales.get(fch, "")[:10]
         lm = (nodo.findtext("s:lastmod", default="", namespaces=NS) or "")[:10]
-        if real and lm and real > lm:
+        if real and lm and real != lm:
             desfasadas.append(f"{fch} ({lm}→{real})")
     cola.revisada("sitemap.xml")
     cola.revisada("llms.txt")
     if desfasadas:
-        cola.aviso("SITEMAP", f"{len(desfasadas)} URL con lastmod anterior al último commit: "
+        cola.aviso("SITEMAP", f"{len(desfasadas)} URL con lastmod distinto de su último cambio de verdad: "
                    + ", ".join(desfasadas[:6]) + (" …" if len(desfasadas) > 6 else "")
                    + " — arreglo: vigia.py --reescribe-sitemap en un PR", "sitemap.xml",
                    clave="SITEMAP|lastmod", fuente="sitemap.xml")
@@ -571,17 +563,18 @@ def pieza_sitemap(cola, raiz):
 
 
 def reescribe_sitemap(raiz):
-    """lastmod = fecha del último commit de cada página. Para un PR; no publica nada."""
+    """lastmod = día del último cambio de verdad de cada página (fechas.py). Para un PR; no publica nada."""
     if superficial(raiz):
         raise SystemExit("clon superficial: hace falta la historia completa (git fetch --unshallow)")
     ruta = os.path.join(raiz, "sitemap.xml")
     with open(ruta, encoding="utf-8") as f:
         xml = f.read()
+    reales = fechas.momentos(raiz)
 
     def cambia(m):
         bloque = m.group(0)
         loc = re.search(r"<loc>([^<]+)</loc>", bloque).group(1)
-        real = git_fecha(raiz, loc[len(BASE):] or "index.html")
+        real = reales.get(loc[len(BASE):] or "index.html", "")[:10]
         if not real:
             return bloque
         if "<lastmod>" in bloque:
