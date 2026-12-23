@@ -913,6 +913,10 @@ main p[style*="text-align:left"]{text-align:left!important}
 main .ru-note{text-align:left!important}
 main .ru-note:has(a~a):not(:has(a~a~a~a)){font-size:0}
 main .ru-note:has(a~a):not(:has(a~a~a~a)) a{font-size:14.5px}
+/* Las diez guías de herencias, que nombran también el idioma de la página: igual, con ese idioma en una etiqueta con fondo, que no es enlace. */
+main .ru-note[role="group"]{font-size:0}
+main .ru-note[role="group"]>:is(a,span){font-size:14.5px}
+main .ru-note[role="group"]>span{display:inline-block;color:var(--navy);background:#F5F8FC;border:1px solid var(--navy);padding:8px 15px;margin:0 6px 8px 0}
 /* Entradillas en negrita de principio a fin: el mismo texto, más oscuro y sin engordar. */
 .pagehead .lead>strong,.pagehead .lead>b{font-weight:inherit;color:var(--ink)}
 /* En ordenador la cabecera de la guía se ve entera: basta el primer grupo de botones. En el móvil se repite tras la entradilla. */
