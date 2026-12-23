@@ -3,10 +3,11 @@
    Las fechas son las de calendario-fiscal.html: si cambia una, se cambia en los dos sitios. */
 (function () {
   var RULES = [
-    { m: 0, d: 20,    items: ['Retenciones del 4.º trimestre (111 y 115)'] },
+    { m: 0, d: 20,    items: ['Retenciones del 4.º trimestre (111 y 115)', 'Alquiler de no residentes con cuota cero (210)'] },
     { m: 0, d: 30,    items: ['IVA del 4.º trimestre (303)', 'Pago fraccionado de IRPF (130 o 131)', 'Resumen anual de IVA (390)'] },
     { m: 0, d: 31,    items: ['Resúmenes anuales de retenciones (190 y 180)'] },
     { m: 1, d: 'fin', items: ['Operaciones con terceros (347)'] },
+    { m: 2, d: 31, solo: 2027, items: ['Opción por el IVA anual (036)'] },
     { m: 2, d: 31,    items: ['Bienes y criptomonedas en el extranjero (720 y 721)'] },
     { m: 3, d: 20,    items: ['IVA del 1.er trimestre (303)', 'Pago fraccionado de IRPF (130 o 131)', 'Retenciones (111 y 115)', 'Pago fraccionado de Sociedades (202)', 'Alquiler de no residentes (210)'] },
     { m: 3, d: 30,    items: ['Legalización de libros de sociedades'], fijo: true },
@@ -18,6 +19,7 @@
     { m: 10, d: 5,    items: ['Segundo plazo de la Renta'] },
     { m: 10, d: 30,   items: ['Operaciones vinculadas de sociedades (232)'] },
     { m: 11, d: 20,   items: ['Pago fraccionado de Sociedades (202)'] },
+    { m: 11, d: 31, solo: 2027, items: ['Opción por el IVA anual de 2028 (036)'] },
     { m: 11, d: 31,   items: ['Vivienda sin alquilar de no residentes (210)', 'Renuncia a módulos (036)'] }
   ];
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -52,6 +54,7 @@
     for (var i = 0; i < RULES.length; i++) {
       var r = RULES[i];
       var yr = today.getFullYear() + y;
+      if (r.solo && r.solo !== yr) continue;
       var day = r.d === 'fin' ? new Date(yr, r.m + 1, 0).getDate() : r.d;
       var dt = new Date(yr, r.m, day);
       if (!r.fijo) dt = habil(dt);
