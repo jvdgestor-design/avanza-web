@@ -884,6 +884,7 @@ p.eyebrow.eyebrow{text-align:left!important;hyphens:manual!important;-webkit-hyp
 main li,main dd,.band li,.band dd{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-align-last:left}
 /* El logotipo en blanco abre también el pie de cada página. */
 .foot__grid>div:first-child>h4::before{content:"";display:block;width:92px;height:115px;margin:0 0 22px;background:url("img/logo-avanza.svg") left top/contain no-repeat;filter:brightness(0) invert(1);opacity:.92}
+.foot .wrap>.foot__legal:first-child::before{content:"";flex:0 0 100%;height:115px;margin:0 0 6px;background:url("img/logo-avanza.svg") left top/contain no-repeat;filter:brightness(0) invert(1);opacity:.92}
 /* Etiquetas de los otros idiomas: rectas y sin fondo dorado, como los botones. */
 .ru-note a{color:var(--navy);background:transparent;border:1px solid var(--line);border-radius:0;padding:8px 15px;margin:0 6px 8px 0}
 .ru-note a:hover{background:#F5F8FC;border-color:var(--navy)}
@@ -897,7 +898,7 @@ main h2+img{display:block;margin:18px 0}
 main .ru-note+.ru-note{margin-top:8px}
 /* Contacto: el aviso de privacidad, a lo ancho y debajo del botón. */
 .form__pie{flex-direction:column;align-items:flex-start}
-.form__nota{max-width:none}
+.form__nota{width:100%;max-width:none}
 .form-wrap .form__nota,#contacto .form-wrap .form__nota{text-align:justify!important;hyphens:auto!important;-webkit-hyphens:auto!important}
 /* Las listas de los bloques azules, en blanco como sus párrafos. */
 .band--navy li{color:#FFFFFF}
