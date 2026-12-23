@@ -560,10 +560,13 @@ def sumario_fecha(cola, raiz, fecha):
                 for ref in xml.findall(".//anteriores/anterior"):
                     if re.search("modifica|prorroga|deroga|ampl[ií]a|sustituye|a[nñ]ade", ref.findtext("palabra", ""), re.I):
                         anterior = ref.get("referencia", "")
-                        if anterior.strip() == "---":
-                            # Norma ajena al BOE (p. ej. un decreto del BOCM): no tiene ID; se coteja por su nombre.
+                        borm = re.fullmatch(r"BORM-s-[0-9]{4}-[0-9]+", anterior)
+                        if anterior.strip() == "---" or borm:
+                            # El BORM usa su propio identificador. Como con «---», se coteja por nombre.
                             # Ante la duda, avisa: basta que el nombre citado en la web aparezca en la referencia.
                             nombrada = " ".join(ref.findtext("texto", "").split())
+                            if borm and not nombrada:
+                                raise LookupError(f"referencia incompleta: {ident}")
                             if vigilados is None:
                                 vigilados = nombres_vigilados(citas, previo)
                             causas.update(n for n in vigilados

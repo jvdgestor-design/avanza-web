@@ -550,6 +550,25 @@ class Reparos280(unittest.TestCase):
             self.assertIn(citada, cola.aviso.call_args.args[1])
         self.assertFalse(self._dia({"Decreto 22/19": {"p"}}, self.ANALISIS).aviso.called)
 
+    BORM = ("<anteriores><anterior referencia='BORM-s-2026-90113' orden='2015'>"
+            "<palabra codigo='270'>MODIFICA</palabra>"
+            "<texto>lo indicado del Decreto-Ley 2/2026, de 7 de mayo</texto></anterior></anteriores>")
+
+    def test_referencia_borm_del_23_de_diciembre_se_coteja_por_nombre(self):
+        cola = self._dia({"Decreto-ley 2/2026": {"p"}}, self.BORM)
+        self.assertIn("Decreto-ley 2/2026", cola.aviso.call_args.args[1])
+        cola.revisada.assert_called_once_with("sumario:20261219")
+        otra = self._dia({"Decreto-ley 2/2025": {"p"}}, self.BORM)
+        otra.aviso.assert_not_called()
+        otra.revisada.assert_called_once_with("sumario:20261219")
+
+    def test_referencia_borm_incompleta_no_cierra_el_dia(self):
+        for malo in (self.BORM.replace("90113", ""), self.BORM.replace("2026-", "26-"),
+                     self.BORM.replace("90113", "90X13"),
+                     self.BORM.replace("lo indicado del Decreto-Ley 2/2026, de 7 de mayo", "  ")):
+            with self.subTest(xml=malo), self.assertRaisesRegex(LookupError, "referencia incompleta"):
+                self._dia({}, malo)
+
     def test_referencia_con_id_mal_formado_sigue_en_rojo(self):
         malo = self.ANALISIS.replace("referencia='---'", "referencia='BOE-X'", 1)
         with self.assertRaises(LookupError):
