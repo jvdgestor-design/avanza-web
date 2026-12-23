@@ -507,7 +507,8 @@ def guarda(dato, destino):
 
 
 def para_registro(dato):
-    """Las líneas de una ficha para el registro: su JSON en trozos «FICHA <clave> <i>/<n> <trozo>», que unidos lo devuelven.
+    """Las líneas de una ficha para el registro: su JSON en trozos «FICHA <clave> <i>/<n> |<trozo>|». Unidos sin las dos
+    barras de los extremos lo devuelven: están para que un espacio al final de un trozo no se pierda si alguien recorta la línea.
 
     Lo que contesta el modelo no puede dar órdenes al ejecutor de GitHub: las que empiezan por «::» solo valen al principio
     de la línea, donde va siempre «FICHA», y las «##[» valen en cualquier sitio, así que «#» sale como \\u0023.
@@ -515,7 +516,7 @@ def para_registro(dato):
     texto = json.dumps(dato).replace("#", "\\u0023")    # en ASCII: ningún separador raro parte la línea
     clave = re.sub(r"[^\w.-]", "_", str(dato["clave"]))
     trozos = [texto[i:i + LINEA] for i in range(0, len(texto), LINEA)]
-    return [f"FICHA {clave} {i}/{len(trozos)} {t}" for i, t in enumerate(trozos, 1)]
+    return [f"FICHA {clave} {i}/{len(trozos)} |{t}|" for i, t in enumerate(trozos, 1)]
 
 
 def main(argv=None):

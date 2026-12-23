@@ -402,7 +402,7 @@ class Programa(unittest.TestCase):
         self.assertNotIn("PRIVADO", registro)
 
     def test_con_registro_salen_las_fichas_enteras_y_se_recomponen(self):
-        malo = '{"nota": 1, "motivo": "ñ\\n::error::x ##[error]y ##[add-mask]z \u2028::warning::w ' + "a" * 20000 + '"}'
+        malo = '{"nota": 1, "motivo": "ñ\\n::error::x ##[error]y ##[add-mask]z \u2028::warning::w ' + "a " * 10000 + '"}'
         codigo, registro = self.ejecuta([self.r(malo), self.r("{}"), self.r("roto")], "--registro")
         self.assertEqual(codigo, 0)
         partes = {}
@@ -410,7 +410,7 @@ class Programa(unittest.TestCase):
             self.assertNotIn("##[", linea)
             if linea.startswith("FICHA "):
                 _, clave, orden, trozo = linea.split(" ", 3)
-                partes.setdefault(clave, []).append((orden, trozo))
+                partes.setdefault(clave, []).append((orden, trozo.strip()[1:-1]))
         for trozos in partes.values():
             self.assertEqual([o for o, _ in trozos], [f"{i}/{len(trozos)}" for i in range(1, len(trozos) + 1)])
         self.assertGreater(len(partes["dos.html"]), 2)
