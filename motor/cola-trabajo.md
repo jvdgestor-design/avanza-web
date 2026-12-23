@@ -101,6 +101,18 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261125 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
 - RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261204 (antes: 20261110T0825 · boe · 2026-12-23
 - RESUELTO · ya no aparece (NORMA): Ley 22/2009 = BOE-A-2009-20375 (BOE-A-2009-20375): fecha actualizada, 20261118 (antes: 20260626T073729Z). Revisar contra · boe · 2026-12-23
+- CADUCADO · vence en 10 días (02/01/2027): «Zuschlag je Jahr Jahr Ende der Frist Offen bis Zuschlag bei Abgabe 2027 2021 02.01.2023 02.01.2027 Verjährt ab 03.01.2027 2022 02.01.2024 02.01.2028 15 % plus Zinsen 2023 31.12.2» · de-modelo-210-nachtraeglich-fruehere-jahre.html · 2026-12-23
+- CADUCADO · vence en 8 días (31/12/2026): «Für 2026 Leer oder selbst genutzt, ganzjährig oder zeitweise (fiktive Einkünfte) Bis 31. Dezember 2026 1.» · de-modelo-210-nichtansaessige.html · 2026-12-23
+- CADUCADO · vence en 10 días (02/01/2027): «année Année Fin du délai Réclamable jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31» · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-23
+- CADUCADO · vence en 11 días (03/01/2027): «jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31/12/2024 31/12/2028 15 % et » · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-23
+- CADUCADO · vence en 28 días (20/01/2027): «Les loyers du quatrième trimestre 2026 se déclarent-ils avant le 20 janvier 2027 ?» · fr-modele-210-non-residents.html · 2026-12-23
+- CADUCADO · vence en 10 días (02/01/2027): «de Fin del plazo Se puede reclamar hasta Recargo si se presenta en 2027 2021 02/01/2023 02/01/2027 Prescrita desde el 03/01/2027 2022 02/01/2024 02/01/2028 15 % e intereses 2023 » · modelo-210-atrasado-anos-anteriores.html · 2026-12-23
+- CADUCADO · vence en 28 días (20/01/2027): «апреля 2027 года Сдавалось, с нулевым результатом Срок истёк 20 января 2026 года С 1 по 20 января 2027 года Продано, с прибылью или с убытком В течение трёх месяцев, которые начинают» · ru-model-210-nerezidenty.html · 2026-12-23
+- CADUCADO · vence en 10 días (02/01/2027): «за Конец срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 202» · ru-model-210-za-proshlye-gody.html · 2026-12-23
+- CADUCADO · vence en 11 días (03/01/2027): «срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 2023 31.12.2024 » · ru-model-210-za-proshlye-gody.html · 2026-12-23
+- CADUCADO · VENCIDO (24/07/2025): «Балеарская скидка 100 % существует с июля 2023 года, но по 24 июля 2025 года её текст касался только наследников, которые живут в Испании.» · ru-nalog-na-nasledstvo-po-regionam-ispanii.html · 2026-12-23
+- CADUCADO · VENCIDO (24/07/2025): «The Balearic 100% dates from July 2023, but until 24 July 2025 its text only covered heirs who live in Spain.» · spanish-inheritance-tax-by-region-non-residents.html · 2026-12-23
+- MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23
 
 ## 2026-12-22
 

@@ -409,6 +409,11 @@
   "huella": "0b4d789ae89f",
   "titulo": "Kontakt | Grupo Avanza Consultores"
  },
+ "de-modelo-210-nachtraeglich-fruehere-jahre.html": {
+  "desde": "2026-12-23",
+  "huella": "d7847f17247b",
+  "titulo": "Modelo 210 nachträglich abgeben: versäumte Jahre nachholen"
+ },
  "de-modelo-210-nichtansaessige.html": {
   "desde": "2026-12-12",
   "huella": "49518784d136",
@@ -709,6 +714,11 @@
   "huella": "b6c6fcf53b8a",
   "titulo": "Votre demande | Grupo Avanza Consultores"
  },
+ "fr-modele-210-en-retard-annees-anterieures.html": {
+  "desde": "2026-12-23",
+  "huella": "eb76035d6db7",
+  "titulo": "Modèle 210 en retard : années non déclarées en Espagne"
+ },
  "fr-modele-210-non-residents.html": {
   "desde": "2026-10-30",
   "huella": "2bf2f6800b42",
@@ -914,14 +924,19 @@
   "huella": "3d6e9194cffd",
   "titulo": "Herencia en Valencia y España: heredero residente | Avanza"
  },
+ "herencia-en-valencia-viviendo-en-el-extranjero.html": {
+  "desde": "2026-12-23",
+  "huella": "062e3bca921a",
+  "titulo": "Impuesto de sucesiones en Valencia si vive en el extranjero"
+ },
  "herencias-no-residentes-por-comunidad-autonoma.html": {
   "desde": "2026-11-16",
   "huella": "c3a84b5e5d78",
   "titulo": "Herencias de no residentes en España por comunidad"
  },
  "impuestos-todo-el-ano-online.html": {
-  "desde": "2026-10-30",
-  "huella": "5868022fe44c",
+  "desde": "2026-12-23",
+  "huella": "f838b0bde631",
   "titulo": "Gestoría online con asesor fijo | Grupo Avanza Consultores"
  },
  "index.html": {
@@ -938,6 +953,11 @@
   "desde": "2026-11-18",
   "huella": "338577d07c1d",
   "titulo": "Inheritance tax in Spain if you live in Spain | Avanza"
+ },
+ "inheritance-tax-valencia-alicante-heirs-abroad.html": {
+  "desde": "2026-12-23",
+  "huella": "9517d82a95be",
+  "titulo": "Inheritance tax in Valencia and Alicante for heirs abroad"
  },
  "irish-pension-tax-spain-resident.html": {
   "desde": "2026-12-23",
@@ -964,6 +984,11 @@
   "huella": "0333d6c7ed76",
   "titulo": "IVA anual para autónomos desde 2027 | Grupo Avanza"
  },
+ "late-modelo-210-previous-years-spain.html": {
+  "desde": "2026-12-23",
+  "huella": "2e73f52a58f3",
+  "titulo": "Late or unfiled Modelo 210 for previous years | Grupo Avanza"
+ },
  "leaving-spain-tax-residence.html": {
   "desde": "2026-10-30",
   "huella": "48db0cd9e20b",
@@ -983,6 +1008,11 @@
   "desde": "2026-10-30",
   "huella": "e406bb8a5ae6",
   "titulo": "Long-term residence in Spain: your taxes | Grupo Avanza"
+ },
+ "modelo-210-atrasado-anos-anteriores.html": {
+  "desde": "2026-12-23",
+  "huella": "0b541a7cc253",
+  "titulo": "Presentar el modelo 210 fuera de plazo o de años anteriores"
  },
  "modelo-210-calculator-non-residents-spain.html": {
   "desde": "2026-12-06",
@@ -1229,6 +1259,11 @@
   "huella": "84af0ca22fa7",
   "titulo": "Форма 210 для нерезидентов: подача из-за границы"
  },
+ "ru-model-210-za-proshlye-gody.html": {
+  "desde": "2026-12-23",
+  "huella": "62816505bcb0",
+  "titulo": "Форма 210 за прошлые годы: подадим, если не подавали"
+ },
  "ru-model-720-imushchestvo-za-rubezhom.html": {
   "desde": "2026-12-11",
   "huella": "8fc43fad7f39",
@@ -1238,6 +1273,11 @@
   "desde": "2026-12-11",
   "huella": "428205ce3c40",
   "titulo": "Форма 721 за 2026 год: криптовалюта за рубежом и срок подачи"
+ },
+ "ru-nalog-na-nasledstvo-po-regionam-ispanii.html": {
+  "desde": "2026-12-23",
+  "huella": "5f3a06558fb4",
+  "titulo": "Налог на наследство по регионам Испании для нерезидентов"
  },
  "ru-nalogovoe-rezidentstvo-pri-pereezde.html": {
   "desde": "2026-10-30",
@@ -1449,10 +1489,25 @@
   "huella": "08a2fbdef56e",
   "titulo": "Spanish gift tax return service in English | Grupo Avanza"
  },
+ "spanish-inheritance-tax-by-region-non-residents.html": {
+  "desde": "2026-12-23",
+  "huella": "68b9ae6ba4ef",
+  "titulo": "Spanish inheritance tax by region for non-residents"
+ },
  "spanish-inheritance-tax-service-non-resident-heirs.html": {
   "desde": "2026-12-06",
   "huella": "3611c0fcfb57",
   "titulo": "File Spanish inheritance tax from abroad | Grupo Avanza"
+ },
+ "spanish-inheritance-tax-uk-heirs.html": {
+  "desde": "2026-12-23",
+  "huella": "6026eef74cd2",
+  "titulo": "Spanish inheritance tax for UK heirs | Grupo Avanza"
+ },
+ "spanish-inheritance-tax-us-heirs.html": {
+  "desde": "2026-12-23",
+  "huella": "721ebfcca3d3",
+  "titulo": "Spanish inheritance tax for US heirs | Grupo Avanza"
  },
  "spanish-nationality-by-residence.html": {
   "desde": "2026-10-30",
