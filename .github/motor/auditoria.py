@@ -49,6 +49,7 @@ FUERA = re.compile(r"^(404|gracias.*|cookies|aviso-legal|privacidad|en-privacy|d
 # El modelo piensa siempre y lo que piensa cuenta en la salida: con 9.000 y 10.000 salieron fichas cortadas, sin texto (22/12).
 SALIDA = {"pagina": 16000, "idioma": 40000, "tema": 16000, "ficha": 24000}
 TOPE_TEMA = 220_000       # bytes de texto por llamada de «tema»: agrupa varios temas pequeños en una
+TOPE_IDIOMA = 600_000    # bytes por llamada de «idioma»: el español entero ya no cabe en lo que admite un día (23/12/2026)
 TOPE_APOYO = 80_000      # bytes de las páginas de apoyo que acompañan a una ficha de servicio
 SIN_APOYO = re.compile(r"^(index|en|de|fr|ru|.*contact.*|.*kontakt.*)\.html$")    # portadas y formularios no explican el trámite
 INTENTOS = 3
@@ -355,9 +356,22 @@ def encargos(modo, paginas, pedidas=()):
         return [(p["fichero"], "FICHA\n" + entera(p) + "\nPÁGINAS DE APOYO\n" + "\n".join(map(entera, apoyo_de(p, paginas))))
                 for p in paginas if p["fichero"] in pedidas]
     if modo == "idioma":
-        idiomas = sorted({p["idioma"] for p in paginas})
-        return [(i, f"Idioma: {i}\n\n" + "\n".join(entera(p) for p in paginas if p["idioma"] == i))
-                for i in idiomas if not pedidas or i in pedidas]
+        salida = []
+        for i in sorted({p["idioma"] for p in paginas}):
+            partes, tam = [[]], 0
+            for texto in (entera(p) for p in paginas if p["idioma"] == i):
+                peso = len(texto.encode("utf-8")) + 1
+                if partes[-1] and tam + peso > TOPE_IDIOMA:
+                    partes.append([])
+                    tam = 0
+                partes[-1].append(texto)
+                tam += peso
+            for n, parte in enumerate(partes, 1):       # una sola parte se llama «es»; si son varias, «es-1», «es-2»…
+                clave = i if len(partes) == 1 else f"{i}-{n}"
+                if not pedidas or i in pedidas or clave in pedidas:
+                    resto = "" if len(partes) == 1 else f" (parte {n} de {len(partes)})"
+                    salida.append((clave, f"Idioma: {i}{resto}\n\n" + "\n".join(parte)))
+        return salida
     lotes, actual, tam = [], [], 0
     for n, g in enumerate(grupos_de(paginas), 1):
         texto = f"##### GRUPO {n}\n" + "\n".join(entera(p) for p in g)
