@@ -204,6 +204,19 @@ class Fichas(unittest.TestCase):
                 c = auditoria.cuerpo_de(modo, usuario, "", "22/12/2026")
                 self.assertLess(gasto.cota(c["model"], c), gasto.umbral_revision(), clave)
 
+    def test_un_idioma_que_no_cabe_va_por_partes_y_no_pierde_ninguna_pagina(self):
+        web = [dict(p) for p in self.paginas if p["idioma"] == "de"]
+        self.assertGreater(len(web), 1)
+        enteras = [auditoria.entera(p) for p in web]
+        with mock.patch.object(auditoria, "TOPE_IDIOMA", len(enteras[0].encode("utf-8")) + 1):
+            partes = auditoria.encargos("idioma", web)
+            self.assertGreater(len(partes), 1)
+            self.assertEqual([k for k, _ in partes], [f"de-{n}" for n in range(1, len(partes) + 1)])
+            juntas = "\n".join(t.split("\n\n", 1)[1] for _, t in partes)
+            self.assertEqual(juntas, "\n".join(enteras))                       # todas, una vez y en su orden
+            self.assertEqual(auditoria.encargos("idioma", web, {"de"}), partes)   # pedir el idioma da todas sus partes
+            self.assertEqual(auditoria.encargos("idioma", web, {"de-2"}), partes[1:2])
+
     def test_coteja_cada_cita_con_su_pagina(self):
         self.ficha["texto"] = "El plazo es del [1 al 20 de enero](x.html) y l’impôt se paie en ligne."
         cita = lambda t, f="de-service-x.html": [[f, t]]       # noqa: E731
