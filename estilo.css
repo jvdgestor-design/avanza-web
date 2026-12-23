@@ -922,3 +922,11 @@ main .ru-note:has(a~a):not(:has(a~a~a~a)) a{font-size:14.5px}
   .topbar .topbar__in:not(:has(.langsw)){display:flex}
   .topbar .topbar__acc:not(:has(.langsw)){width:auto;margin-inline-start:auto}
 }
+
+/* 318 · quién responde de la página y cuándo se actualizó, bajo el título */
+main p.firma{font-size:14px;line-height:1.6;color:var(--ink-soft);margin-top:14px;text-align:left!important;hyphens:manual!important}
+main p.firma a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+main p.firma time{white-space:nowrap}
+main .ctas+p.firma{margin-top:18px}
+main p.firma+p:not([class]):not([style*="margin"]){margin-top:14px}
+@media(max-width:600px){main p.firma{font-size:13.5px}}
