@@ -33,3 +33,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://grupoavanzaconsultores.es/sitemap.xml
+Sitemap: https://grupoavanzaconsultores.es/novedades.xml

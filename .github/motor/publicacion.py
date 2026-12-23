@@ -4,7 +4,9 @@
    y URL añadidas a los mapas de Google o Bing).
 2. Espera a que GitHub Pages sirva esos ficheros con la misma huella SHA-256 que el repositorio
    (o que la última versión de main, si mientras tanto se ha vuelto a publicar).
-3. Avisa a IndexNow (Bing y, a través de él, Copilot, Yandex, Seznam, Naver) solo con esas URL.
+3. Avisa a IndexNow (Bing y, a través de él, Copilot, Yandex, Seznam, Naver) solo con las URL nuevas y las que han
+   cambiado de verdad: contenido, enlaces, datos estructurados o cabecera (fechas.py). Un retoque de aspecto no.
+4. Si ha cambiado novedades.xml, avisa al concentrador de WebSub de Google. Si no contesta, no es un fallo.
 
 Uso: publicacion.py --antes <commit anterior>     (en GitHub Actions: github.event.before)
 Sale con 1 si la web no llega a servir lo publicado o IndexNow no acepta el envío.
@@ -18,9 +20,13 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+
+import fechas
 from indexa import locs_mapa
+from novedades import FICHERO as CANAL, HUB
 
 DOMINIO = "grupoavanzaconsultores.es"
 BASE = f"https://{DOMINIO}/"
@@ -67,6 +73,24 @@ def huella_viva(url):
         return None
 
 
+def cambio_de_verdad(antes, fichero):
+    """La página es nueva o cambia algo de lo que cuenta fechas.py. Si no se puede leer una de las dos versiones, sí."""
+    a, b = git("show", f"{antes}:{fichero}"), git("show", f"HEAD:{fichero}")
+    return a is None or b is None or fechas.hay_cambio(a, b)
+
+
+def avisa_hub():
+    """WebSub: el concentrador vuelve a leer el canal y lo reparte. Contesta 204."""
+    cuerpo = urllib.parse.urlencode({"hub.mode": "publish", "hub.url": BASE + CANAL}).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(HUB, data=cuerpo, method="POST"), timeout=20) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+    except OSError as e:
+        return type(e).__name__
+
+
 def anota(nivel, texto):
     """Anotación de GitHub Actions: se lee con la API (check-runs/<job>/annotations), sin descargar logs."""
     t = texto.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
@@ -79,7 +103,8 @@ def main():
     a = ap.parse_args()
     antes = a.antes
     if not antes or set(antes) == {"0"}:
-        antes = "HEAD~1"
+        # A mano, sin «antes»: lo anterior a la versión que lanzó el flujo. HEAD puede ser ya el commit del sitemap.
+        antes = (os.environ.get("GITHUB_SHA") or "HEAD") + "~1"
 
     try:
         salida = git("diff", "--no-renames", "-z", "--name-only", "--diff-filter=AM", antes, "HEAD")
@@ -104,10 +129,14 @@ def main():
     nuevas |= (bing_anterior - mapa_bing) & sitemap
     vigentes = sitemap | mapa_bing
 
-    urls = sorted({url_de(f) for f in cambiados if f.endswith(".html") and url_de(f) in vigentes} | nuevas)
-    vigilar = sorted({f for f in cambiados if f in (MAPA_GOOGLE, MAPA_BING, "llms.txt", "robots.txt")}
-                     | {fichero_de(u) for u in urls})
+    paginas = {f for f in cambiados if f.endswith(".html") and url_de(f) in vigentes}
+    urls = sorted({url_de(f) for f in paginas if cambio_de_verdad(antes, f)} | nuevas)
+    vigilar = sorted({f for f in cambiados if f in (MAPA_GOOGLE, MAPA_BING, CANAL, "llms.txt", "robots.txt")}
+                     | paginas | {fichero_de(u) for u in urls})
     print("Cambiados en esta publicación:", ", ".join(cambiados) or "(ninguno)")
+    aspecto = sorted(paginas - {fichero_de(u) for u in urls})
+    if aspecto:
+        print(f"Solo cambian de aspecto, sin aviso a los buscadores ({len(aspecto)}):", ", ".join(aspecto))
     if not vigilar:
         print("Nada publicado que deba servir la web: no hay espera ni aviso a IndexNow.")
         return 0
@@ -135,6 +164,8 @@ def main():
                 anota("error", f"La web aún no sirve lo publicado en {f} (huella distinta tras {ESPERA_MAX // 60} min)")
         return 1
 
+    if CANAL in cambiados:
+        print(f"Concentrador de WebSub para {CANAL}: {avisa_hub()}")
     if not urls:
         print("Sin páginas nuevas o cambiadas del sitemap: nada que avisar a IndexNow.")
         return 0

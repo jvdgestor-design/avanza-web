@@ -1,6 +1,7 @@
-# Tras cada publicación en main: pone en el sitemap la fecha real de cada página (lastmod = día en que su
-# último cambio llegó a main) y, si cambia, la sube a main; espera a que la web sirva lo publicado (misma huella
-# SHA-256), avisa a IndexNow con las páginas cambiadas o nuevas de ambos mapas y repasa la salud en vivo.
+# Tras cada publicación en main: pone en el sitemap la fecha real de cada página (lastmod = día de su último cambio
+# de verdad, fechas.py), rehace el canal con las últimas novedades (novedades.xml) y, si algo cambia, lo sube a
+# main; espera a que la web sirva lo publicado (misma huella SHA-256), avisa a IndexNow con las páginas nuevas o
+# cambiadas de verdad de ambos mapas y repasa la salud en vivo.
 # Sin usos de Claude.
 # La subida del sitemap la hace el GITHUB_TOKEN: no vuelve a lanzar este flujo (GitHub no encadena flujos con él).
 name: Después de publicar
@@ -13,6 +14,7 @@ on:
       - "sitemap-bing.xml"
       - "llms.txt"
       - "robots.txt"
+      - "novedades.xml"
   workflow_dispatch:
     inputs:
       antes:
@@ -29,7 +31,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Fechas reales en el sitemap
+      - name: Fechas reales en el sitemap y canal de novedades
         # Si falla (carrera con otra publicación, main protegida), no impide la huella ni IndexNow; la diaria del
         # motor avisa de los lastmod desfasados y la siguiente publicación los corrige.
         continue-on-error: true
@@ -41,9 +43,11 @@ jobs:
               git fetch -q origin main && git reset -q --hard origin/main   # otra publicación ha llegado antes
             fi
             python3 .github/motor/vigia.py --raiz . --reescribe-sitemap
-            if git diff --quiet -- sitemap.xml; then echo "sitemap ya al día"; exit 0; fi
-            git diff --stat -- sitemap.xml
-            git commit -qm "sitemap: lastmod con la fecha real de cada página" -- sitemap.xml
+            python3 .github/motor/novedades.py --raiz .
+            git add sitemap.xml novedades.xml
+            if git diff --cached --quiet; then echo "sitemap y novedades ya al día"; exit 0; fi
+            git diff --cached --stat
+            git commit -qm "sitemap: lastmod con la fecha real de cada página"
             git push -q origin HEAD:main && exit 0
           done
           echo "::warning::No se ha podido subir el sitemap con sus fechas tras 3 intentos"
