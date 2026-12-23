@@ -873,3 +873,8 @@ main h2+p:not([class]):not([style*="margin"]):not(.cta-final p),
 :is(.hero,.pagehead) .lead+p:not([class]):not([style*="margin"]),
 :is(.hero,.pagehead) .hero__note+p:not([class]):not([style*="margin"]),
 :is(.hero,.pagehead) p:not([class])+p:not([class]):not([style*="margin"]){margin-top:14px}
+
+/* Rótulos pequeños: a la izquierda y sin partir palabras. Lo pedía ya la regla de los párrafos justificados, que no llegaba a aplicarse. */
+p.eyebrow.eyebrow{text-align:left!important;hyphens:manual!important;-webkit-hyphens:manual!important}
+/* El segundo aviso de la cabecera es una frase, no un rótulo: se lee como el primero. */
+.hero__note+.hero__note{font-size:14px;letter-spacing:normal;text-transform:none;margin-top:14px!important;color:#56607A!important}
