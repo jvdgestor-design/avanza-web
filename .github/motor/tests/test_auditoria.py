@@ -401,6 +401,23 @@ class Programa(unittest.TestCase):
         self.assertEqual([x["clave"] for x in self.lee()], ["dos.html", "tres.html", "uno.html"])
         self.assertNotIn("PRIVADO", registro)
 
+    def test_con_registro_salen_las_fichas_enteras_y_se_recomponen(self):
+        malo = '{"nota": 1, "motivo": "ñ\\n::error::x ##[error]y ##[add-mask]z \u2028::warning::w ' + "a" * 20000 + '"}'
+        codigo, registro = self.ejecuta([self.r(malo), self.r("{}"), self.r("roto")], "--registro")
+        self.assertEqual(codigo, 0)
+        partes = {}
+        for linea in registro.split("\n"):
+            self.assertNotIn("##[", linea)
+            if linea.startswith("FICHA "):
+                _, clave, orden, trozo = linea.split(" ", 3)
+                partes.setdefault(clave, []).append((orden, trozo))
+        for trozos in partes.values():
+            self.assertEqual([o for o, _ in trozos], [f"{i}/{len(trozos)}" for i in range(1, len(trozos) + 1)])
+        self.assertGreater(len(partes["dos.html"]), 2)
+        self.assertEqual([json.loads("".join(t for _, t in partes[x["clave"]])) for x in self.lee()], self.lee())
+        ordenes = [x for x in registro.splitlines() if x.lstrip().startswith("::")]
+        self.assertEqual(ordenes, ["::warning::uno.html: sin JSON válido"])
+
     def test_una_ficha_guarda_sus_citas_falsas_y_el_registro_solo_las_cuenta(self):
         borrador = {"preguntas": [{"pregunta": "¿?", "respuesta": "PRIVADO", "c": [["uno.html", "una frase inventada entera"]]},
                                   {"pregunta": "¿?", "respuesta": "SIN", "c": [[["uno.html"], "una cita con otra forma"]]}]}

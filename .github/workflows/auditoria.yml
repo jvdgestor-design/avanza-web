@@ -23,6 +23,11 @@ on:
         description: "Solo estas (ficheros, idiomas o tema-01, separados por comas). Vacío = todo"
         required: false
         default: ""
+      registro:
+        description: "Escribir además las fichas en el registro, que es público, para leerlas sin bajar el artefacto"
+        type: boolean
+        required: false
+        default: false
 permissions: {}
 concurrency:
   group: auditoria
@@ -71,7 +76,11 @@ jobs:
           AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto/auditoria.json
           MODO: ${{ github.event.inputs.modo }}
           PAGINAS: ${{ github.event.inputs.paginas }}
-        run: python3 .github/motor/auditoria.py --modo="$MODO" --paginas="$PAGINAS" --salida "$RUNNER_TEMP/salida"
+          REGISTRO: ${{ github.event.inputs.registro }}
+        run: |
+          mas=()
+          if [ "$REGISTRO" = "true" ]; then mas=(--registro); fi
+          python3 .github/motor/auditoria.py --modo="$MODO" --paginas="$PAGINAS" --salida "$RUNNER_TEMP/salida" "${mas[@]}"
       - name: Fichas
         if: always()
         uses: actions/upload-artifact@v7

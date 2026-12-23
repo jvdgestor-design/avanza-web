@@ -20,12 +20,14 @@ después, fuera de aquí, con sus visitas delante.
 A la API de Anthropic solo se manda lo que ya es público: el texto de las páginas, con su título, su descripción, su
 fichero y sus enlaces; ningún dato privado ni de clientes. Lo que
 contesta son opiniones sobre ese texto, una ficha .json por llamada, en un artefacto que caduca al día siguiente; en el
-registro solo salen nombres de página, recuentos y gasto.
+registro solo salen nombres de página, recuentos y gasto. Con --registro salen además las fichas enteras (385): el artefacto
+solo se baja con un navegador y las sesiones que las usan solo leen el registro. El repositorio es público: ese registro lo
+puede leer cualquiera hasta que GitHub lo borra, y por eso es una opción que se pide en cada pasada y no lo normal.
 El gasto, como en boe-revision.yml y dentro del mismo tope de día y de mes que los demás (gasto.py): un trabajo con permiso
 de escritura reserva una plaza, este programa solo puede leer y no pasa de ella, y otro trabajo la cierra. La web se lee
 así en varios días; lo que no cabe queda dicho en el registro. Solo biblioteca estándar.
 
-Uso: auditoria.py --modo pagina|idioma|tema|ficha --salida <carpeta> [--paginas a.html,b.html]
+Uso: auditoria.py --modo pagina|idioma|tema|ficha --salida <carpeta> [--paginas a.html,b.html] [--registro]
 """
 import argparse
 import glob
@@ -53,6 +55,7 @@ TOPE_IDIOMA = 600_000    # bytes por llamada de «idioma»: el español entero y
 TOPE_APOYO = 80_000      # bytes de las páginas de apoyo que acompañan a una ficha de servicio
 SIN_APOYO = re.compile(r"^(index|en|de|fr|ru|.*contact.*|.*kontakt.*)\.html$")    # portadas y formularios no explican el trámite
 INTENTOS = 3
+LINEA = 8000             # caracteres por línea cuando la ficha sale en el registro
 MIN_CITA = 4             # palabras: lo que se le pide al modelo; con menos, casi cualquier página la contendría
 
 COMUN = """Lees la web de un despacho de asesoría fiscal, contable y laboral de Valencia que atiende a clientes españoles y extranjeros, en español, inglés, alemán, francés y ruso. No la has escrito tú y no conoces a quien la ha escrito: di lo que ves, aunque sea duro.
@@ -503,12 +506,25 @@ def guarda(dato, destino):
     os.replace(destino + ".tmp", destino)
 
 
+def para_registro(dato):
+    """Las líneas de una ficha para el registro: su JSON en trozos «FICHA <clave> <i>/<n> <trozo>», que unidos lo devuelven.
+
+    Lo que contesta el modelo no puede dar órdenes al ejecutor de GitHub: las que empiezan por «::» solo valen al principio
+    de la línea, donde va siempre «FICHA», y las «##[» valen en cualquier sitio, así que «#» sale como \\u0023.
+    """
+    texto = json.dumps(dato).replace("#", "\\u0023")    # en ASCII: ningún separador raro parte la línea
+    clave = re.sub(r"[^\w.-]", "_", str(dato["clave"]))
+    trozos = [texto[i:i + LINEA] for i in range(0, len(texto), LINEA)]
+    return [f"FICHA {clave} {i}/{len(trozos)} {t}" for i, t in enumerate(trozos, 1)]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--raiz", default=".")
     ap.add_argument("--modo", required=True, choices=sorted(FORMATO))
     ap.add_argument("--paginas", default="")
     ap.add_argument("--salida", required=True)
+    ap.add_argument("--registro", action="store_true")
     a = ap.parse_args(argv)
     clave = os.environ.get("ANTHROPIC_API_KEY", "")
     if not clave:
@@ -549,6 +565,8 @@ def main(argv=None):
         guarda(dato,
                os.path.join(a.salida, f"{a.modo}-{clave_pagina.removesuffix('.html')}.json"))
         hechas += 1
+        if a.registro:
+            print("\n".join(para_registro(dato)))
         if motivo:
             print(f"::warning::{clave_pagina}: {motivo}")
     print(f"{a.modo}: {hechas} de {len(trabajo)} · fallos {len(fallos)} · {bolsa.gastado:.4f} US$ "
