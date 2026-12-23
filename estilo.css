@@ -866,3 +866,10 @@ main p,.band p,.hero .lead,.card li,.guias span,.op p,.step p,dd{font-weight:400
   .topbar .topbar__acc:not(:has(.langsw)) .btn.topbar__cta{display:none!important}
 }
 }
+
+/* Aire entre título y párrafo (23/12/2026). Donde no había ninguno, los 14 px que ya llevan las guías; lo que tiene margen propio no cambia. */
+main h2+p:not([class]):not([style*="margin"]),
+:is(.hero,.pagehead) h1+p:not([class]):not([style*="margin"]),
+:is(.hero,.pagehead) .lead+p:not([class]):not([style*="margin"]),
+:is(.hero,.pagehead) .hero__note+p:not([class]):not([style*="margin"]),
+:is(.hero,.pagehead) p:not([class])+p:not([class]):not([style*="margin"]){margin-top:14px}
