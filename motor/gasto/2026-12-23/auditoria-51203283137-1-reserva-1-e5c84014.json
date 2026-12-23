@@ -1,0 +1,14 @@
+{
+ "flujo": "auditoria",
+ "dia": "2026-12-23",
+ "usd": 4.078168,
+ "reserva": "auditoria-51203283137-1-reserva-1-e5c84014",
+ "reservado": 5.0,
+ "modelo": "claude-opus-5-5",
+ "clase": "redaccion",
+ "entrada": 714967,
+ "salida": 60915,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
