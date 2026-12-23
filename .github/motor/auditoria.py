@@ -21,7 +21,7 @@ A la API de Anthropic solo se manda lo que ya es público: el texto de las pági
 fichero y sus enlaces; ningún dato privado ni de clientes. Lo que
 contesta son opiniones sobre ese texto, una ficha .json por llamada, en un artefacto que caduca al día siguiente; en el
 registro solo salen nombres de página, recuentos y gasto. Con --registro salen además las fichas enteras (385): el artefacto
-solo se baja con un navegador y las sesiones que las usan solo leen el registro. El repositorio es público: ese registro lo
+también puede descargarse con GitHub CLI; el registro ofrece otra vía de lectura. El repositorio es público: ese registro lo
 puede leer cualquiera hasta que GitHub lo borra, y por eso es una opción que se pide en cada pasada y no lo normal.
 El gasto, como en boe-revision.yml y dentro del mismo tope de día y de mes que los demás (gasto.py): un trabajo con permiso
 de escritura reserva una plaza, este programa solo puede leer y no pasa de ella, y otro trabajo la cierra. La web se lee
