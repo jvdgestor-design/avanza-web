@@ -44,6 +44,7 @@
 
 ## Guías en español
 
+- [Presentar el modelo 210 fuera de plazo o de años anteriores](https://grupoavanzaconsultores.es/modelo-210-atrasado-anos-anteriores.html): ¿No presentó el modelo 210 algún año? Vemos cuáles puede reclamar todavía Hacienda, calculamos la cuota y el recargo y presentamos cada uno por usted.
 - [Retribución del administrador de una SL](https://grupoavanzaconsultores.es/retribucion-del-administrador-de-una-sl.html): guía de por qué cobra el administrador (cargo, otro trabajo o servicio profesional) y qué exige cada caso: estatutos y junta (arts. 217, 218, 220 y 249 LSC), IRPF y retención del 35 % o 19 %, socio que factura, retribución en especie, Impuesto sobre Sociedades y encuadramiento en autónomos o régimen general.
 - [SL con pérdidas: causa de disolución y plazo de dos meses](https://grupoavanzaconsultores.es/sl-con-perdidas-causa-de-disolucion.html): guía de cuándo una sociedad limitada está en causa de disolución por pérdidas y qué hace el administrador: cálculo del patrimonio neto (art. 363.1.e LSC, art. 36.1.c CCom), pérdidas de 2020-2021 fuera del cómputo hasta el cierre del ejercicio iniciado en 2027 (art. 2 RDL 47/2026, de 21 de diciembre) y de la DANA hasta el iniciado en 2026 (art. 2 RDL 1/2025), dos meses para convocar la junta y pedir la disolución judicial (arts. 365-367 LSC), concurso (arts. 2 y 5 TRLC) y cómo se sale: aumento, reducción, aportaciones de socios y préstamo participativo.
 - [Herencia en España con heredero no residente](https://grupoavanzaconsultores.es/herencia-en-espana-heredero-no-residente.html): el Impuesto sobre Sucesiones de quien hereda en España y vive fuera: lo gestiona, en general, la Agencia Tributaria (Oficina Nacional de Gestión Tributaria, modelo 650; País Vasco y Navarra, su Hacienda foral), plazo de seis meses y prórroga pedida en los cinco primeros, derecho a aplicar la normativa autonómica (DA 2.ª Ley 29/1987); si el fallecido residía en la Comunitat Valenciana (Valencia, Alicante, Castellón), reducción de al menos 100.000 euros y bonificación del 99 % para descendientes, cónyuge y ascendientes en fallecimientos desde el 28/05/2023, solo sobre lo declarado completo en plazo, o fuera de plazo pero antes de que Hacienda haya notificado un requerimiento previo del artículo 27.1 de la Ley General Tributaria (arts. 10 y 12 bis Ley 13/1997); valor de referencia, plusvalía municipal, NIF, apostilla y representante, renta imputada y retención del 3 % al vender, y donaciones a no residentes (modelo 651).
@@ -107,6 +108,7 @@
 
 ## Guides in English
 
+- [Late or unfiled Modelo 210 for previous years](https://grupoavanzaconsultores.es/late-modelo-210-previous-years-spain.html): Missed Modelo 210, or never filed it? We check which years Spain can still claim, work out the tax and surcharge and file each return. In writing, in English.
 - [Alicante and Costa Blanca property tax service for non-residents](https://grupoavanzaconsultores.es/alicante-costa-blanca-property-tax-service.html): Grupo Avanza Consultores works remotely from Paterna, Valencia in written English for owners, sellers and heirs with a property in Alicante or on the Costa Blanca.
 
 - [Set up a Spanish limited company as a foreign founder](https://grupoavanzaconsultores.es/spanish-sl-setup-service-for-foreigners.html): We review your plan for a Spanish SL, help organise incorporation and prepare the tax registrations within the scope we agree. Written English.
@@ -168,6 +170,7 @@
 
 ## Ratgeber auf Deutsch
 
+- [Modelo 210 nachträglich abgeben: versäumte Jahre nachholen](https://grupoavanzaconsultores.es/de-modelo-210-nachtraeglich-fruehere-jahre.html): Modelo 210 versäumt oder nie abgegeben? Wir klären, welche Jahre noch offen sind, berechnen Steuer und Zuschlag und reichen sie ein. Schriftlich auf Deutsch.
 - [Steuererklärung in Spanien für deutsche Rentner](https://grupoavanzaconsultores.es/de-steuererklaerung-spanien-deutsche-rentner-service.html): spanische Einkommensteuererklärung für in Spanien ansässige Bezieher deutscher Renten, schriftlich auf Deutsch.
 - [Immobilienverkauf in Spanien als Nichtansässiger](https://grupoavanzaconsultores.es/de-service-immobilienverkauf-nichtansaessige-spanien.html): Steuerliche Hilfe vor und nach dem Verkauf. Wir prüfen die Unterlagen, den Einbehalt und die Erklärung des Verkäufers. Schriftlich auf Deutsch.
 - [Antrag auf die Beckham-Regelung in Spanien](https://grupoavanzaconsultores.es/de-service-beckham-regelung-spanien.html): Wir prüfen Ihren Zuzug und die berufliche Grundlage und bereiten das Modelo 149 vor, wenn die Regelung infrage kommt. Schriftlich auf Deutsch.
@@ -221,6 +224,7 @@
 
 ## Guides en français
 
+- [Modèle 210 en retard : années non déclarées en Espagne](https://grupoavanzaconsultores.es/fr-modele-210-en-retard-annees-anterieures.html): Modèle 210 oublié ou jamais déposé ? Nous vérifions les années encore ouvertes, calculons l’impôt et la majoration et déposons chaque déclaration pour vous.
 - [Fiscalité de la vente d’un bien en Espagne par un non-résident](https://grupoavanzaconsultores.es/fr-service-vente-immobiliere-non-resident-espagne.html): Nous vérifions les actes, la retenue de l’acheteur et la déclaration du vendeur. Accompagnement par écrit en français.
 - [Demande du régime des impatriés en Espagne](https://grupoavanzaconsultores.es/fr-service-regime-impatries-espagne.html): Nous examinons votre arrivée et votre situation professionnelle, puis préparons le Modelo 149 si le régime est applicable. Par écrit en français.
 - [Résidence fiscale lors d’une arrivée ou d’un départ d’Espagne](https://grupoavanzaconsultores.es/fr-service-residence-fiscale-espagne.html): Nous examinons le changement de résidence, les déclarations espagnoles et le certificat éventuel. Accompagnement par écrit en français.
@@ -272,6 +276,7 @@
 
 ## Руководства на русском
 
+- [Форма 210 за прошлые годы: подадим, если не подавали](https://grupoavanzaconsultores.es/ru-model-210-za-proshlye-gody.html): Не подавали форму 210 по жилью в Испании? Выясним, какие годы ещё открыты, рассчитаем налог и надбавку и подадим каждую декларацию за вас. На русском.
 - [Помощь с регистрацией autónomo в Испании](https://grupoavanzaconsultores.es/ru-usluga-registraciya-autonomo-ispaniya.html): Проверяем документы и готовим согласованную регистрацию в AEAT и RETA. Работаем онлайн по всей Испании; общение на русском с Анной.
 - [Помощь с открытием S.L. в Испании](https://grupoavanzaconsultores.es/ru-usluga-sozdanie-sl-ispaniya.html): Подготовим документы и поможем с оформлением компании и налоговой регистрацией. Для иностранных учредителей. Общение на русском.
 - [Декларация иностранной пенсии в Испании](https://grupoavanzaconsultores.es/ru-usluga-deklaraciya-inostrannaya-pensiya-ispaniya.html): Проверим налогообложение пенсии из другой страны, удержанный за рубежом налог и обязанность подать декларацию IRPF. Общение на русском.
