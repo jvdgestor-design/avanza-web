@@ -1,6 +1,6 @@
-# Motor de visibilidad por API · 22/12/2026 16:17
+# Motor de visibilidad por API · 23/12/2026 16:09
 
-Gasto API: esta ejecución 0.0708 US$ · hoy 2.19 de 6.00 US$ · desde el 12/12 3.66 de 185 US$ · 1 reservas vivas · 6 búsquedas (tope 60).
+Gasto API: esta ejecución 0.0456 US$ · hoy 4.25 de 6.00 US$ · desde el 12/12 10.06 de 185 US$ · 1 reservas vivas · 0 búsquedas (tope 60).
 
 Radar (indicador, Claude Haiku por API con búsqueda, serie propia desde el 13/12/2026; no es la medición de la meta): 0 de 18 consultas citadas en su última tirada.
 
