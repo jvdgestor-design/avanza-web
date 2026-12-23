@@ -909,10 +909,10 @@ main p,main li,main dd,.band p,.band li,.band dd,.hero .lead,.hero p,.op p,.card
 /* Los renglones de un solo enlace que ya pedían ir a la izquierda y, en el móvil, los párrafos con el correo, que no se puede partir. */
 main p[style*="text-align:left"]{text-align:left!important}
 @media(max-width:640px){main :is(p,li,dd):has(a[href^="mailto:"],wbr){text-align:left!important}}
-/* Etiquetas de los otros idiomas: a la izquierda y sin el punto suelto entre una y otra. */
+/* Etiquetas de los otros idiomas: a la izquierda y sin el punto suelto entre una y otra. Las de cuatro enlaces nombran también el idioma de la página: enteras. */
 main .ru-note{text-align:left!important}
-main .ru-note:has(a~a){font-size:0}
-main .ru-note:has(a~a) a{font-size:14.5px}
+main .ru-note:has(a~a):not(:has(a~a~a~a)){font-size:0}
+main .ru-note:has(a~a):not(:has(a~a~a~a)) a{font-size:14.5px}
 /* Entradillas en negrita de principio a fin: el mismo texto, más oscuro y sin engordar. */
 .pagehead .lead>strong,.pagehead .lead>b{font-weight:inherit;color:var(--ink)}
 /* En ordenador la cabecera de la guía se ve entera: basta el primer grupo de botones. En el móvil se repite tras la entradilla. */
