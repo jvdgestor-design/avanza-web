@@ -113,6 +113,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · VENCIDO (24/07/2025): «Балеарская скидка 100 % существует с июля 2023 года, но по 24 июля 2025 года её текст касался только наследников, которые живут в Испании.» · ru-nalog-na-nasledstvo-po-regionam-ispanii.html · 2026-12-23
 - CADUCADO · VENCIDO (24/07/2025): «The Balearic 100% dates from July 2023, but until 24 July 2025 its text only covered heirs who live in Spain.» · spanish-inheritance-tax-by-region-non-residents.html · 2026-12-23
 - MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23
+- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incompleta: BOE-A-2026-26921')] · vigia.py · 2026-12-23
 
 ## 2026-12-22
 

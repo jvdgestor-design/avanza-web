@@ -385,6 +385,13 @@
    "que": "la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas",
    "visto": "2026-12-23"
   },
+  "MOTOR|sumario": {
+   "avisado": "2026-12-23",
+   "fuente": "pieza:sumario",
+   "primera": "2026-12-23",
+   "que": "la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incom",
+   "visto": "2026-12-23"
+  },
   "PRESENCIA-ILEGIBLE|https://www.guiagestoria.com/mejores-gestorias/paterna-valencia": {
    "avisado": "2026-12-18",
    "fuente": "ilegible:https://www.guiagestoria.com/mejores-gestorias/paterna-valencia",
@@ -729,7 +736,8 @@
    "- CADUCADO · vence en 11 días (03/01/2027): «срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 2023 31.12.2024 » · ru-model-210-za-proshlye-gody.html · 2026-12-23",
    "- CADUCADO · VENCIDO (24/07/2025): «Балеарская скидка 100 % существует с июля 2023 года, но по 24 июля 2025 года её текст касался только наследников, которые живут в Испании.» · ru-nalog-na-nasledstvo-po-regionam-ispanii.html · 2026-12-23",
    "- CADUCADO · VENCIDO (24/07/2025): «The Balearic 100% dates from July 2023, but until 24 July 2025 its text only covered heirs who live in Spain.» · spanish-inheritance-tax-by-region-non-residents.html · 2026-12-23",
-   "- MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23"
+   "- MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23",
+   "- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incompleta: BOE-A-2026-26921')] · vigia.py · 2026-12-23"
   ]
  },
  "piezas": {
@@ -5414,6 +5422,11 @@
     "https://www.lasmejoresasesorias.es/valencia/paterna": "2026-10-30",
     "https://www.paginasamarillas.es/f/paterna/grupo-avanza-consultores_236166997_000000001.html": "2026-10-30"
    }
+  },
+  "sumario": {
+   "pendientes": [
+    "20261223"
+   ]
   },
   "titulos": {
    "404.html": {
