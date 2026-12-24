@@ -246,7 +246,7 @@ def enlaces_de_citas(html):
         for clave in citas_por_numero(plano):
             de(clave)["dentro"] |= ids
             if RX_CONVALIDACION.search(plano):
-                de(clave)["convalidacion"] |= ids    # el texto del enlace dice que es la convalidación
+                de(clave)["convalidacion"] |= ids - {i for js, t in anclas if clave in citas_por_numero(normaliza_html(t)) and not RX_CONVALIDACION.search(normaliza_html(t)) for i in js}    # el texto del enlace dice que es la convalidación
     for trozo in normaliza_html(s).split("\x04"):
         for frase in RX_FRASE.split(trozo):
             cerca = set()
