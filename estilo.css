@@ -935,3 +935,7 @@ main p.firma time{white-space:nowrap}
 main .ctas+p.firma{margin-top:18px}
 main p.firma+p:not([class]):not([style*="margin"]){margin-top:14px}
 @media(max-width:600px){main p.firma{font-size:13.5px}}
+
+/* 372 · tres fichas en las que el título saltaba de h1 a h3: ahora son h2 y se ven igual que antes. */
+main .band .prose--h2 h2{font-size:22px;font-weight:600!important;line-height:inherit;letter-spacing:-.015em;margin:38px 0 10px;color:var(--ink)}
+main .band .prose--h2 h2+p:not([class]):not([style*="margin"]){margin-top:0}
