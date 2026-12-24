@@ -1,7 +1,7 @@
-/* ¿1,1 % o 2 %? · Buscador por municipio del porcentaje de la renta imputada, con la cuota de 2026 y la de 2027.
+/* ¿1,1 % o 2 %? · Buscador por municipio del porcentaje de la renta imputada.
    Datos: Dirección General del Catastro, «Ponencias de valores», columna «Año efecto», leídos el 24/12/2026.
-   Norma: LIRPF art. 85.1 (redacción vigente y la que rige desde el 01/01/2027) y disposición adicional 55.ª; TRLIRNR arts. 24.5 y 25.1.a.
-   Todo se calcula en el navegador: no envía nada, no guarda nada y no usa cookies. */
+   Norma: LIRPF art. 85.1 (redacción vigente y la que rige desde el 01/01/2027) y disposición adicional 55.ª.
+   La búsqueda se hace en el navegador: no envía nada, no guarda nada y no usa cookies. */
 (function (raiz, fabrica) {
   'use strict';
   var api = fabrica();
@@ -557,19 +557,19 @@
   var T = {
     es: { q: 'Escribe el municipio o la urbanización.', no: 'No encontramos ese nombre. Escribe solo el municipio, como aparece en tu recibo del IBI. El País Vasco y Navarra no están: tienen su propio régimen y no salen en la consulta del Catastro.', futura: 'Aquí entra en vigor una revisión general en 2027. Para 2026 y los años anteriores cuenta la de antes, que ya no sale en la consulta del Catastro.', antes: 'Su última revisión catastral general es anterior a 2012.',
       varios: 'Hay más de uno. Elige el que pone en tu recibo del IBI:', muchos: 'Hay más con ese nombre. Añade la provincia, por ejemplo «San Juan (Alicante)».', once: '1,1 %', dos: '2 %', rev: 'Última revisión catastral general: en vigor desde {a}.', reciente: 'El 1,1 % se aplica desde la renta de {a}; para las anteriores cuenta la revisión de antes.',
-      r26: 'Por 2026, a presentar en 2027', r27: 'Por 2027, a presentar en 2028', renta26: 'Renta que se suma a tu declaración de 2026', renta27: 'Renta que se suma a tu declaración de 2027', sup: 'Para un solo dueño, todo el año y sin otros inmuebles en España.', malv: 'Escribe el valor catastral solo con números, por ejemplo 80000.' },
+      baja: 'Desde las rentas de 2027, los primeros 100.000 € de valor catastral van al 1,1 %.', sigue: 'Desde las rentas de 2027 sigue el 1,1 % para los primeros 100.000 € de valor catastral. Por encima se paga más.', ibi: 'Envíanos el recibo del IBI y los años que te faltan por declarar. Te mandamos el presupuesto y te decimos el plazo.' },
     en: { q: 'Type the town or the urbanisation.', no: 'We can’t find that name. Type just the town, as it appears on your IBI bill. The Basque Country and Navarre are not included: they have their own system and do not appear in the Catastro’s search.', futura: 'A new general revaluation comes into force here in 2027. For 2026 and earlier the previous one counts, and the Catastro’s search no longer shows it.', antes: 'Its last general cadastral revaluation came into force before 2012.',
       varios: 'There is more than one. Choose the one on your IBI bill:', muchos: 'More towns match that name. Add the province, for example “San Juan (Alicante)”.', once: '1.1%', dos: '2%', rev: 'Last general cadastral revaluation: in force since {a}.', reciente: 'The 1.1% applies from {a} income onwards; for earlier years, the previous revaluation counts.',
-      r26: 'For 2026, filed in 2027', r27: 'For 2027, filed in 2028', renta26: 'Income to add to your 2026 tax return', renta27: 'Income to add to your 2027 tax return', sup: 'For a single owner, the whole year and no other property in Spain.', malv: 'Enter the cadastral value in figures only, for example 80000.' },
+      baja: 'From 2027 income, the first €100,000 of cadastral value goes down to 1.1%.', sigue: 'From 2027 income, the first €100,000 of cadastral value stays at 1.1%. Above that you pay more.', ibi: 'Send us your IBI bill and tell us which years you still have to declare. We will reply with a quote and the deadline.' },
     de: { q: 'Geben Sie die Gemeinde oder die Urbanisation ein.', no: 'Diesen Namen finden wir nicht. Geben Sie nur die Gemeinde ein, so wie sie auf Ihrem IBI-Bescheid steht. Das Baskenland und Navarra fehlen: Dort gelten eigene Regeln, und in der Abfrage des Katasters kommen sie nicht vor.', futura: 'Hier tritt 2027 eine neue allgemeine Neubewertung in Kraft. Für 2026 und frühere Jahre zählt die vorherige, die in der Abfrage des Katasters nicht mehr steht.', antes: 'Die letzte allgemeine Neubewertung der Katasterwerte ist vor 2012 in Kraft getreten.',
       varios: 'Es gibt mehrere Treffer. Wählen Sie die Gemeinde, die auf Ihrem IBI-Bescheid steht:', muchos: 'Es gibt weitere Treffer. Fügen Sie die Provinz hinzu, zum Beispiel „San Juan (Alicante)“.', once: '1,1 %', dos: '2 %', rev: 'Letzte allgemeine Neubewertung der Katasterwerte: in Kraft seit {a}.', reciente: 'Die 1,1 % gelten ab den Einkünften für {a}; für frühere Jahre zählt die Neubewertung davor.',
-      r26: 'Für 2026, Abgabe 2027', r27: 'Für 2027, Abgabe 2028', renta26: 'Betrag, der zu Ihrer Steuererklärung 2026 hinzukommt', renta27: 'Betrag, der zu Ihrer Steuererklärung 2027 hinzukommt', sup: 'Für einen Alleineigentümer, das ganze Jahr und ohne weitere Immobilie in Spanien.', malv: 'Geben Sie den Katasterwert nur in Ziffern ein, zum Beispiel 80000.' },
+      baja: 'Ab den Einkünften für 2027 gelten für die ersten 100.000 € Katasterwert 1,1 %.', sigue: 'Ab den Einkünften für 2027 bleibt es für die ersten 100.000 € Katasterwert bei 1,1 %. Darüber zahlen Sie mehr.', ibi: 'Schicken Sie uns den IBI-Bescheid und nennen Sie uns die Jahre, die noch fehlen. Sie bekommen ein Angebot und erfahren, bis wann die Erklärung abzugeben ist.' },
     fr: { q: 'Indiquez la commune ou le lotissement.', no: 'Nous ne trouvons pas ce nom. Indiquez seulement la commune, telle qu’elle figure sur votre avis d’IBI. Le Pays basque et la Navarre n’y sont pas : ils ont leur propre régime et n’apparaissent pas dans la consultation du cadastre.', futura: 'Une nouvelle révision générale entre ici en vigueur en 2027. Pour 2026 et les années précédentes, c’est la révision d’avant qui compte, et la consultation du cadastre ne l’affiche plus.', antes: 'Sa dernière révision cadastrale générale est entrée en vigueur avant 2012.',
       varios: 'Il y a plusieurs réponses. Choisissez la commune qui figure sur votre avis d’IBI :', muchos: 'D’autres communes correspondent. Ajoutez la province, par exemple « San Juan (Alicante) ».', once: '1,1 %', dos: '2 %', rev: 'Dernière révision cadastrale générale : en vigueur depuis {a}.', reciente: 'Le taux de 1,1 % vaut à partir des revenus de {a} ; pour les années précédentes, c’est la révision d’avant qui compte.',
-      r26: 'Pour 2026, à déclarer en 2027', r27: 'Pour 2027, à déclarer en 2028', renta26: 'Revenu à ajouter à votre déclaration de 2026', renta27: 'Revenu à ajouter à votre déclaration de 2027', sup: 'Pour un seul propriétaire, l’année entière et sans autre bien en Espagne.', malv: 'Écrivez la valeur cadastrale en chiffres seulement, par exemple 80000.' },
+      baja: 'À partir des revenus de 2027, les premiers 100 000 € de valeur cadastrale passent à 1,1 %.', sigue: 'À partir des revenus de 2027, les premiers 100 000 € de valeur cadastrale restent à 1,1 %. Au-delà, vous payez plus.', ibi: 'Envoyez-nous l’avis d’IBI et dites-nous quelles années il vous reste à déclarer. Nous vous répondons avec un devis et la date limite.' },
     ru: { q: 'Введите муниципалитет или посёлок.', no: 'Мы не нашли такого названия. Введите только муниципалитет, как он указан в квитанции IBI. Страны Басков и Наварры здесь нет: у них свои правила, и в поиске кадастра они не показаны.', futura: 'Здесь в 2027 году вступает в силу новая общая переоценка. Для 2026 года и более ранних лет учитывают предыдущую, а в поиске кадастра её уже не видно.', antes: 'Последняя общая переоценка кадастровой стоимости вступила в силу до 2012 года.',
       varios: 'Нашлось несколько вариантов. Выберите муниципалитет из вашей квитанции IBI:', muchos: 'Есть и другие совпадения. Добавьте провинцию, например «San Juan (Alicante)».', once: '1,1 %', dos: '2 %', rev: 'Последняя общая переоценка кадастровой стоимости действует с {a} года.', reciente: 'Ставка 1,1 % применяется начиная с доходов за {a} год; для более ранних лет учитывают предыдущую переоценку.',
-      r26: 'За 2026 год, подаётся в 2027-м', r27: 'За 2027 год, подаётся в 2028-м', renta26: 'Доход, который добавляется к вашей декларации за 2026 год', renta27: 'Доход, который добавляется к вашей декларации за 2027 год', sup: 'Для единственного владельца, за весь год и без другой недвижимости в Испании.', malv: 'Введите кадастровую стоимость только цифрами, например 80000.' }
+      baja: 'С доходов за 2027 год для первых 100 000 € кадастровой стоимости действует 1,1 %.', sigue: 'С доходов за 2027 год для первых 100 000 € кадастровой стоимости остаётся 1,1 %. Выше этой суммы налог вырастет.', ibi: 'Пришлите нам квитанцию IBI и напишите, за какие годы вы ещё не отчитались. Мы ответим, сколько стоит подача и какой срок.' }
   };
 
   function norma(s) {
@@ -595,36 +595,10 @@
     return de.length ? de : r;
   }
   function nombre(i) { var p = PROV[MUN[i][1]]; return MUN[i][0] + (norma(p) === norma(MUN[i][0]) ? '' : ' (' + p + ')'); }
-  /* Céntimos enteros. El valor llega en euros con dos decimales como mucho. */
-  function red(x) { return Math.floor(x + 0.5 + 1e-9); }
-  function renta26(cent, anio) { return red(cent * (anio >= 2012 && anio <= 2026 ? 11 : 20) / 1000); }
-  function renta27(cent) {
-    var t = [[10000000, 11], [40000000, 15], [50000000, 20], [Infinity, 30]], r = 0, q = cent;
-    t.forEach(function (x) { var a = Math.min(q, x[0]); r += a * x[1]; q -= a; });
-    return red(r / 1000);
-  }
-  function cuota(rentaCent, tipo) { return red(rentaCent * tipo / 100); }
-  /* «80.000», «80,000», «80000», «80.000,50», «1 250 000 €» → céntimos; null si no es un importe */
-  function importe(t) {
-    var s = String(t).replace(/[\s\u00a0\u202f€']/g, '');
-    if (!s) { return undefined; }
-    if (!/^\d[\d.,]*$/.test(s)) { return null; }
-    var m = s.match(/^(.*)[.,](\d{1,2})$/), ent = m ? m[1] : s, dec = m ? (m[2] + '0').slice(0, 2) : '00';
-    if (/[.,]/.test(ent) && !/^\d{1,3}([.,]\d{3})+$/.test(ent)) { return null; }
-    ent = ent.replace(/[.,]/g, '');
-    return ent.length > 9 ? null : parseInt(ent, 10) * 100 + parseInt(dec, 10);
-  }
-  function euros(cent, l) {
-    var c = cent % 100, e = String((cent - c) / 100), mil = l === 'es' || l === 'de' ? '.' : l === 'en' ? ',' : '\u00a0';
-    e = e.replace(/\B(?=(\d{3})+(?!\d))/g, mil);
-    if (c) { e += (l === 'en' ? '.' : ',') + (c < 10 ? '0' + c : c); }
-    return l === 'en' ? '€' + e : e + '\u00a0€';
-  }
-
   function arranca(d) {
     var f = d && d.getElementById('muni210'); if (!f) { return; }
-    var l = f.getAttribute('data-idioma') || 'es', t = T[l], q = d.getElementById('muni-q'), v = d.getElementById('muni-v'), r = d.getElementById('muni-r'), s = d.getElementById('muni-res');
-    var nb = function (x) { return x.replace(/ (?=%)/g, '\u00a0'); };
+    var l = f.getAttribute('data-idioma') || 'es', t = T[l], q = d.getElementById('muni-q'), s = d.getElementById('muni-res');
+    var nb = function (x) { return x.replace(/ (?=[%€])/g, '\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); };
     function el(n, txt, cl) { var e = d.createElement(n); if (txt !== undefined) { e.textContent = nb(txt); } if (cl) { e.className = cl; } return e; }
     function vacia() { while (s.firstChild) { s.removeChild(s.firstChild); } }
     function pinta(i) {
@@ -632,16 +606,8 @@
       vacia();
       var h = el('p', undefined, 'muni-pct'); if (!futura) { h.appendChild(el('strong', once ? t.once : t.dos)); } h.appendChild(el('span', nombre(i))); s.appendChild(h);
       s.appendChild(el('p', futura ? t.futura : m[2] ? t.rev.replace('{a}', m[2]) + (m[2] >= 2023 ? ' ' + t.reciente.replace('{a}', m[2]) : '') : t.antes));
-      var c = importe(v.value), res = r.value;
-      if (c === null) { s.appendChild(el('p', t.malv)); return; }
-      if (c) {
-        var a = renta26(c, m[2]), b = renta27(c), dl = el('dl', undefined, 'muni-dl');
-        (res === 'ES' ? [[t.renta26, a], [t.renta27, b]] : [[t.r26, cuota(a, +res)], [t.r27, cuota(b, +res)]]).slice(futura ? 1 : 0).forEach(function (x) {
-          var w = d.createElement('div'); w.appendChild(el('dt', x[0])); w.appendChild(el('dd', euros(x[1], l))); dl.appendChild(w);
-        });
-        s.appendChild(dl); s.appendChild(el('p', t.sup, 'muni-nota'));
-      }
-      if (f.getAttribute('data-ir')) { var w2 = el('p', undefined, 'muni-ir'), a2 = el('a', f.getAttribute('data-pide')); a2.href = f.getAttribute('data-ir'); w2.appendChild(a2); s.appendChild(w2); }
+      s.appendChild(el('p', once && !futura ? t.sigue : t.baja)); s.appendChild(el('p', t.ibi));
+      if (f.getAttribute('data-ir')) { var w2 = el('p', undefined, 'muni-ir'), a2 = el('a', f.getAttribute('data-pide'), 'btn btn--ghost'); a2.href = f.getAttribute('data-ir'); w2.appendChild(a2); s.appendChild(w2); }
     }
     function corre(ev) {
       if (ev) { ev.preventDefault(); }
@@ -660,5 +626,5 @@
     }
     f.addEventListener('submit', corre);
   }
-  return { arranca: arranca, busca: busca, MUN: MUN, PROV: PROV, renta26: renta26, renta27: renta27, cuota: cuota, importe: importe, euros: euros, T: T };
+  return { arranca: arranca, busca: busca, MUN: MUN, PROV: PROV, T: T };
 });
