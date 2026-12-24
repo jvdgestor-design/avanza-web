@@ -41,6 +41,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
 - NORMA · BOE-A-2026-27040: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
 - NORMA · BOE-A-2026-3712: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2026-27038 - seguridad social - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 46/2026, de 15 de diciembre, para la revalorización de las pensiones públicas y otras medidas urgentes en  · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038 · 2026-12-24
+- NORMA · BOE-A-2026-27040 - autónomos - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de inter · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27040 · 2026-12-24
 
 ## 2026-12-23
 
