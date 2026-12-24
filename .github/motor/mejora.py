@@ -343,6 +343,11 @@ RX_ESCALA = re.compile(r"\s*(?:[km]|mm|mn|bn)(?!\w)|\s*(?:[km]{1,2}\s?€|(?:mio
 UNO = {"es": "un una uno", "en": "a an one", "de": "ein eine einen einem einer eines eins", "fr": "un une",
        "ru": "один одна одно одного одной одном одному одну"}
 CARDINAL = {"uno", "one", "eins", *UNO["ru"].split()}      # estos no son un artículo: cuentan siempre
+# «£1,000 a month», «183 days a year», «twice a year»: ese «a» quiere decir «al», no es un mes ni un año de plazo. Solo detrás de una
+# cantidad con su moneda, su % o su unidad (un número suelto puede ser un modelo o una fecha: «form 210 a month after»), y no si sigue
+# «after», «before»…: ahí es un plazo. A cambio, coteja() exige que la expresión entera esté escrita igual en la página o en la cita.
+RITMO_EN = re.compile(r"(?:[€£$]\s?\d[\d.,]*|\d[\d.,]*\s?(?:%|€|£|(?:euros?|pounds?|dollars?|hours?|days?|times)(?!\w))|(?<!\w)(?:once|twice))"
+                      r"\s+(?P<a>an?)\s+(?:hour|day|week|month|year)(?!\w)(?!\s+(?:after|before|later|earlier|ago|from|following|since|prior|to)(?!\w))", re.I)
 # cantidades que no son un cardinal: han de estar, con esa palabra, en la página o en la cita
 OTRAS = {"es": r"medi[oa]s?|mitad(?:es)?|dobles?|duplic\w+|triples?|triplic\w+|cuádruple|par|docenas?|decenas?|quincenas?|\w+enas? de|centenar\w*|bienio|trienio|quinquenio|"
                r"tercer(?:[oa]s?)?|terci[oa]s?|cuart[oa]s?|quint[oa]s?|sext[oa]s?|séptim[oa]s?|octav[oa]s?|noven[oa]s?|\w*décim[oa]s?|\w+gésim[oa]s?",
@@ -509,8 +514,10 @@ def menciones(texto, idioma):
                 n = _palabra(corta[1].lower().removesuffix("s"), idioma) or _palabra(corta[1].lower(), idioma) if corta else None
                 if n:
                     halladas.append((m.start(), m.start() + len(corta[1]), Decimal(n[1]), False))
-    salida = []
+    salida, al = [], {x.start("a") for x in RITMO_EN.finditer(t)} if idioma == "en" else set()
     for a, z, v, solo_uno in halladas:
+        if solo_uno and a in al:
+            continue
         tras = RX_TRAS.match(t, z)
         unidad = list(UNIDAD)[int(tras.lastgroup[1:])] if tras else ""
         antes = RX_ANTES.search(t, max(0, a - 14), a) if not unidad else None
@@ -615,6 +622,10 @@ def coteja(cambio, crudo, raiz, normas, apoyo, propia=""):
             mal += [f"fecha sin origen: {lit}"] if (v, u) not in pares and not set(v) <= sueltos else []
         elif v not in hechas and ((v, u) not in pares if u else v not in sueltos):
             mal.append(f"número sin origen: {v.normalize():f}{' ' + u if u else ''}")
+    junto = lambda t: re.sub(r"\s+", " ", t).lower()   # noqa: E731
+    for m in RITMO_EN.finditer(junto(nuevo)) if lengua == "en" else ():       # «£1,000 a month» entero, o no vale: ni «£1,000 a day» ni una frecuencia de otra cosa
+        if not any(re.search(rf"(?<![\w.,]){re.escape(m[0])}(?!\w)", junto(t)) for t, _ in textos):
+            mal.append(f"cantidad con su frecuencia que no está escrita igual en la página ni en la cita: {m[0]}")
     for w in sorted(sueltas(nuevo, lengua) - {x for t, i in textos if i == lengua for x in sueltas(t, i)}):
         mal.append(f"cantidad escrita que no está en la página ni en la cita: {w}")
     return list(dict.fromkeys(mal))
