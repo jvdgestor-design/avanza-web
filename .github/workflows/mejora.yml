@@ -6,6 +6,7 @@
 # con el repaso de ChatGPT, por la fusión de siempre.
 #   gh workflow run mejora.yml                                (las tres siguientes de la lista)
 #   gh workflow run mejora.yml -f paginas=a.html,b.html       (estas, aunque ya tengan propuesta)
+# Para repetirlo se lanza otra vez así; «volver a ejecutar» en GitHub no hace nada, para no gastar dos veces unas plazas.
 # No instala nada y solo habla con la API de Anthropic y con el BOE, como boe-revision.yml. Cuatro trabajos: «reserva» y
 # «gasto» escriben en datos-motor el gasto y no llaman al modelo; «propone» llama y no puede escribir; «guarda» copia las
 # propuestas a datos-motor sin ejecutar nada de lo que baja. Clase «redaccion»: a partir del 80 % del día deja sitio a las
@@ -26,7 +27,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   reserva:
-    if: github.ref == 'refs/heads/main'
+    # Solo el primer intento: al repetir trabajos sueltos, GitHub vuelve a dar las plazas del primero, ya cerradas
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -50,7 +52,7 @@ jobs:
             "$RUNNER_TEMP/escribe.json" "$RUNNER_TEMP/repasa.json" >> "$GITHUB_OUTPUT"
   propone:
     needs: reserva
-    if: needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    if: github.run_attempt == 1 && needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

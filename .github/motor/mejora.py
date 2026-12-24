@@ -5,11 +5,15 @@ Por qué: rehacer una guía en una conversación gasta mucho del plan de Jose, y
 el 12/01/2027. Qué hace con cada página de la lista (datos/mejoras.json) o de las que se le piden:
  1. Numera los párrafos, puntos, filas, títulos y preguntas de su <main>.
  2. Baja del BOE el texto vigente hoy de los artículos que la página enlaza, y el que entra en vigor después si está ya
-    publicado (boe_revisor.texto_bloque, como la revisión contra el BOE).
+    publicado (boe_revisor.texto_bloque, como la revisión contra el BOE); los que le pone la lista en «normas» y, si caben,
+    los que enlazan sus páginas de apoyo.
  3. Opus devuelve cambios: sustituir, insertar, quitar o añadir una pregunta, cada uno con la cita que lo sostiene.
- 4. El programa tira los que no pasan: cita que no está literal en su fuente, cifra que no sale ni en la página ni en la
-    cita ni en una cuenta que cuadra, enlace a una página que no existe, etiqueta o atributo no previstos.
- 5. Sonnet repasa los que quedan contra las mismas normas; los que objeta sin arreglo que pase el punto 4, fuera.
+ 4. El programa tira los que no pasan: sin cita, cita que no está literal en su fuente, número (con cifras o con letras)
+    que no sale ni en la página ni en la cita ni en una cuenta que cuadra, enlace a una página que no existe, etiqueta o
+    atributo no previstos.
+ 5. Sonnet repasa los que quedan contra las mismas normas, sobre la página como quedaría. Los que objeta sin arreglo que
+    pase el punto 4, fuera; y si sale o cambia alguno, repasa otra vez el conjunto que queda. Lo que no llega a cerrarse así
+    va al informe como pendiente y no se puede aplicar.
  6. Escribe <página>.json (los cambios, para «aplica») y <página>.md (antes y después, con su fuente, para leerlos).
 No publica, no abre peticiones y no toca ninguna página del repositorio. Después, la pasada de Claude lee el .md, aplica el
 .json en una rama suya, lo manda a ChatGPT y lo publica como cualquier otro cambio.
@@ -29,7 +33,7 @@ import operator
 import os
 import re
 import sys
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from html.parser import HTMLParser
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,11 +45,13 @@ import gasto  # noqa: E402
 ESCRIBE, REPASA = "claude-opus-5-5", "claude-sonnet-5-5"
 LISTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "mejoras.json")
 SALIDA = {ESCRIBE: 24000, REPASA: 14000}
-TOPE_NORMAS = 170_000    # bytes de normas por encargo; un artículo, hasta TOPE_ARTICULO
+TOPE_NORMAS = 130_000    # bytes de normas por encargo; un artículo, hasta TOPE_ARTICULO
 TOPE_ARTICULO = 24_000
 TOPE_APOYO = 40_000
 MAX_CAMBIOS, MAX_NUEVAS = 14, 750     # cambios por página y palabras que puede crecer
 MIN_CITA = 4
+MIN_REPASO = 0.45     # US$ que tienen que quedar para Sonnet antes de encargarle a Opus otra página
+MAX_REPASOS = 3       # vueltas de Sonnet sobre el conjunto que queda; si no cierra, no hay cambios aplicables
 BLOQUE = re.compile(r"<(p|li|h1|h2|h3|tr|summary)\b([^>]*)>(.*?)</\1\s*>", re.S | re.I)
 FIJOS = re.compile(r"\b(firma|eyebrow|crumbs|ru-note|marca|cta|ctas|byline)\b")
 # lo que puede llevar un trozo por dentro, y lo que puede llevar uno que se inserta
@@ -55,7 +61,8 @@ CELDAS = {"td": {"class", "colspan"}, "th": {"scope", "class", "colspan"}}
 BLOQUES_NUEVOS = {"p": {"class"}, "ul": set(), "ol": set(), "li": set(), "h2": {"id"}, "h3": {"id"}, "table": {"class"},
                   "caption": set(), "thead": set(), "tbody": set(), "tr": set(), **CELDAS}
 SUELTAS = {"br", "wbr"}
-RX_BOE = re.compile(r"https://www\.boe\.es/buscar/act\.php\?id=(BOE-A-\d{4}-\d+)(?:&(?:amp;)?[^#\"]*)?#([A-Za-z0-9-]+)")
+RX_BOE = re.compile(r"https://www\.boe\.es/buscar/act\.php\?id=((?:BO|DO)[A-Z]{1,3}-[A-Za-z]-\d{4}-\d+)(?:&(?:amp;)?[^#\"]*)?#([A-Za-z0-9-]+)")
+RX_LDJSON = re.compile(r"(<script\b[^>]*\btype\s*=\s*[\"']?application/ld\+json[\"']?[^>]*>)(.*?)(</script\s*>)", re.S | re.I)
 RX_INTERNO = re.compile(r"([a-z0-9-]+\.html)(?:\?[^#\"]*)?(?:#[\w-]+)?")
 
 REGLAS = """Reglas de la casa, sin excepción:
@@ -84,7 +91,8 @@ Qué mejorar, por este orden:
 Si la página ya está bien, pocos cambios o ninguno: cada uno tiene que merecer que alguien lo revise.
 
 Los datos:
-- Nada de memoria. Cada dato que escribas (cifra, plazo, requisito, excepción, a quién afecta) lleva en «fuentes» la cita que lo sostiene, copiada carácter a carácter de una norma o de una página de apoyo: de 5 a 40 palabras seguidas, sin puntos suspensivos. La norma se nombra como en su cabecera (BOE-A-…#…); la página, por su fichero.
+- Nada de memoria. Todo cambio que no sea «quitar» lleva en «fuentes» al menos una cita que sostenga lo que escribes, y cada dato (cifra, plazo, requisito, excepción, a quién afecta) la suya, copiada carácter a carácter: de 5 a 40 palabras seguidas, sin puntos suspensivos. Vale una norma (se nombra como en su cabecera, BOE-A-…#…), una página de apoyo (por su fichero) o, si solo reordenas o acortas lo que la página ya dice, la frase de la propia página (por su fichero, {pagina}).
+- Los números, también los que escribas con letras, tienen que salir de la página, de la cita o de una cuenta: el programa los compara por su valor.
 - No amplíes lo que dice la cita: ni a otras personas, ni a otros bienes, ni a otros años.
 - Toda cifra nueva sale de la página, de la cita o de una cuenta escrita en «cuentas»: "12450 * 19 / 100 = 2365.50", con punto decimal, sin separador de miles y sin unidades. El programa la rehace.
 - Si para contestar falta un artículo o un dato, va en «faltan» y no se escribe.
@@ -100,7 +108,7 @@ La forma:
 - Como mucho {max_cambios} cambios y {max_nuevas} palabras más que ahora.
 
 Contestas solo con un objeto JSON válido, sin texto antes ni después:
-{{"cambios": [{{"tipo": "sustituir" | "insertar" | "quitar" | "pregunta", "n": número de trozo (en «pregunta», 0), "html": "…", "pregunta": "solo en «pregunta»", "por_que": "una línea, en español", "fuentes": [["BOE-A-…#…" o "pagina.html", "cita literal"]], "cuentas": ["…"]}}],
+{{"cambios": [{{"tipo": "sustituir" | "insertar" | "quitar" | "pregunta", "n": número de trozo (en «pregunta», 0), "html": "…", "pregunta": "solo en «pregunta»", "por_que": "una línea, en español", "fuentes": [["BOE-A-…#…" o "fichero.html", "cita literal"]], "cuentas": ["…"]}}],
  "faltan": ["qué dato o artículo haría falta, y para contestar a qué"],
  "titulo": "título de menos de 60 caracteres que propondrías, o vacío si el que hay está bien"}}"""
 
@@ -138,13 +146,15 @@ def corte(crudo):
 
 def trozos(crudo):
     """[{n, tag, atr, a, z, da, dz}] de lo que se puede tocar en <main>: posiciones en el fichero del trozo entero y de su
-    interior. Quedan fuera migas, firma, rótulos, botones y formularios."""
+    interior. Quedan fuera migas, firma, rótulos, botones, formularios y los puntos que llevan otra lista dentro (su cierre
+    no se puede encontrar con esta expresión)."""
     ini, fin = corte(crudo)
     fuera = [(m.start(), m.end()) for m in re.finditer(r"<(nav|form|svg|script|style)\b.*?</\1\s*>", crudo[:fin], re.S | re.I)]
     salida = []
     for m in BLOQUE.finditer(crudo, ini, fin):
         clase = re.search(r'class="([^"]*)"', m[2])
         if (clase and FIJOS.search(clase[1])) or any(a <= m.start() < z for a, z in fuera) or not llano(m[3]) \
+                or re.search(r"<(ul|ol|table)\b", m[3], re.I) \
                 or re.search(r"<(svg|img|input|button|form)\b", m[3], re.I) and m[1].lower() != "li":
             continue
         salida.append({"n": len(salida) + 1, "tag": m[1].lower(), "atr": m[2], "a": m.start(), "z": m.end(),
@@ -172,39 +182,47 @@ def listado(crudo):
 
 
 # ------------------------------------------------------------------ las normas y las páginas de apoyo
-def normas_de(crudo, hoy, lee=boe_revisor.texto_bloque):
-    """({"BOE-A-…#a1": texto}, [las que no se han podido leer]) de los artículos que enlaza <main>, por orden de aparición."""
-    ini, fin = corte(crudo)
-    vistas, leidas, faltan, tam = [], {}, [], 0
-    for m in RX_BOE.finditer(crudo, ini, fin):
-        clave = f"{m[1]}#{m[2]}"
-        if clave not in vistas:
-            vistas.append(clave)
-    for clave in vistas:
-        ident, bloque = clave.split("#")
+def citados(crudo):
+    """[("BOE-A-…", bloque)] que enlaza el <main> de una página, por orden de aparición."""
+    return [(m[1], m[2]) for m in RX_BOE.finditer(crudo, *corte(crudo))]
+
+
+def normas_de(propios, ajenos, hoy, lee=boe_revisor.texto_bloque):
+    """({"BOE-A-…#a1": texto}, [los que no se han podido leer]). «propios» son los artículos de la página y los que le pone la
+    lista; «ajenos», los de sus páginas de apoyo, que entran detrás si caben y no se echan en falta."""
+    leidas, faltan, vistas, tam = {}, [], set(), 0
+    for ident, bloque, propio in [(*x, True) for x in propios] + [(*x, False) for x in ajenos]:
+        clave, falla = f"{ident}#{bloque}", ""
+        if clave in vistas:
+            continue
+        vistas.add(clave)
         try:
-            texto, _ = lee(ident, bloque, hoy)
+            texto = gasto.recorta_bytes(lee(ident, bloque, hoy)[0], TOPE_ARTICULO, "\n[RECORTADO]")[0]
         except (boe.SinRespuesta, ValueError, LookupError, SyntaxError) as e:   # ParseError es SyntaxError
-            faltan.append(f"{clave} ({type(e).__name__})")
-            continue
-        texto = gasto.recorta_bytes(texto, TOPE_ARTICULO, "\n[RECORTADO]")[0]
-        peso = len(texto.encode("utf-8"))
-        if tam + peso > TOPE_NORMAS:
-            faltan.append(f"{clave} (no cabe)")
-            continue
-        leidas[clave] = texto
-        tam += peso
+            falla = type(e).__name__
+        else:
+            if tam + len(texto.encode("utf-8")) <= TOPE_NORMAS:
+                leidas[clave] = texto
+                tam += len(texto.encode("utf-8"))
+            else:
+                falla = "no cabe"
+        if falla and propio:
+            faltan.append(f"{clave} ({falla})")
     return leidas, faltan
 
 
 def fuentes_de(raiz, ficha_, crudo, hoy, lee=boe_revisor.texto_bloque):
-    normas, faltan = normas_de(crudo, hoy, lee)
-    apoyo, tam = {}, 0
+    """(normas, páginas de apoyo, normas propias sin leer). hoy, como fecha el BOE sus versiones: AAAAMMDD."""
+    apoyo, ajenos, tam = {}, [], 0
     for f in ficha_.get("apoyo") or []:
+        with open(os.path.join(raiz, f), encoding="utf-8", newline="") as g:
+            ajenos += citados(g.read())
         t = auditoria.lee_pagina(raiz, f)["texto"]
         if tam + len(t.encode("utf-8")) <= TOPE_APOYO:
             apoyo[f] = t
             tam += len(t.encode("utf-8"))
+    propios = citados(crudo) + [tuple(x.split("#", 1)) for x in ficha_.get("normas") or []]
+    normas, faltan = normas_de(propios, ajenos, hoy, lee)
     return normas, apoyo, faltan
 
 
@@ -242,8 +260,8 @@ class _Html(HTMLParser):
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if tag not in SUELTAS and self.pila:
-            self.pila.pop()
+        if tag not in SUELTAS:      # «<strong/>» no cierra nada en HTML: el navegador lo deja abierto
+            self.mal.append(f"autocierre no permitido <{tag}/>")
 
     def handle_endtag(self, tag):
         if tag in SUELTAS:
@@ -273,46 +291,140 @@ def mira_html(texto, permitidas, raiz, normas, crudo):
     return v.mal
 
 
-UNI = "cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve".split()
-DEC = {3: "treinta", 4: "cuarenta", 5: "cincuenta", 6: "sesenta", 7: "setenta", 8: "ochenta", 9: "noventa"}
-CEN = {1: "ciento", 2: "doscient", 3: "trescient", 4: "cuatrocient", 5: "quinient", 6: "seiscient", 7: "setecient", 8: "ochocient", 9: "novecient"}
+# Números por su valor, no por sus cifras: «1.900», «1,900» y «1 900» son mil novecientos; «19,00» es diecinueve. Con letras,
+# en los cinco idiomas de la web, para que un plazo escrito («setenta y siete días») tenga que salir de algún sitio.
+SEPARA = "\u00a0\u202f '\u2019"
+RX_NUM = re.compile(r"(?<![\w.,])\d+(?:[.,\u00a0\u202f '\u2019]\d+)*")
+RX_ARTICULO = re.compile(r"(?:\b(?:art[ií]culos?|arts?\.|articles?|artikel|statt?ya|cl[aá]usula)|§§?|\bстат[а-яё]+|\bст\.)\s*\d+(?:[.,]\d+)*(?:\.[a-zº]+)*", re.I)
 
 
-def en_letras(n):
-    """Un entero como lo escribe una ley («veinticuatro», «doscientos cincuenta mil»); vacío si pasa de 999.999."""
+def valores(token):
+    """Los Decimal que puede ser un número escrito con cifras y separadores."""
+    t = re.sub(f"[{SEPARA}]", " ", token)
+    if re.fullmatch(r"\d+", t):
+        return {Decimal(t)}
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|[1-9]\d{0,2}(?: \d{3})+(?:,\d+)?", t):
+        return {Decimal(re.sub(r"[. ]", "", t).replace(",", "."))}
+    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?|[1-9]\d{0,2}(?: \d{3})+\.\d+", t):
+        return {Decimal(re.sub(r"[, ]", "", t))}
+    if re.fullmatch(r"\d+[.,]\d+", t):
+        return {Decimal(t.replace(",", "."))}
+    if " " in t:
+        return set().union(*(valores(x) for x in t.split()))
+    return {Decimal(x) for x in re.findall(r"\d+", t)}
+
+
+def _es(n):
+    uni = ("uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte "
+           "veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve").split()
     if n < 30:
-        return UNI[n]
-    if n < 100:
-        return DEC[n // 10] + (f" y {UNI[n % 10]}" if n % 10 else "")
-    if n < 1000:
-        if n == 100:
-            return "cien"
-        c = CEN[n // 100] + ("" if n // 100 == 1 else "os")
-        return c + (f" {en_letras(n % 100)}" if n % 100 else "")
-    if n < 1_000_000:
-        miles = "mil" if n // 1000 == 1 else f"{en_letras(n // 1000)} mil"
-        return miles + (f" {en_letras(n % 1000)}" if n % 1000 else "")
-    return ""
+        return [uni[n - 1]] + ({21: ["veintiún", "veintiuna"]}.get(n, []))
+    d = {3: "treinta", 4: "cuarenta", 5: "cincuenta", 6: "sesenta", 7: "setenta", 8: "ochenta", 9: "noventa"}[n // 10]
+    return [d] if n % 10 == 0 else [f"{d} y {uni[n % 10 - 1]}"] + ([f"{d} y un", f"{d} y una"] if n % 10 == 1 else [])
 
 
-RX_NUM = re.compile(r"(?<![\w.,])\d(?:[\d]|[.,\u00a0\u202f ](?=\d))*")
+def _en(n):
+    uni = ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen").split()
+    if n < 20:
+        return [uni[n - 1]]
+    d = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}[n // 10]
+    return [d] if n % 10 == 0 else [f"{d}-{uni[n % 10 - 1]}", f"{d} {uni[n % 10 - 1]}"]
 
 
-def cifras(texto):
-    """Las cifras de un texto, sin separadores («1.234,50», «1,234.50» y «1 234,50» → «123450»)."""
-    salida = set()
-    for m in RX_NUM.finditer(texto):
-        for parte in ([m[0]] if re.fullmatch(r"\d{1,3}(?:[.,\u00a0\u202f ]\d{3})*(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?", m[0])
-                      else re.split(r"[\u00a0\u202f ]", m[0])):
-            d = re.sub(r"\D", "", parte)
-            if d:
-                salida.add(d.lstrip("0") or "0")
+def _de(n):
+    uni = "eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split()
+    if n < 20:
+        return [uni[n - 1]] + ({2: ["zwo"]}.get(n, []))
+    d = {2: "zwanzig", 3: "dreißig", 4: "vierzig", 5: "fünfzig", 6: "sechzig", 7: "siebzig", 8: "achtzig", 9: "neunzig"}[n // 10]
+    return [d] if n % 10 == 0 else [("ein" if n % 10 == 1 else uni[n % 10 - 1]) + "und" + d]
+
+
+def _fr(n):
+    uni = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split()
+    if n < 20:
+        return [uni[n - 1]]
+    d = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante", 7: "soixante", 8: "quatre-vingt", 9: "quatre-vingt"}[n // 10]
+    r = n % 10 + (10 if n // 10 in (7, 9) else 0)
+    if r == 0:
+        return [d + ("s" if n == 80 else "")]
+    return [f"{d} et {uni[r - 1]}", f"{d}-et-{uni[r - 1]}"] if r in (1, 11) and n // 10 not in (8, 9) else [f"{d}-{uni[r - 1]}"]
+
+
+RU = {2: "два две двух двум двумя", 3: "три трёх трех трём трем тремя", 4: "четыре четырёх четырех четырём четырем четырьмя", 5: "пять пяти пятью",
+      6: "шесть шести шестью", 7: "семь семи семью", 8: "восемь восьми восемью", 9: "девять девяти девятью", 10: "десять десяти десятью",
+      11: "одиннадцать одиннадцати", 12: "двенадцать двенадцати", 13: "тринадцать тринадцати", 14: "четырнадцать четырнадцати",
+      15: "пятнадцать пятнадцати", 16: "шестнадцать шестнадцати", 17: "семнадцать семнадцати", 18: "восемнадцать восемнадцати",
+      19: "девятнадцать девятнадцати", 20: "двадцать двадцати", 30: "тридцать тридцати", 40: "сорок сорока", 50: "пятьдесят пятидесяти",
+      60: "шестьдесят шестидесяти", 70: "семьдесят семидесяти", 80: "восемьдесят восьмидесяти", 90: "девяносто девяноста"}
+CIEN = {"es": {100: "cien ciento", 200: "doscientos doscientas", 300: "trescientos trescientas", 400: "cuatrocientos cuatrocientas",
+               500: "quinientos quinientas", 600: "seiscientos seiscientas", 700: "setecientos setecientas", 800: "ochocientos ochocientas",
+               900: "novecientos novecientas"},
+        "ru": {100: "сто ста", 200: "двести двухсот", 300: "триста трёхсот трехсот", 400: "четыреста", 500: "пятьсот пятисот",
+               600: "шестьсот шестисот", 700: "семьсот семисот", 800: "восемьсот восьмисот", 900: "девятьсот девятисот"}}
+POR = {"es": {"mil": 1000, "millón": 10**6, "millones": 10**6}, "en": {"hundred": 100, "thousand": 1000, "million": 10**6},
+       "de": {"hundert": 100, "tausend": 1000, "million": 10**6, "millionen": 10**6}, "fr": {"cent": 100, "cents": 100, "mille": 1000, "million": 10**6, "millions": 10**6},
+       "ru": {"тысяча": 1000, "тысячи": 1000, "тысяч": 1000, "тысячу": 1000, "миллион": 10**6, "миллиона": 10**6, "миллионов": 10**6}}
+
+
+def _diccionario(idioma):
+    """{palabra o grupo de palabras: valor} de 2 a 99 y las centenas que son una palabra. El uno no: es también un artículo."""
+    d = {}
+    for n in range(2, 100):
+        for w in ({"es": _es, "en": _en, "de": _de, "fr": _fr}[idioma](n) if idioma != "ru" else RU.get(n, "").split()):
+            d[w] = n
+    if idioma == "ru":
+        for a in range(20, 100, 10):
+            for b in range(2, 10):
+                for x in RU[a].split():
+                    for y in RU[b].split():
+                        d[f"{x} {y}"] = a + b
+    for n, ws in CIEN.get(idioma, {}).items():
+        for w in ws.split():
+            d[w] = n
+    if idioma == "de":
+        for a in range(1, 10):
+            for w in ([""] if a == 1 else []) + [_de(a)[0] if a > 1 else "ein"]:
+                d[w + "hundert"] = a * 100
+        d.update({w + "tausend": n * 1000 for w, n in [*d.items(), ("ein", 1)]})
+    return d
+
+
+NUMEROS = {i: _diccionario(i) for i in ("es", "en", "de", "fr", "ru")}
+RX_LETRAS = {i: re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted([*d, *POR[i]], key=len, reverse=True)) + r")(?![\w-])", re.I)
+             for i, d in NUMEROS.items()}
+
+
+def en_letras(texto, idioma):
+    """Los números escritos con letras, por su valor: «doscientos cincuenta mil» es 250.000 y no un 2, un 50 ni un 1.000."""
+    d, por, salida = NUMEROS.get(idioma, {}), POR.get(idioma, {}), set()
+    if not d:
+        return salida
+    texto = re.sub(r"\b(?:por\s+cien(?:to)?|por\s+mil|pour\s+cent|von\s+hundert)\b", " % ", texto, flags=re.I)
+    total = parcial = 0
+    fin, dentro = None, False
+    for m in RX_LETRAS[idioma].finditer(texto):
+        if dentro and not re.fullmatch(r"\s+(?:(?:y|and|et|und|и)\s+)?|-", texto[fin:m.start()]):
+            salida.add(Decimal(total + parcial))
+            total = parcial = 0
+        w = m[0].lower()
+        if w in por:
+            parcial = (parcial or 1) * por[w]
+            if por[w] >= 1000:
+                total, parcial = total + parcial, 0
+        elif dentro and parcial and d[w] >= (parcial % 100 or 100 if parcial >= 100 else 1) and parcial % 100:
+            salida.add(Decimal(total + parcial))        # «veinte treinta» son dos números
+            total, parcial = 0, d[w]
+        else:
+            parcial += d[w]
+        fin, dentro = m.end(), True
+    if dentro:
+        salida.add(Decimal(total + parcial))
     return salida
 
 
-def sin_ceros(conjunto):
-    """Las mismas y sin los dos ceros de los céntimos: «12.450,00» sostiene «12.450»."""
-    return conjunto | {c[:-2] for c in conjunto if c.endswith("00") and len(c) > 3}
+def numeros(texto, idioma="es"):
+    """Todos los números de un texto, con cifras y con letras."""
+    return set().union(*(valores(m[0]) for m in RX_NUM.finditer(texto))) | en_letras(texto, idioma)
 
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}
@@ -331,7 +443,7 @@ def _vale(nodo):
 
 
 def cuenta(texto):
-    """(cifras que salen en la cuenta, "" o qué falla). «a * b / 100 = c», con c exacto o redondeado al céntimo o al euro."""
+    """(números que salen en la cuenta, "" o qué falla). «a * b / 100 = c», con c exacto o redondeado al céntimo o al euro."""
     izq, igual, der = str(texto).partition("=")
     if not igual or len(izq) > 200:
         return set(), f"cuenta sin resultado: {texto}"
@@ -339,50 +451,53 @@ def cuenta(texto):
         a, b = _vale(ast.parse(izq.strip(), mode="eval")), _vale(ast.parse(der.strip(), mode="eval"))
     except (ValueError, SyntaxError, ArithmeticError, InvalidOperation) as e:
         return set(), f"cuenta que no se puede rehacer ({type(e).__name__}): {texto}"
-    if abs(a - b) > (Decimal("0.5") if b == b.to_integral_value() else Decimal("0.005")):
+    if a.quantize(Decimal(1) if b == b.to_integral_value() else Decimal("0.01"), ROUND_HALF_UP) != b:
         return set(), f"la cuenta no sale: {texto} (da {a.normalize():f})"
-    salida = set()
-    for n in re.findall(r"\d+(?:\.\d+)?", izq) + [f"{b:f}"]:
-        d = Decimal(n)
-        salida |= {re.sub(r"\D", "", f"{d:.2f}").lstrip("0"), re.sub(r"\D", "", f"{d:f}").lstrip("0")}
-        if d == d.to_integral_value():
-            salida.add(str(int(d)))
-    return salida, ""
+    return {Decimal(n) for n in re.findall(r"\d+(?:\.\d+)?", izq)} | {b}, ""
 
 
-def coteja(cambio, viejo, crudo, normas, apoyo):
-    """Qué le falta a un cambio para sostenerse: citas literales y cifras con origen. Lista vacía si nada."""
-    mal, sabidas, citado = [], cifras(llano(crudo[slice(*corte(crudo))])), ""
+def idioma_de(crudo):
+    m = re.search(r"<html\b[^>]*\blang=[\"']?([a-z]{2})", crudo, re.I)
+    return m[1].lower() if m else "es"
+
+
+def coteja(cambio, viejo, crudo, normas, apoyo, propia=""):
+    """Qué le falta a un cambio para sostenerse: al menos una cita literal y todos sus números con origen. Lista vacía si nada."""
+    lengua, pagina = idioma_de(crudo), llano(crudo[slice(*corte(crudo))])
+    mal, sabidos, citado, claves = [], numeros(pagina, lengua), "", []
     for f in cambio.get("fuentes") or []:
         if not (isinstance(f, list) and len(f) == 2 and all(isinstance(x, str) for x in f)):
             mal.append("fuente con otra forma")
             continue
         clave = f[0].strip()
-        entero = normas.get(clave) or apoyo.get(clave)
+        entero = pagina if propia and clave == propia else normas.get(clave) or apoyo.get(clave)
         if entero is None:
             mal.append(f"fuente que no se le ha dado: {clave[:60]}")
         elif len(f[1].split()) < MIN_CITA or auditoria._llano(f[1]) not in auditoria._llano(entero):
             mal.append(f"cita que no está literal en {clave}: «{f[1][:90]}»")
         else:
             citado += "\n" + f[1]
+            claves.append(clave)
+    if not claves:
+        mal.append("no cita nada que lo sostenga")
     for c in cambio.get("cuentas") or []:
         n, falla = cuenta(c)
-        sabidas |= n
+        sabidos |= n
         if falla:
             mal.append(falla)
-    nuevo = llano(cambio.get("html") or "") + " " + (cambio.get("pregunta") or "")
-    sabidas = sin_ceros(sabidas | cifras(citado))
-    letras = " " + re.sub(r"[^a-záéíóúñü ]", " ", citado.lower()) + " "
-    for c in sorted(sin_ceros(cifras(nuevo)) & cifras(nuevo)):
-        en_texto = c in sabidas or (len(c) < 7 and f" {en_letras(int(c))}" in letras)
-        if not en_texto and not (c.endswith("00") and c[:-2] in sabidas):
-            mal.append(f"cifra sin origen: {c}")
-    if not citado and cifras(nuevo) - cifras(llano(viejo)) and not cambio.get("cuentas"):
-        mal.append("mueve una cifra y no cita nada")
+    sabidos |= numeros(citado, "es") | numeros(citado, lengua)
+    nuevo = llano(cambio.get("html") or "") + " \n " + (cambio.get("pregunta") or "")
+    articulos = {Decimal(n) for k in claves for n in re.findall(r"#a(\d+)", k)} | sabidos
+    for m in RX_ARTICULO.finditer(nuevo):      # «artículo 20.5»: cuenta el artículo, no un veinte con cinco
+        n = Decimal(re.search(r"\d+", m[0])[0])
+        if n not in articulos:
+            mal.append(f"artículo sin origen: {n}")
+    for n in sorted(numeros(RX_ARTICULO.sub(" ", nuevo), lengua) - sabidos):
+        mal.append(f"número sin origen: {n.normalize():f}")
     return mal
 
 
-def valida(cambio, ts, raiz, crudo, normas, apoyo):
+def valida(cambio, ts, raiz, crudo, normas, apoyo, propia=""):
     """(cambio normalizado, []) o (None, motivos)."""
     if not isinstance(cambio, dict) or cambio.get("tipo") not in ("sustituir", "insertar", "quitar", "pregunta"):
         return None, ["no es un cambio de los previstos"]
@@ -414,7 +529,7 @@ def valida(cambio, ts, raiz, crudo, normas, apoyo):
         permitidas = {**DENTRO, **BLOQUES_NUEVOS}
         if not re.match(r"<(p|ul|ol|h2|h3|table|li|tr)\b", c["html"]):
             return None, ["lo que se inserta no empieza por un bloque"]
-    mal = mira_html(c["html"], permitidas, raiz, normas, crudo) + coteja(c, viejo, crudo, normas, apoyo)
+    mal = mira_html(c["html"], permitidas, raiz, normas, crudo) + coteja(c, viejo, crudo, normas, apoyo, propia)
     return (None, mal) if mal else (c, [])
 
 
@@ -440,14 +555,21 @@ def sitio(crudo, t, nuevo):
 def arma(crudo, cambios):
     """La página con los cambios puestos. ValueError si no caben o dejan un hueco."""
     ts = {t["n"]: t for t in trozos(crudo)}
-    ed, preguntas, tocados = [], [], set()
+    ed, preguntas, tocados, nuevos, ya = [], [], set(), set(), {_clave(q) for q in visibles_de(crudo)}
     for c in cambios:
         if c["tipo"] == "pregunta":
+            nombre = _clave(c["pregunta"])
+            if nombre in ya:
+                raise ValueError("esa pregunta ya está en la página")
+            ya.add(nombre)
             preguntas.append(f'<details><summary>{html.escape(c["pregunta"], quote=False)}</summary><p>{c["html"]}</p></details>')
             continue
         t = ts[c["n"]]
         if c["tipo"] == "insertar":
             p = sitio(crudo, t, c["html"])
+            if c["html"] in crudo or c["html"] in nuevos:
+                raise ValueError("eso ya está en la página")
+            nuevos.add(c["html"])
             ed.append((p, p, "\n" + c["html"], c))
             continue
         if c["n"] in tocados:
@@ -480,6 +602,11 @@ def arma(crudo, cambios):
     return preguntas_al_dia(crudo, antes)
 
 
+def _clave(pregunta):
+    """Una pregunta sin mayúsculas, signos ni espacios de más, para saber si ya está."""
+    return " ".join(re.sub(r"[^\w\s]", " ", llano(pregunta).lower()).split())
+
+
 def visibles_de(crudo):
     """{pregunta: respuesta} de lo que se ve en <details>, en texto llano."""
     ini, fin = corte(crudo)
@@ -489,7 +616,8 @@ def visibles_de(crudo):
 
 def preguntas_al_dia(crudo, antes):
     """El FAQPage de la página cambiada, igual a lo que se ve en las preguntas que se han tocado: la respuesta o la pregunta
-    cambiada, la nueva al final y fuera la quitada. Lo demás del marcado se queda como estaba."""
+    cambiada, la nueva al final y fuera la quitada. Lo demás del marcado se queda como estaba. ValueError si las preguntas
+    han cambiado y no hay un FAQPage que se pueda poner igual."""
     viejas, ahora = visibles_de(antes), visibles_de(crudo)
     if viejas == ahora:
         return crudo
@@ -498,6 +626,7 @@ def preguntas_al_dia(crudo, antes):
     renombra = {}
     if len(viejas) == len(ahora):
         renombra = {q: r for q, r in zip(viejas, ahora) if q != r and q in salen and r in entran}
+    puestos = []
 
     def pon(m):
         try:
@@ -522,10 +651,17 @@ def preguntas_al_dia(crudo, antes):
             quedan.append(q)
         nodo["mainEntity"] = quedan + [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ahora[q]}}
                                        for q in entran if q not in renombra.values()]
+        puestos.append({" ".join(str(q.get("name", "")).split()): " ".join(str((q.get("acceptedAnswer") or {}).get("text", "")).split())
+                        for q in nodo["mainEntity"]})
         sep = (",", ":") if '":"' in m[2] else (", ", ": ")
-        return m[1] + json.dumps(d, ensure_ascii=False, separators=sep) + m[3]
+        # «<» escapado: dentro de un <script>, un «</script>» cierra el elemento aunque esté en una cadena
+        return m[1] + json.dumps(d, ensure_ascii=False, separators=sep).replace("<", "\\u003c") + m[3]
 
-    return re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)', pon, crudo, flags=re.S)
+    nueva = RX_LDJSON.sub(pon, crudo)
+    tocadas = [q for q in ahora if viejas.get(q) != ahora[q]]
+    if len(puestos) != 1 or any(puestos[0].get(q) != ahora[q] for q in tocadas) or any(q in puestos[0] for q in salen):
+        raise ValueError("las preguntas cambian y su marcado FAQPage no se puede poner igual")
+    return nueva
 
 
 def separa(crudo, cambios):
@@ -561,46 +697,73 @@ def despues_de(c, crudo, ts):
     return antes, c["html"] or "(se quita)"
 
 
+def forma(objeto):
+    """Qué le falta a la respuesta de Opus para ser una propuesta. Vacío si nada: con otra forma, la página sigue pendiente."""
+    if not isinstance(objeto, dict) or not isinstance(objeto.get("cambios"), list):
+        return "«cambios» no es una lista"
+    if any(not isinstance(x, dict) for x in objeto["cambios"]):
+        return "hay cambios que no son un objeto"
+    if not isinstance(objeto.get("faltan") or [], list) or not isinstance(objeto.get("titulo") or "", str):
+        return "«faltan» o «titulo» con otra forma"
+    return ""
+
+
+def pregunta_repaso(ficha_, crudo, cambios, ts, normas, apoyo):
+    """Lo que se le manda a Sonnet: la página con estos cambios puestos, las fuentes y cada cambio con su antes y su después."""
+    lista = []
+    for i, c in enumerate(cambios, 1):
+        a, d = despues_de(c, crudo, ts)
+        lista.append(f"### CAMBIO {i} · {c['tipo']}\nANTES: {a}\nDESPUÉS: {d}\nCITAS: {json.dumps(c.get('fuentes') or [], ensure_ascii=False)}\n"
+                     f"CUENTAS: {json.dumps(c.get('cuentas') or [], ensure_ascii=False)}")
+    return usuario_de({**ficha_, "nota": ""}, arma(crudo, cambios), normas, apoyo) + "\n\nCAMBIOS\n" + "\n\n".join(lista)
+
+
 def propone_una(raiz, ficha_, clave, escribe, repasa, hoy, llama=auditoria.llama, lee=boe_revisor.texto_bloque):
-    """El resultado de una página, o RuntimeError/SinPresupuesto si no se ha podido."""
+    """El resultado de una página, o RuntimeError/SinPresupuesto si no se ha podido.
+
+    Lo que queda en «cambios» es, entero y junto, lo último que ha visto Sonnet: si quita uno o cambia el texto de otro,
+    repasa otra vez el conjunto. Si en MAX_REPASOS vueltas no se cierra, «cambios» va vacío y lo que había, en «pendientes»."""
     with open(os.path.join(raiz, ficha_["pagina"]), encoding="utf-8", newline="") as f:
         crudo = f.read()
     ts = trozos(crudo)
-    normas, apoyo, sin_leer = fuentes_de(raiz, ficha_, crudo, hoy.isoformat(), lee)
+    normas, apoyo, sin_leer = fuentes_de(raiz, ficha_, crudo, hoy.strftime("%Y%m%d"), lee)   # el BOE fecha en AAAAMMDD
     usuario, dia = usuario_de(ficha_, crudo, normas, apoyo), hoy.strftime("%d/%m/%Y")
-    r = llama(clave, cuerpo(ESCRIBE, ENCARGO.format(hoy=dia, max_cambios=MAX_CAMBIOS, max_nuevas=MAX_NUEVAS), usuario), escribe)
+    r = llama(clave, cuerpo(ESCRIBE, ENCARGO.format(hoy=dia, max_cambios=MAX_CAMBIOS, max_nuevas=MAX_NUEVAS, pagina=ficha_["pagina"]), usuario),
+              escribe)
     texto, objeto, motivo = auditoria.ficha(r)
-    if not objeto:
+    motivo = motivo or forma(objeto)
+    if motivo:
         raise RuntimeError(f"Opus no ha devuelto una propuesta que se pueda leer ({motivo})")
+    comprueba = lambda c: valida(c, ts, raiz, crudo, normas, apoyo, ficha_["pagina"])   # noqa: E731
     pasan, fuera = [], []
-    for c in objeto.get("cambios") if isinstance(objeto.get("cambios"), list) else []:
-        bueno, mal = valida(c, ts, raiz, crudo, normas, apoyo)
+    for c in objeto["cambios"]:
+        bueno, mal = comprueba(c)
         (pasan.append(bueno) if bueno else fuera.append((c, mal)))
     pasan, malos = separa(crudo, pasan)
     fuera += malos
-    general = ""
-    if pasan:
-        nueva = arma(crudo, pasan)
-        lista = []
-        for i, c in enumerate(pasan, 1):
-            a, d = despues_de(c, crudo, ts)
-            lista.append(f"### CAMBIO {i} · {c['tipo']}\nANTES: {a}\nDESPUÉS: {d}\nCITAS: {json.dumps(c.get('fuentes') or [], ensure_ascii=False)}\n"
-                         f"CUENTAS: {json.dumps(c.get('cuentas') or [], ensure_ascii=False)}")
-        encargo = usuario_de({**ficha_, "nota": ""}, nueva, normas, apoyo) + "\n\nCAMBIOS\n" + "\n\n".join(lista)
-        r2 = llama(clave, cuerpo(REPASA, REPASO.format(hoy=dia), encargo), repasa)
+    general, cerrado, pendientes_ = "", not pasan, []
+    for vuelta in range(MAX_REPASOS):
+        if cerrado:
+            break
+        try:
+            r2 = llama(clave, cuerpo(REPASA, REPASO.format(hoy=dia), pregunta_repaso(ficha_, crudo, pasan, ts, normas, apoyo)), repasa)
+        except gasto.SinPresupuesto:
+            if not vuelta:
+                raise
+            break
         _, veredicto, motivo = auditoria.ficha(r2)
         if not veredicto or not isinstance(veredicto.get("cambios"), list):
-            raise RuntimeError(f"el repaso no se puede leer ({motivo})")
+            raise RuntimeError(f"el repaso no se puede leer ({motivo or 'otra forma'})")
         dicho = {x.get("id"): x for x in veredicto["cambios"] if isinstance(x, dict)}
-        general, quedan = str(veredicto.get("general") or ""), []
+        general, quedan, movido = str(veredicto.get("general") or ""), [], False
         for i, c in enumerate(pasan, 1):
             v = dicho.get(i) or {"vale": False, "problema": "el repaso no lo ha mirado"}
             if v.get("vale") is True:
                 quedan.append(c)
                 continue
-            problema = str(v.get("problema") or "sin motivo")
-            if v.get("arreglo") and c["tipo"] != "quitar":
-                otro, mal = valida({**c, "html": str(v["arreglo"])}, ts, raiz, crudo, normas, apoyo)
+            movido, problema = True, str(v.get("problema") or "sin motivo")
+            if v.get("arreglo") and c["tipo"] != "quitar" and vuelta < MAX_REPASOS - 1:
+                otro, mal = comprueba({**c, "html": str(v["arreglo"])})
                 if otro:
                     quedan.append({**otro, "arreglado": problema})
                     continue
@@ -608,8 +771,12 @@ def propone_una(raiz, ficha_, clave, escribe, repasa, hoy, llama=auditoria.llama
             fuera.append((c, ["repaso: " + problema]))
         pasan, malos = separa(crudo, quedan)
         fuera += malos
+        cerrado = not movido and not malos or not pasan
+    if not cerrado:
+        pasan, pendientes_ = [], pasan
     return {"pagina": ficha_["pagina"], "fecha": hoy.isoformat(), "huella": hashlib.sha256(crudo.encode("utf-8")).hexdigest(),
             "cambios": [{**c, "ancla": ancla(crudo, c, ts)} for c in pasan],
+            "pendientes": pendientes_,
             "fuera": [{"cambio": c, "motivos": m} for c, m in fuera],
             "faltan": [str(x) for x in objeto.get("faltan") or []] + [f"norma sin leer: {x}" for x in sin_leer],
             "titulo": str(objeto.get("titulo") or ""), "general": general}
@@ -643,6 +810,9 @@ def informe(d, crudo):
         o += [f"El repaso avisa de algo que ya estaba: {d['general']}", ""]
     if d["faltan"]:
         o += ["Le falta:"] + [f"- {x}" for x in d["faltan"]] + [""]
+    if d.get("pendientes"):
+        o += ["Sin cerrar con Sonnet (no se aplican; se leen a mano):"] + \
+             [f"- {c['tipo']} · {c.get('por_que') or ''}: {despues_de(c, crudo, ts)[1]}" for c in d["pendientes"]] + [""]
     if d["fuera"]:
         o += ["Fuera:"] + [f"- {str((x['cambio'] or {}).get('por_que') if isinstance(x['cambio'], dict) else x['cambio'])[:160]} → "
                            + "; ".join(x["motivos"])[:400] for x in d["fuera"]]
@@ -650,7 +820,8 @@ def informe(d, crudo):
 
 
 def aplica(raiz, d):
-    """Pone los cambios en la página de hoy. Si un trozo ya no está igual, ese cambio no se pone y se dice."""
+    """Pone los cambios en la página de hoy. Si un trozo ya no está igual, ese cambio no se pone y se dice. Puesta la página
+    entera una vez, repetirlo no cambia nada: lo sustituido o quitado ya no casa con su ancla, y lo insertado ya está."""
     ruta = os.path.join(raiz, d["pagina"])
     with open(ruta, encoding="utf-8", newline="") as f:
         crudo = f.read()
@@ -665,8 +836,9 @@ def aplica(raiz, d):
         pon.append(c)
     pon, malos = separa(crudo, pon)
     if pon:
+        nueva = arma(crudo, pon)
         with open(ruta, "w", encoding="utf-8", newline="") as f:
-            f.write(arma(crudo, pon))
+            f.write(nueva)
     return len(pon), no + [c for c, _ in malos]
 
 
@@ -707,6 +879,10 @@ def main(argv=None):
         lista = json.load(f)
     trabajo = pendientes(a.raiz, lista, a.hechas, [x.strip() for x in a.paginas.split(",") if x.strip()])
     os.makedirs(a.salida, exist_ok=True)
+    if os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1":
+        # Al repetir solo este trabajo, GitHub le da otra vez las plazas del primer intento, ya liquidadas
+        print("::error::Este trabajo no se repite: sus plazas de gasto son de otro intento. Lanza una ejecución nueva de «mejora».")
+        return 1
     try:
         carpeta = os.environ["AVANZA_GASTO_SALIDA"]
         plazas = [gasto.Plaza(z, os.path.join(carpeta, f"mejora-{i}.json"))
@@ -725,6 +901,9 @@ def main(argv=None):
         return 0
     hoy, hechas, fallos = gasto.hoy_madrid(), 0, 0
     for ficha_ in trabajo[:a.max]:
+        if plazas[1].usd - bolsas[1].gastado < MIN_REPASO:
+            print(f"::warning::No queda para el repaso: {ficha_['pagina']} y las siguientes, otro día")
+            break
         try:
             d = propone_una(a.raiz, ficha_, clave, *bolsas, hoy)
         except gasto.SinPresupuesto as e:

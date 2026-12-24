@@ -1,14 +1,19 @@
 """El escritor por la API: qué trozos enseña, qué cambios deja pasar y cómo los pone. Sin red y sin modelo."""
 import datetime
+import io
 import json
+from contextlib import redirect_stdout
+from decimal import Decimal
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 MOTOR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOTOR))
 import auditoria  # noqa: E402
+import boe_revisor  # noqa: E402
 import gasto  # noqa: E402
 import mejora as m  # noqa: E402
 
@@ -24,6 +29,7 @@ PAGINA = """<!DOCTYPE html>
 </main></body></html>"""
 NORMA = {"BOE-A-2000-1#a5": "[VIGENTE HOY] Artículo 5. El tipo de gravamen será del 19 por 100. El plazo de presentación será de veinte días hábiles y la multa, de 1.500,00 euros."}
 CITA = ["BOE-A-2000-1#a5", "El plazo de presentación será de veinte días hábiles"]
+PROPIA = ["prueba.html", "El tipo es del 19 % y el plazo, de 30 días"]
 
 
 class Paginas(unittest.TestCase):
@@ -38,7 +44,7 @@ class Paginas(unittest.TestCase):
         return next(t["n"] for t in self.ts if texto in m.llano(PAGINA[t["da"]:t["dz"]]))
 
     def valida(self, **c):
-        return m.valida({"fuentes": [], "cuentas": [], **c}, self.ts, self.tmp.name, PAGINA, NORMA, {})
+        return m.valida({"fuentes": [], "cuentas": [], **c}, self.ts, self.tmp.name, PAGINA, NORMA, {}, "prueba.html")
 
 
 class Trozos(Paginas):
@@ -69,7 +75,7 @@ class Comprobaciones(Paginas):
     def test_no_pasa_una_cifra_sin_origen(self):
         c, mal = self.valida(tipo="sustituir", n=self.n("El tipo es"), html="El tipo es del 21&nbsp;% y el plazo, de 20 días.", fuentes=[CITA])
         self.assertIsNone(c)
-        self.assertIn("cifra sin origen: 21", mal)
+        self.assertIn("número sin origen: 21", mal)
 
     def test_la_cifra_de_la_cita_vale_escrita_de_otra_forma(self):
         cita = ["BOE-A-2000-1#a5", "y la multa, de 1.500,00 euros"]
@@ -88,9 +94,51 @@ class Comprobaciones(Paginas):
 
     def test_no_pasan_etiquetas_ni_enlaces_desconocidos(self):
         for h in ('<p>Texto <script>x</script></p>', '<p onclick="x">Texto</p>', '<p>Texto <a href="no-existe.html">aquí</a></p>',
-                  '<p>Texto <a href="https://ejemplo.com/">aquí</a></p>', '<p>Texto <strong>sin cerrar</p>', "Texto suelto"):
-            self.assertIsNone(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=h)[0], h)
-        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html='<p>Mira <a href="otra.html">esta otra</a>.</p>')[1], [])
+                  '<p>Texto <a href="https://ejemplo.com/">aquí</a></p>', '<p>Texto <strong>sin cerrar</p>', "Texto suelto",
+                  "<p>Texto <strong/> suelto</p>", '<p>Mira <a href="otra.html"/> esta otra</p>'):
+            c, mal = self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=h, fuentes=[PROPIA])
+            self.assertIsNone(c, h)
+            self.assertNotIn("no cita nada que lo sostenga", mal)
+        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html='<p>Mira <a href="otra.html">esta otra</a>.</p>', fuentes=[PROPIA])[1], [])
+
+    def test_nada_pasa_sin_una_cita_aunque_no_lleve_cifras(self):
+        for tipo, html in (("insertar", "<p>Todos quedan exentos de declarar.</p>"), ("sustituir", "Todos quedan exentos de declarar.")):
+            c, mal = self.valida(tipo=tipo, n=self.n("Otro párrafo"), html=html)
+            self.assertIsNone(c)
+            self.assertEqual(mal, ["no cita nada que lo sostenga"])
+        self.assertEqual(self.valida(tipo="quitar", n=self.n("Otro párrafo"))[1], [])
+
+    def test_los_numeros_se_comparan_por_su_valor(self):
+        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>La multa es de 1.900 euros.</p>", fuentes=[CITA])[1],
+                         ["número sin origen: 1900"])        # la página dice 19 %
+        cita = ["prueba.html", "El tipo es del 19 % y el plazo, de 30 días"]
+        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El tipo es del 19,00&nbsp;%.</p>", fuentes=[cita])[1], [])
+        for texto, vale in (("1.900", {1900}), ("1,900", {1900}), ("1\u00a0900", {1900}), ("19,00", {19}), ("1.500,50", {Decimal("1500.5")}),
+                            ("€1,500.50", {Decimal("1500.5")}), ("0,045", {Decimal("0.045")}), ("390.657,87", {Decimal("390657.87")}), ("2026", {2026})):
+            self.assertEqual(m.numeros(texto), {Decimal(x) for x in vale}, texto)
+
+    def test_los_numeros_escritos_con_letras_tambien_necesitan_origen(self):
+        c, mal = self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El plazo es de setenta y siete días.</p>", fuentes=[CITA])
+        self.assertIsNone(c)
+        self.assertEqual(mal, ["número sin origen: 77"])
+        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El plazo es de veinte días.</p>", fuentes=[CITA])[1], [])
+        for idioma, texto, vale in (("es", "doscientos cincuenta mil euros", 250000), ("es", "ciento ochenta y tres días", 183), ("es", "doscientos euros", 200),
+                                    ("en", "one hundred and eighty-three days", 183), ("en", "two hundred thousand euros", 200000),
+                                    ("de", "zweihunderttausend Euro", 200000), ("de", "fünfundzwanzig Tage", 25), ("fr", "quatre-vingt-dix jours", 90),
+                                    ("fr", "deux cent cinquante mille euros", 250000), ("ru", "двадцати пяти дней", 25), ("ru", "двести тысяч евро", 200000)):
+            self.assertEqual(m.en_letras(texto, idioma), {Decimal(vale)}, texto)
+        self.assertEqual(m.en_letras("de veinte días y treinta euros", "es"), {Decimal(20), Decimal(30)})
+        self.assertNotIn(Decimal(2), m.numeros("doscientos"))     # «doscientos» no sostiene un 2
+        self.assertEqual((m.numeros("el 19 por ciento"), m.numeros("19 pour cent", "fr")), ({Decimal(19)}, {Decimal(19)}))
+
+    def test_el_articulo_citado_tiene_que_ser_uno_de_los_leidos(self):
+        for texto, falla in (("según el artículo 5 de la Ley", []), ("según el artículo 8 de la Ley", ["artículo sin origen: 8"])):
+            self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>Se presenta {texto}.</p>", fuentes=[CITA])[1], falla)
+
+    def test_un_punto_con_otra_lista_dentro_no_se_ofrece(self):
+        t = m.listado(PAGINA.replace("<li>Primero</li>", "<li>Exterior<ul><li>Interior</li></ul></li>"))
+        self.assertNotIn("Exterior", t)
+        self.assertIn("Segundo", t)
 
     def test_la_fila_no_cambia_de_columnas(self):
         self.assertIsNone(self.valida(tipo="sustituir", n=self.n("A 30 días"), html="<td>A</td>")[0])
@@ -116,6 +164,25 @@ class Poner(Paginas):
                          [("¿Se paga?", "Solo si vence."), ("¿Quién?", "El hijo.")])
         self.assertNotIn("¿Hay plazo?", r)
 
+    def test_el_marcado_no_puede_cerrar_su_script(self):
+        texto = "Texto &lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt; fin."
+        r = m.arma(PAGINA, [self.c(tipo="sustituir", n=self.n("A veces."), html=texto)])
+        self.assertEqual(r.count("<script"), PAGINA.count("<script"))
+        self.assertEqual(r.count("</script>"), PAGINA.count("</script>"))
+        d = json.loads(r.split('ld+json">')[1].split("</script>")[0])
+        self.assertEqual(d["mainEntity"][1]["acceptedAnswer"]["text"], "Texto </script><script>alert(1)</script> fin.")
+
+    def test_el_marcado_se_encuentra_escrito_de_otra_forma_y_si_no_se_puede_el_cambio_no_entra(self):
+        cambio = self.c(tipo="sustituir", n=self.n("A veces."), html="Siempre.")
+        for forma in ("<script type='application/ld+json'>", '<script id="x" type="application/ld+json">', '<script type=application/ld+json>'):
+            r = m.arma(PAGINA.replace('<script type="application/ld+json">', forma), [cambio])
+            self.assertIn('"text": "Siempre."', r)
+            self.assertIn(forma, r)
+        for rota in (PAGINA.replace('"@type": "FAQPage"', '"@type": "WebPage"'), PAGINA.replace('"mainEntity": [', '"mainEntity": [,')):
+            with self.assertRaises(ValueError):
+                m.arma(rota, [cambio])
+            self.assertEqual(m.arma(rota, [self.c(tipo="sustituir", n=self.n("Otro párrafo"), html="Otro.")]).count("Otro."), 1)
+
     def test_una_pregunta_reescrita_conserva_su_sitio(self):
         r = m.arma(PAGINA, [self.c(tipo="sustituir", n=self.n("¿Hay plazo?"), html="¿Qué plazo hay?")])
         d = json.loads(r.split('ld+json">')[1].split("</script>")[0])
@@ -139,27 +206,51 @@ class Poner(Paginas):
         self.assertIn("<p>Otro mejor.</p>", ruta.read_text(encoding="utf-8"))
         self.assertIn("Segundo cambiado", ruta.read_text(encoding="utf-8"))
 
+    def test_aplicar_dos_veces_no_cambia_ni_un_byte(self):
+        cs = [self.c(tipo="sustituir", n=self.n("Primero"), html="Primero bis"), self.c(tipo="insertar", n=self.n("Otro párrafo"), html="<p>Tras el párrafo.</p>"),
+              self.c(tipo="insertar", n=self.n("Otro párrafo"), html="<p>Y este detrás.</p>"),
+              self.c(tipo="insertar", n=self.n("A 30 días"), html="<p>Tras la tabla.</p>"), self.c(tipo="pregunta", n=0, pregunta="¿Quién?", html="El hijo.")]
+        d = json.loads(json.dumps({"pagina": "prueba.html", "cambios": [{**c, "ancla": m.ancla(PAGINA, c, self.ts)} for c in cs]}))
+        ruta = Path(self.tmp.name, "prueba.html")
+        self.assertEqual(m.aplica(self.tmp.name, d), (5, []))
+        self.assertIn("<p>Otro párrafo.</p>\n<p>Tras el párrafo.</p>\n<p>Y este detrás.</p>", ruta.read_text(encoding="utf-8"))
+        una = ruta.read_bytes()
+        self.assertEqual(una.count("¿Quién?".encode()), 2)      # la visible y la del marcado
+        self.assertEqual(m.aplica(self.tmp.name, d)[0], 0)
+        self.assertEqual(ruta.read_bytes(), una)
+
+    def test_una_pregunta_que_ya_esta_no_se_repite(self):
+        with self.assertRaises(ValueError):
+            m.arma(PAGINA, [self.c(tipo="pregunta", n=0, pregunta="¿hay  PLAZO?", html="Sí.")])
+
 
 class Entera(Paginas):
-    def corre(self, propuesta, veredicto):
-        dichos = [propuesta, veredicto]
+    def corre(self, *dichos):
+        dichos = list(dichos)
 
         def llama(clave, cuerpo, bolsa):
             self.cuerpos.append(cuerpo)
             return {"stop_reason": "end_turn", "content": [{"type": "text", "text": json.dumps(dichos.pop(0), ensure_ascii=False)}], "usage": {}}
-        self.cuerpos = []
+        self.cuerpos, self.dias = [], []
+
+        def lee(i, b, h):
+            self.dias.append(h)
+            return NORMA[f"{i}#{b}"], False
         return m.propone_una(self.tmp.name, {"pagina": "prueba.html", "preguntas": ["¿qué plazo hay?"]}, "k", None, None,
-                             datetime.date(2026, 12, 24), llama=llama, lee=lambda i, b, h: (NORMA[f"{i}#{b}"], False))
+                             datetime.date(2026, 12, 24), llama=llama, lee=lee)
 
     def test_de_principio_a_fin_solo_queda_lo_que_pasa_los_dos_filtros(self):
         buena = {"tipo": "sustituir", "n": self.n("El tipo es"), "html": "El tipo es del 19&nbsp;% y el plazo, de 20 días hábiles.", "por_que": "plazo", "fuentes": [CITA]}
         mala = {"tipo": "insertar", "n": self.n("Otro párrafo"), "html": "<p>Son 77 días.</p>", "por_que": "cifra", "fuentes": [CITA]}
-        rechazada = {"tipo": "sustituir", "n": self.n("Otro párrafo"), "html": "Otro peor.", "por_que": "estilo"}
+        rechazada = {"tipo": "sustituir", "n": self.n("Otro párrafo"), "html": "Otro peor.", "por_que": "estilo", "fuentes": [PROPIA]}
         d = self.corre({"cambios": [buena, mala, rechazada], "faltan": ["el artículo 6"], "titulo": ""},
-                       {"cambios": [{"id": 1, "vale": True}, {"id": 2, "vale": False, "problema": "no aporta"}], "general": ""})
+                       {"cambios": [{"id": 1, "vale": True}, {"id": 2, "vale": False, "problema": "no aporta"}], "general": ""},
+                       {"cambios": [{"id": 1, "vale": True}], "general": ""})
         self.assertEqual([c["por_que"] for c in d["cambios"]], ["plazo"])
         self.assertEqual(len(d["fuera"]), 2)
-        self.assertEqual([c["model"] for c in self.cuerpos], [m.ESCRIBE, m.REPASA])
+        self.assertEqual([c["model"] for c in self.cuerpos], [m.ESCRIBE, m.REPASA, m.REPASA])     # sale uno: se repasa lo que queda
+        self.assertNotIn("Otro peor", self.cuerpos[2]["messages"][0]["content"])
+        self.assertEqual(set(self.dias), {"20261224"})
         texto = m.informe(d, PAGINA)
         self.assertIn("20 días hábiles", texto)
         self.assertIn("no aporta", texto)
@@ -167,11 +258,61 @@ class Entera(Paginas):
 
     def test_lo_que_el_repaso_no_mira_no_pasa_y_su_arreglo_se_comprueba(self):
         a = {"tipo": "sustituir", "n": self.n("El tipo es"), "html": "El plazo es de 20 días.", "por_que": "a", "fuentes": [CITA]}
-        b = {"tipo": "sustituir", "n": self.n("Otro párrafo"), "html": "Otro.", "por_que": "b"}
+        b = {"tipo": "sustituir", "n": self.n("Otro párrafo"), "html": "Otro.", "por_que": "b", "fuentes": [PROPIA]}
         d = self.corre({"cambios": [a, b]}, {"cambios": [{"id": 1, "vale": False, "problema": "faltaba el tipo",
-                                                           "arreglo": "El tipo es del 19&nbsp;% y el plazo, de 20 días hábiles."}]})
+                                                           "arreglo": "El tipo es del 19&nbsp;% y el plazo, de 20 días hábiles."}]},
+                       {"cambios": [{"id": 1, "vale": True}]})
         self.assertEqual([c.get("arreglado") for c in d["cambios"]], ["faltaba el tipo"])
         self.assertIn("no lo ha mirado", d["fuera"][0]["motivos"][0])
+
+    def test_lo_que_no_se_cierra_no_se_puede_aplicar(self):
+        a = {"tipo": "sustituir", "n": self.n("El tipo es"), "html": "El plazo es de 20 días.", "por_que": "a", "fuentes": [CITA]}
+        b = {"tipo": "sustituir", "n": self.n("Otro párrafo"), "html": "Otro.", "por_que": "b", "fuentes": [PROPIA]}
+        otra = lambda n: {"cambios": [{"id": 1, "vale": False, "problema": "mal", "arreglo": f"El plazo es de 20 días{'!' * n}"}, {"id": 2, "vale": True}]}  # noqa: E731
+        d = self.corre({"cambios": [a, b]}, otra(1), otra(2), {"cambios": [{"id": 1, "vale": False, "problema": "mal"}, {"id": 2, "vale": True}]})
+        self.assertEqual(d["cambios"], [])
+        self.assertEqual([c["por_que"] for c in d["pendientes"]], ["b"])
+        self.assertIn("Sin cerrar con Sonnet", m.informe(d, PAGINA))
+
+    def test_una_respuesta_con_otra_forma_es_un_fallo_y_no_una_pagina_hecha(self):
+        for mala in ({"cambios": "esto no es una lista"}, {"titulo": "Otro título"}, {"cambios": ["x"]}, {"cambios": [], "faltan": "x"}, {"cambios": [], "titulo": 3}):
+            with self.assertRaises(RuntimeError, msg=str(mala)):
+                self.corre(mala)
+        self.assertEqual(self.corre({"cambios": []})["cambios"], [])
+
+    def test_el_boe_se_lee_en_la_version_vigente_hoy(self):
+        def v(dia, texto):
+            return f'<version id_norma="X" fecha_publicacion="{dia}" fecha_vigencia="{dia}"><p>{texto}</p></version>'
+        xml = "<response><data><bloque>" + v("20200101", "antigua") + v("20261201", "de este mes") + v("20270101", "futura") + "</bloque></data></response>"
+        with mock.patch.object(boe_revisor, "pide_xml", return_value=xml):
+            normas, faltan = m.fuentes_de(self.tmp.name, {}, PAGINA, datetime.date(2026, 12, 24).strftime("%Y%m%d"))[::2]
+        self.assertEqual(faltan, [])
+        texto = normas["BOE-A-2000-1#a5"]
+        self.assertIn("[VIGENTE HOY · desde 20261201", texto)
+        self.assertIn("[VIGENCIA FUTURA · desde 20270101", texto)
+        self.assertNotIn("antigua", texto)
+
+    def test_las_normas_de_las_paginas_de_apoyo_entran_detras_y_si_faltan_no_se_dice(self):
+        apoyo = PAGINA.replace("#a5", "#a9").replace("Título de prueba", "Apoyo")
+        Path(self.tmp.name, "otra.html").write_text(apoyo, encoding="utf-8")
+        lee = lambda i, b, h: (f"texto de {b}", False)      # noqa: E731
+        ficha_ = {"apoyo": ["otra.html"], "normas": ["BOE-A-1999-3#a1"]}
+        normas, textos, faltan = m.fuentes_de(self.tmp.name, ficha_, PAGINA, "20261224", lee)
+        self.assertEqual((list(normas), list(textos), faltan), (["BOE-A-2000-1#a5", "BOE-A-1999-3#a1", "BOE-A-2000-1#a9"], ["otra.html"], []))
+
+        def lee(i, b, h):
+            raise ValueError("no está")
+        self.assertEqual(m.fuentes_de(self.tmp.name, ficha_, PAGINA, "20261224", lee)[2], ["BOE-A-2000-1#a5 (ValueError)", "BOE-A-1999-3#a1 (ValueError)"])
+        with mock.patch.object(m, "TOPE_NORMAS", 10):
+            self.assertEqual(m.fuentes_de(self.tmp.name, ficha_, PAGINA, "20261224", lambda i, b, h: ("x" * 8, False))[2], ["BOE-A-1999-3#a1 (no cabe)"])
+
+    def test_repetir_solo_este_trabajo_no_vuelve_a_gastar_las_plazas(self):
+        dentro = {"ANTHROPIC_API_KEY": "k", "GITHUB_RUN_ATTEMPT": "2", "AVANZA_GASTO_SALIDA": self.tmp.name,
+                  "AVANZA_GASTO_PLAZAS": '[{"usd": 2.6}, {"usd": 1.3}]'}
+        with mock.patch.dict("os.environ", dentro), mock.patch.object(auditoria, "llama") as llama, redirect_stdout(io.StringIO()) as dice:
+            self.assertEqual(m.main(["propone", "--raiz", self.tmp.name, "--salida", self.tmp.name + "/s"]), 1)
+        llama.assert_not_called()
+        self.assertIn("otro intento", dice.getvalue())
 
     def test_la_cota_de_una_pagina_cabe_en_su_plaza(self):
         usuario = "x" * (m.TOPE_NORMAS + m.TOPE_APOYO + 60_000)
@@ -194,7 +335,8 @@ class Lista(Paginas):
             for x in json.load(f):
                 self.assertTrue((raiz / x["pagina"]).exists(), x["pagina"])
                 self.assertTrue(all((raiz / a).exists() for a in x.get("apoyo", [])), x)
-                self.assertTrue(set(x) <= {"pagina", "preguntas", "nota", "apoyo"}, x)
+                self.assertTrue(set(x) <= {"pagina", "preguntas", "nota", "apoyo", "normas"}, x)
+                self.assertTrue(all(m.RX_BOE.fullmatch("https://www.boe.es/buscar/act.php?id=" + n) for n in x.get("normas", [])), x)
 
 
 if __name__ == "__main__":
