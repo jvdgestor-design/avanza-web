@@ -402,12 +402,12 @@ class Bolsa:
     gasto queda escrito después de cada una; si el programa se corta a media llamada, la plaza queda «incierto» y cuenta
     entera."""
 
-    def __init__(self, plaza):
-        self.plaza, self.gastado = plaza, 0.0
+    def __init__(self, plaza, modelo=MODELO):
+        self.plaza, self.modelo, self.gastado = plaza, modelo, 0.0
         self.uso = dict.fromkeys(("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"), 0)
 
     def autoriza(self, cuerpo):
-        cota = gasto.cota(MODELO, cuerpo)
+        cota = gasto.cota(self.modelo, cuerpo)
         if self.gastado + cota > self.plaza.usd:
             raise gasto.SinPresupuesto(f"quedan {self.plaza.usd - self.gastado:.2f} US$ de la plaza y esta llamada puede "
                                        f"costar {cota:.2f}", "dia")
@@ -419,12 +419,12 @@ class Bolsa:
     def suma(self, uso):
         for k in self.uso:
             self.uso[k] += int(uso.get(k) or 0)
-        self.gastado = gasto.coste(MODELO, self.uso)
-        self.plaza.anota("usado", MODELO, self.uso)
+        self.gastado = gasto.coste(self.modelo, self.uso)
+        self.plaza.anota("usado", self.modelo, self.uso)
 
     def suma_cota(self, cota):
         """Una llamada que no se sabe si se ha cobrado cuenta como lo más que podía costar."""
-        self.suma({"input_tokens": int(cota * 1e6 / gasto.PRECIOS[MODELO][0]) + 1})
+        self.suma({"input_tokens": int(cota * 1e6 / gasto.PRECIOS[self.modelo][0]) + 1})
 
 
 def llama(clave, cuerpo, bolsa, abre=urllib.request.urlopen, espera=time.sleep):

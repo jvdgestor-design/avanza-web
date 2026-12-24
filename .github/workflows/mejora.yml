@@ -1,0 +1,162 @@
+# El escritor por la API (24/12/2026, encargo 389), con el crédito promocional que caduca el 12/01/2027. Cada noche, las
+# primeras páginas de .github/motor/datos/mejoras.json que aún no tienen propuesta: Opus propone cambios literales con la
+# cita del BOE que los sostiene, el programa tira los que no se sostienen, Sonnet repasa los que quedan, y las propuestas se
+# guardan en la rama datos-motor, carpeta motor/mejoras/ (un .json para aplicarlas y un .md para leerlas). Qué hace y por qué,
+# en .github/motor/mejora.py. No publica, no abre peticiones y no toca ninguna página: las lleva después la pasada de Claude,
+# con el repaso de ChatGPT, por la fusión de siempre.
+#   gh workflow run mejora.yml                                (las tres siguientes de la lista)
+#   gh workflow run mejora.yml -f paginas=a.html,b.html       (estas, aunque ya tengan propuesta)
+# No instala nada y solo habla con la API de Anthropic y con el BOE, como boe-revision.yml. Cuatro trabajos: «reserva» y
+# «gasto» escriben en datos-motor el gasto y no llaman al modelo; «propone» llama y no puede escribir; «guarda» copia las
+# propuestas a datos-motor sin ejecutar nada de lo que baja. Clase «redaccion»: a partir del 80 % del día deja sitio a las
+# revisiones.
+name: Mejora de páginas por la API
+on:
+  schedule:
+    - cron: "17 1 * * *"      # 2:17 en Madrid en invierno, 3:17 en verano
+  workflow_dispatch:
+    inputs:
+      paginas:
+        description: "Solo estas (ficheros separados por comas). Vacío = las siguientes de la lista"
+        required: false
+        default: ""
+permissions: {}
+concurrency:
+  group: mejora
+  cancel-in-progress: false
+jobs:
+  reserva:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+    outputs:
+      plazas: ${{ steps.reserva.outputs.plazas }}
+    steps:
+      - name: Main (el programa que reserva)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Dos plazas, la de quien escribe y la de quien repasa
+        id: reserva
+        run: |
+          python3 -I main/.github/motor/gasto.py reserva --repo main --flujo mejora --clase redaccion \
+            --usd 2.6 --salida "$RUNNER_TEMP/escribe.json"
+          python3 -I main/.github/motor/gasto.py reserva --repo main --flujo mejora --clase redaccion \
+            --usd 1.3 --salida "$RUNNER_TEMP/repasa.json"
+          python3 -I -c 'import json, sys; print("plazas=" + json.dumps([p for f in sys.argv[1:] for p in json.load(open(f))]))' \
+            "$RUNNER_TEMP/escribe.json" "$RUNNER_TEMP/repasa.json" >> "$GITHUB_OUTPUT"
+  propone:
+    needs: reserva
+    if: needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Lo ya propuesto
+        uses: actions/checkout@v5
+        with:
+          ref: datos-motor
+          path: datos
+          sparse-checkout: motor/mejoras
+          persist-credentials: false
+      - name: Proponer
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AVANZA_GASTO_PLAZAS: ${{ needs.reserva.outputs.plazas }}
+          AVANZA_GASTO_SALIDA: ${{ runner.temp }}/gasto
+          PAGINAS: ${{ github.event.inputs.paginas }}
+        run: >-
+          python3 .github/motor/mejora.py propone --hechas datos/motor/mejoras --paginas="$PAGINAS"
+          --salida "$RUNNER_TEMP/salida"
+      - name: Propuestas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mejoras
+          path: ${{ runner.temp }}/salida/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Resultado para cerrar las plazas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gasto-mejora
+          path: ${{ runner.temp }}/gasto/
+          if-no-files-found: ignore
+          retention-days: 3
+  gasto:
+    # Cierra las plazas: usada → gasto real; sin resultado o sin prueba → incierta (cuenta entera hasta conciliarla).
+    needs: [reserva, propone]
+    if: always() && needs.reserva.outputs.plazas != '[]' && needs.reserva.outputs.plazas != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+      actions: read
+    steps:
+      - name: Main (el programa que cierra)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+      - name: Resultado de la pasada
+        uses: actions/download-artifact@v8
+        with:
+          pattern: gasto-mejora
+          path: gastos
+          merge-multiple: true
+      - name: Cerrar las plazas
+        env:
+          PLAZAS: ${{ needs.reserva.outputs.plazas }}
+        run: |
+          shopt -s nullglob
+          printf '%s' "$PLAZAS" > "$RUNNER_TEMP/plazas.json"
+          f=(gastos/*.json)
+          python3 -I main/.github/motor/gasto.py liquida --repo main --flujo mejora \
+            --reservas "$RUNNER_TEMP/plazas.json" --resultados "${f[@]}"
+  guarda:
+    # Las propuestas, a datos-motor. Solo copia ficheros .json y .md; no ejecuta nada de lo que baja.
+    needs: propone
+    if: always() && needs.propone.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # solo para escribir en la rama datos-motor
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: datos-motor
+          path: datos
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mejoras
+          path: nuevas
+          merge-multiple: true
+      - name: Guardar
+        run: |
+          shopt -s nullglob
+          f=(nuevas/*.json nuevas/*.md)
+          if [ ${#f[@]} -eq 0 ]; then echo "Nada que guardar"; exit 0; fi
+          mkdir -p datos/motor/mejoras
+          cp -- "${f[@]}" datos/motor/mejoras/
+          cd datos
+          git config user.name "motor-mejora"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add motor/mejoras
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -qm "mejoras: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:datos-motor && exit 0
+            sleep $((i * 5))
+            git pull -q --rebase origin datos-motor || { git rebase --abort; exit 1; }
+          done
+          echo "::error::No se han podido guardar las propuestas en datos-motor"
+          exit 1
