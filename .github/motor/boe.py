@@ -209,6 +209,9 @@ def ids_de_enlace(href, rx=None):
     return ids
 
 
+# Texto de enlace que dice que lleva a la convalidación de la norma y no a la norma, en los idiomas de la web
+# («convalidado por el Congreso», «validation parlementaire», «parlamentarische Bestätigung», «утверждении»).
+RX_CONVALIDACION = re.compile(r"convalida|validation|ratifi|endorse|bestätigung|утвержд|одобрен", re.I)
 RX_ANCLA = re.compile(r"<a\b([^>]*)>(.*?)</a\s*>", re.S | re.I)
 RX_HREF = re.compile(r"""\bhref\s*=\s*['"]([^'"]+)['"]""", re.I)
 # Fin de frase: punto seguido de espacio y mayúscula, paréntesis o comillas («… 63 bis). Una licencia…»).
@@ -237,10 +240,13 @@ def enlaces_de_citas(html):
     vinculos = {}
 
     def de(clave):
-        return vinculos.setdefault(clave, {"dentro": set(), "frases": [], "suelta": False})
+        return vinculos.setdefault(clave, {"dentro": set(), "frases": [], "suelta": False, "convalidacion": set()})
     for ids, texto in anclas:
-        for clave in citas_por_numero(normaliza_html(texto)):
+        plano = normaliza_html(texto)
+        for clave in citas_por_numero(plano):
             de(clave)["dentro"] |= ids
+            if RX_CONVALIDACION.search(plano):
+                de(clave)["convalidacion"] |= ids    # el texto del enlace dice que es la convalidación
     for trozo in normaliza_html(s).split("\x04"):
         for frase in RX_FRASE.split(trozo):
             cerca = set()
@@ -510,8 +516,10 @@ def agrupa_por_enlace(clave, paginas, vinculos, por_id):
                 # documento de DOCUMENTOS_XML, cuya identidad ya se comprobó a mano y cuyo título nombra la cita (la
                 # convalidación del Real Decreto-ley 29/2026, BOE-A-2026-23755, enlazada como «convalidación del Real
                 # Decreto-ley 29/2026»): no identifica la cita, que se resuelve como si no llevara enlace.
-                if ident in DOCUMENTOS_XML and DOCUMENTOS_XML[ident][1] and sin_guion(clave).lower() in sin_guion(
-                        " ".join(DOCUMENTOS_XML[ident][:2]).lower()):
+                # Repaso de ChatGPT del 24/12, segunda vuelta: además, el texto del enlace tiene que decir que es la
+                # convalidación; «Real Decreto-ley 29/2026» a secas enlazado a ella es error.
+                if (ident in v.get("convalidacion", ()) and ident in DOCUMENTOS_XML and DOCUMENTOS_XML[ident][1]
+                        and sin_guion(clave).lower() in sin_guion(" ".join(DOCUMENTOS_XML[ident][:2]).lower())):
                     sueltas.add(pagina)
                 else:
                     malos.append(f"{pagina}: enlaza {ident}, que solo menciona {clave}")

@@ -901,8 +901,16 @@ class EnlaceDeLaCita(unittest.TestCase):
                "derogada": False, "agotada": False, "anulada": False, "huella": "0" * 64,
                "fuente": "https://www.boe.es/diario_boe/xml.php?id=" + resolucion, "crudo": {}}
         Path(self.estado).unlink()
-        with mock.patch.dict(boe.DOCUMENTOS_XML, {resolucion: ("Resolución de 1 de julio de 2026,", "ley 6/2014", "valenciana")}), \
-                mock.patch.object(boe, "ficha_xml", return_value=xml):
+        catalogo = {resolucion: ("Resolución de 1 de julio de 2026,", "ley 6/2014", "valenciana")}
+        # Con la cita desnuda en el enlace, aunque el documento esté en el catálogo: error (segunda vuelta).
+        with mock.patch.dict(boe.DOCUMENTOS_XML, catalogo), mock.patch.object(boe, "ficha_xml", return_value=xml):
+            codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(codigo, 1)
+        self.assertIn(f"res.html: enlaza {resolucion}, que solo menciona Ley 6/2014", salida)
+        Path(self.estado).unlink()
+        (self.raiz / "res.html").write_text(f'<p>Véase la <a href="{ACT}{resolucion}">convalidación de la Ley 6/2014</a>.</p>',
+                                            encoding="utf-8")
+        with mock.patch.dict(boe.DOCUMENTOS_XML, catalogo), mock.patch.object(boe, "ficha_xml", return_value=xml):
             codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
         self.assertEqual(codigo, 0)
         linea = next(x for x in salida.splitlines() if "(BOE-A-2014-9626) ·" in x)
