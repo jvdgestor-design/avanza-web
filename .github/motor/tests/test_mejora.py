@@ -168,7 +168,7 @@ class Comprobaciones(Paginas):
         for idioma, texto in (("es", "dos mil millones de euros"), ("es", "un millón doscientos mil euros"), ("es", "dos billones tres mil millones de euros"), ("es", "2 mil millones de euros"),
                               ("es", "2 millones mil euros"), ("es", "2 millones quinientos mil euros"), ("es", "2 millones y 300.000 euros"), ("en", "2 million and 500 pounds"),
                               ("de", "2 Milliarden 300 Millionen Euro"), ("fr", "2 milliards 300 millions"), ("ru", "два миллиона пятьсот тысяч евро"),
-                              ("en", "£325k"), ("en", "$1.5m"), ("en", "2 bn euros"), ("es", "1,5 M€"), ("es", "2 mill. de euros"), ("de", "2 Mio. Euro"), ("de", "300 Tsd. Euro"), ("fr", "300 k€"),
+                              ("en", "£325k"), ("en", "£325 k"), ("en", "325 k pounds"), ("es", "2 M euros"), ("en", "$1.5m"), ("en", "2 bn euros"), ("es", "1,5 M€"), ("es", "2 mill. de euros"), ("de", "2 Mio. Euro"), ("de", "300 Tsd. Euro"), ("fr", "300 k€"),
                               ("ru", "50 тыс. евро"), ("ru", "2 млн евро")):
             self.assertIsNone(m.menciones(texto, idioma)[0][0], texto)
         con = lambda norma, cita, texto: m.valida({"tipo": "insertar", "n": self.n("Otro párrafo"), "html": f"<p>{texto}</p>", "fuentes": [["BOE-A-2000-2#a1", cita]], "cuentas": []},      # noqa: E731
@@ -192,7 +192,7 @@ class Comprobaciones(Paginas):
         for idioma, cita, texto in (("de", suelto, "Die Grenze liegt bei zwei Milliarden und drei Millionen Euro."), ("de", suelto, "Die Grenze liegt bei 2 Milliarden und 3 Millionen Euro."),
                                     ("es", dos, "El límite es de 2 millones y un euro."), ("fr", dos, "La limite est de 2 millions et un euro."), ("en", dos, "The limit is 2 million and one euros."),
                                     ("ru", dos, "Предел составляет 2 миллиона и один евро."), ("es", dos, "El límite es de dos millones de euros."), ("es", dos, "El límite es de 2 millones de euros."),
-                                    ("en", "El límite será de 325 libras en todo caso", "The limit is £325k."), ("de", "El límite será de 2 euros en todo caso", "Die Grenze liegt bei 2 Mio. Euro.")):
+                                    ("en", "El límite será de 325 libras en todo caso", "The limit is £325k."), ("en", "El límite será de 325 libras en todo caso", "The limit is £325 k."), ("es", "El límite será de 2 euros en todo caso", "El límite es de 2 M euros."), ("de", "El límite será de 2 euros en todo caso", "Die Grenze liegt bei 2 Mio. Euro.")):
             self.assertEqual(m.idioma_de(en(idioma)), idioma)
             self.assertTrue([x for x in con(en(idioma), cita + ".", cita, texto) if x.startswith("número con letras que no está igual")], (texto, con(en(idioma), cita + ".", cita, texto)))
         self.assertEqual(con(PAGINA, dos + ".", dos, "El límite es de 2.000.000&nbsp;€."), [])

@@ -338,7 +338,7 @@ MODO = (r"sol[oa]s?|únic[oa]s?|mism[oa]s?|exact[oa]s?|enter[oa]s?|complet[oa]s?
 RX_TRAS = re.compile(r"(?:er|ère|e|ème|º|ª|th|st|nd|rd)?(?:\.(?=\s))?[\s-]*(?:(?:de|of|" + MODO + r")\s+|d’|d'){0,3}(?:"
                      + "|".join(f"(?P<u{n}>{r})" for n, r in enumerate(UNIDAD.values())) + r")(?!\w)", re.I)
 RX_ANTES = re.compile(r"(?:(?P<s>[€£$₽])|(?<!\w)(?:" + "|".join(f"(?P<m{n}>{UNIDAD[m]})" for n, m in enumerate(MESES)) + r"))\s*$", re.I)   # «€1,500», «March 31»
-RX_ESCALA = re.compile(r"(?:[km]|mm|mn|bn)(?!\w)|\s*(?:[km]{1,2}\s?€|(?:mio|mrd|tsd|mill|mln|bn|тыс|млн|млрд)(?!\w)\.?)", re.I)      # «£325k», «2 Mio.», «50 тыс.»
+RX_ESCALA = re.compile(r"\s*(?:[km]|mm|mn|bn)(?!\w)|\s*(?:[km]{1,2}\s?€|(?:mio|mrd|tsd|mill|mln|bn|тыс|млн|млрд)(?!\w)\.?)", re.I)      # «£325k», «2 Mio.», «50 тыс.»
 # el uno que es también artículo solo cuenta si va con una unidad («un mes», «un solo día»)
 UNO = {"es": "un una uno", "en": "a an one", "de": "ein eine einen einem einer eines eins", "fr": "un une",
        "ru": "один одна одно одного одной одном одному одну"}
