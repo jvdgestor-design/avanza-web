@@ -145,7 +145,7 @@
     ["Los Alcázares", 30, 2022, "La Serena Golf|Los Narejos"],
     ["Mazarrón", 30, 2008, "Camposol|Puerto de Mazarrón|Bolnuevo|Масаррон"],
     ["Molina de Segura", 30, 2025, "Altorreal"],
-    ["Murcia", 30, 2019, "Corvera|Sucina|Мурсия|Hacienda Riquelme|El Valle Golf"],
+    ["Murcia", 30, 2019, "Corvera de Murcia|Sucina|Мурсия|Hacienda Riquelme|El Valle Golf"],
     ["San Javier", 30, 2006, "La Manga|Santiago de la Ribera|Roda Golf|Сан Хавьер|La Manga del Mar Menor|Ла Манга"],
     ["San Pedro del Pinatar", 30, 2014, "Lo Pagán"],
     ["Santomera", 30, 2020],
@@ -162,7 +162,7 @@
     ["Mogán", 35, 1995, "Puerto Rico|Puerto de Mogán|Amadores|Arguineguín"],
     ["Puerto del Rosario", 35, 2000],
     ["Pájara", 35, 1998, "Costa Calma|Morro Jable|Jandía"],
-    ["San Bartolomé de Tirajana", 35, 1997, "Maspalomas|Playa del Inglés|San Agustín|Meloneras|Маспаломас"],
+    ["San Bartolomé de Tirajana", 35, 1997, "Maspalomas|Playa del Inglés|San Agustín de Gran Canaria|Meloneras|Маспаломас"],
     ["Teguise", 35, 2006, "Costa Teguise"],
     ["Telde", 35, 2002],
     ["Tuineje", 35, 2002, "Gran Tarajal"],
@@ -174,7 +174,7 @@
     ["Candelaria", 38, 2010],
     ["Garafía", 38, 2022],
     ["Granadilla de Abona", 38, 2008, "El Médano"],
-    ["Guía de Isora", 38, 2018, "Playa San Juan|Alcalá|Abama"],
+    ["Guía de Isora", 38, 2018, "Playa San Juan|Alcalá de Guía de Isora|Abama"],
     ["Icod de los Vinos", 38, 1997],
     ["La Orotava", 38, 2000],
     ["Los Llanos de Aridane", 38, 2000],
@@ -392,7 +392,7 @@
     ["Bédar", 4, 2007],
     ["Cantoria", 4, 2006],
     ["Carboneras", 4, 2002],
-    ["Cuevas del Almanzora", 4, 1999, "Desert Springs|Palomares|Villaricos"],
+    ["Cuevas del Almanzora", 4, 1999, "Desert Springs|Palomares de Almería|Villaricos"],
     ["El Ejido", 4, 2024, "Almerimar"],
     ["Garrucha", 4, 2009],
     ["Huécija", 4, 2012],
@@ -547,7 +547,7 @@
     51: ["", "Ceuta"],
     52: ["", "Melilla"]
   };
-  var ALIAS = {"Lleida": "Lérida", "Ourense": "Orense", "Vielha e Mijaran": "Viella|Vielha|Baqueira", "Naut Aran": "Baqueira", "Fisterra": "Finisterre", "O Grove": "El Grove|La Toja", "Vilagarcía de Arousa": "Villagarcía de Arosa", "Pontedeume": "Puentedeume", "Ponteareas": "Puenteareas", "A Pobra do Caramiñal": "Puebla del Caramiñal", "Alzira": "Alcira", "Ontinyent": "Onteniente", "Xirivella": "Chirivella", "Aldaia": "Aldaya", "Alaquàs": "Alacuás", "Quart de Poblet": "Cuart de Poblet", "Picassent": "Picasent", "Benifaió": "Benifayó", "Banyeres de Mariola": "Bañeres de Mariola", "Vic": "Vich", "Vilafranca del Penedès": "Villafranca del Penedés", "Sant Boi de Llobregat": "San Baudilio de Llobregat", "Vila-real": "Villarreal"};
+  var ALIAS = {"Lleida": "Lérida", "Ourense": "Orense", "Vielha e Mijaran": "Viella|Vielha", "Naut Aran": "Baqueira", "Fisterra": "Finisterre", "O Grove": "El Grove|La Toja", "Vilagarcía de Arousa": "Villagarcía de Arosa", "Pontedeume": "Puentedeume", "Ponteareas": "Puenteareas", "A Pobra do Caramiñal": "Puebla del Caramiñal", "Alzira": "Alcira", "Ontinyent": "Onteniente", "Xirivella": "Chirivella", "Aldaia": "Aldaya", "Alaquàs": "Alacuás", "Quart de Poblet": "Cuart de Poblet", "Picassent": "Picasent", "Benifaió": "Benifayó", "Banyeres de Mariola": "Bañeres de Mariola", "Vic": "Vich", "Vilafranca del Penedès": "Villafranca del Penedés", "Sant Boi de Llobregat": "San Baudilio de Llobregat", "Vila-real": "Villarreal"};
   Object.keys(RESTO).forEach(function (p) {
     RESTO[p].forEach(function (t, k) {
       if (t) { t.split('|').forEach(function (n) { var a = k ? 0 : 2000 + parseInt(n.slice(-2), 10); n = k ? n : n.slice(0, -3); var m = [n, +p, a, (n.indexOf('/') > 0 ? n.split('/').join('|') : '') + (ALIAS[n] ? '|' + ALIAS[n] : '')]; m.resto = true; MUN.push(m); }); }
@@ -556,19 +556,19 @@
 
   var T = {
     es: { q: 'Escribe el municipio o la urbanización.', no: 'No encontramos ese nombre. Escribe solo el municipio, como aparece en tu recibo del IBI. El País Vasco y Navarra no están: tienen su propio régimen y no salen en la consulta del Catastro.', futura: 'Aquí entra en vigor una revisión general en 2027. Para 2026 y los años anteriores cuenta la de antes, que ya no sale en la consulta del Catastro.', antes: 'Su última revisión catastral general es anterior a 2012.',
-      varios: 'Hay más de uno. Elige el que pone en tu recibo del IBI:', once: '1,1 %', dos: '2 %', rev: 'Última revisión catastral general: en vigor desde {a}.', reciente: 'El 1,1 % se aplica desde la renta de {a}; para las anteriores cuenta la revisión de antes.',
+      varios: 'Hay más de uno. Elige el que pone en tu recibo del IBI:', muchos: 'Hay más con ese nombre. Añade la provincia, por ejemplo «San Juan (Alicante)».', once: '1,1 %', dos: '2 %', rev: 'Última revisión catastral general: en vigor desde {a}.', reciente: 'El 1,1 % se aplica desde la renta de {a}; para las anteriores cuenta la revisión de antes.',
       r26: 'Por 2026, a presentar en 2027', r27: 'Por 2027, a presentar en 2028', renta26: 'Renta que se suma a tu declaración de 2026', renta27: 'Renta que se suma a tu declaración de 2027', sup: 'Para un solo dueño, todo el año y sin otros inmuebles en España.', malv: 'Escribe el valor catastral solo con números, por ejemplo 80000.' },
     en: { q: 'Type the town or the urbanisation.', no: 'We can’t find that name. Type just the town, as it appears on your IBI bill. The Basque Country and Navarre are not included: they have their own system and do not appear in the Catastro’s search.', futura: 'A new general revaluation comes into force here in 2027. For 2026 and earlier the previous one counts, and the Catastro’s search no longer shows it.', antes: 'Its last general cadastral revaluation came into force before 2012.',
-      varios: 'There is more than one. Choose the one on your IBI bill:', once: '1.1%', dos: '2%', rev: 'Last general cadastral revaluation: in force since {a}.', reciente: 'The 1.1% applies from {a} income onwards; for earlier years, the previous revaluation counts.',
+      varios: 'There is more than one. Choose the one on your IBI bill:', muchos: 'More towns match that name. Add the province, for example “San Juan (Alicante)”.', once: '1.1%', dos: '2%', rev: 'Last general cadastral revaluation: in force since {a}.', reciente: 'The 1.1% applies from {a} income onwards; for earlier years, the previous revaluation counts.',
       r26: 'For 2026, filed in 2027', r27: 'For 2027, filed in 2028', renta26: 'Income to add to your 2026 tax return', renta27: 'Income to add to your 2027 tax return', sup: 'For a single owner, the whole year and no other property in Spain.', malv: 'Enter the cadastral value in figures only, for example 80000.' },
     de: { q: 'Geben Sie die Gemeinde oder die Urbanisation ein.', no: 'Diesen Namen finden wir nicht. Geben Sie nur die Gemeinde ein, so wie sie auf Ihrem IBI-Bescheid steht. Das Baskenland und Navarra fehlen: Dort gelten eigene Regeln, und in der Abfrage des Katasters kommen sie nicht vor.', futura: 'Hier tritt 2027 eine neue allgemeine Neubewertung in Kraft. Für 2026 und frühere Jahre zählt die vorherige, die in der Abfrage des Katasters nicht mehr steht.', antes: 'Die letzte allgemeine Neubewertung der Katasterwerte ist vor 2012 in Kraft getreten.',
-      varios: 'Es gibt mehrere Treffer. Wählen Sie die Gemeinde, die auf Ihrem IBI-Bescheid steht:', once: '1,1 %', dos: '2 %', rev: 'Letzte allgemeine Neubewertung der Katasterwerte: in Kraft seit {a}.', reciente: 'Die 1,1 % gelten ab den Einkünften für {a}; für frühere Jahre zählt die Neubewertung davor.',
+      varios: 'Es gibt mehrere Treffer. Wählen Sie die Gemeinde, die auf Ihrem IBI-Bescheid steht:', muchos: 'Es gibt weitere Treffer. Fügen Sie die Provinz hinzu, zum Beispiel „San Juan (Alicante)“.', once: '1,1 %', dos: '2 %', rev: 'Letzte allgemeine Neubewertung der Katasterwerte: in Kraft seit {a}.', reciente: 'Die 1,1 % gelten ab den Einkünften für {a}; für frühere Jahre zählt die Neubewertung davor.',
       r26: 'Für 2026, Abgabe 2027', r27: 'Für 2027, Abgabe 2028', renta26: 'Betrag, der zu Ihrer Steuererklärung 2026 hinzukommt', renta27: 'Betrag, der zu Ihrer Steuererklärung 2027 hinzukommt', sup: 'Für einen Alleineigentümer, das ganze Jahr und ohne weitere Immobilie in Spanien.', malv: 'Geben Sie den Katasterwert nur in Ziffern ein, zum Beispiel 80000.' },
     fr: { q: 'Indiquez la commune ou le lotissement.', no: 'Nous ne trouvons pas ce nom. Indiquez seulement la commune, telle qu’elle figure sur votre avis d’IBI. Le Pays basque et la Navarre n’y sont pas : ils ont leur propre régime et n’apparaissent pas dans la consultation du cadastre.', futura: 'Une nouvelle révision générale entre ici en vigueur en 2027. Pour 2026 et les années précédentes, c’est la révision d’avant qui compte, et la consultation du cadastre ne l’affiche plus.', antes: 'Sa dernière révision cadastrale générale est entrée en vigueur avant 2012.',
-      varios: 'Il y a plusieurs réponses. Choisissez la commune qui figure sur votre avis d’IBI :', once: '1,1 %', dos: '2 %', rev: 'Dernière révision cadastrale générale : en vigueur depuis {a}.', reciente: 'Le taux de 1,1 % vaut à partir des revenus de {a} ; pour les années précédentes, c’est la révision d’avant qui compte.',
+      varios: 'Il y a plusieurs réponses. Choisissez la commune qui figure sur votre avis d’IBI :', muchos: 'D’autres communes correspondent. Ajoutez la province, par exemple « San Juan (Alicante) ».', once: '1,1 %', dos: '2 %', rev: 'Dernière révision cadastrale générale : en vigueur depuis {a}.', reciente: 'Le taux de 1,1 % vaut à partir des revenus de {a} ; pour les années précédentes, c’est la révision d’avant qui compte.',
       r26: 'Pour 2026, à déclarer en 2027', r27: 'Pour 2027, à déclarer en 2028', renta26: 'Revenu à ajouter à votre déclaration de 2026', renta27: 'Revenu à ajouter à votre déclaration de 2027', sup: 'Pour un seul propriétaire, l’année entière et sans autre bien en Espagne.', malv: 'Écrivez la valeur cadastrale en chiffres seulement, par exemple 80000.' },
     ru: { q: 'Введите муниципалитет или посёлок.', no: 'Мы не нашли такого названия. Введите только муниципалитет, как он указан в квитанции IBI. Страны Басков и Наварры здесь нет: у них свои правила, и в поиске кадастра они не показаны.', futura: 'Здесь в 2027 году вступает в силу новая общая переоценка. Для 2026 года и более ранних лет учитывают предыдущую, а в поиске кадастра её уже не видно.', antes: 'Последняя общая переоценка кадастровой стоимости вступила в силу до 2012 года.',
-      varios: 'Нашлось несколько вариантов. Выберите муниципалитет из вашей квитанции IBI:', once: '1,1 %', dos: '2 %', rev: 'Последняя общая переоценка кадастровой стоимости действует с {a} года.', reciente: 'Ставка 1,1 % применяется начиная с доходов за {a} год; для более ранних лет учитывают предыдущую переоценку.',
+      varios: 'Нашлось несколько вариантов. Выберите муниципалитет из вашей квитанции IBI:', muchos: 'Есть и другие совпадения. Добавьте провинцию, например «San Juan (Alicante)».', once: '1,1 %', dos: '2 %', rev: 'Последняя общая переоценка кадастровой стоимости действует с {a} года.', reciente: 'Ставка 1,1 % применяется начиная с доходов за {a} год; для более ранних лет учитывают предыдущую переоценку.',
       r26: 'За 2026 год, подаётся в 2027-м', r27: 'За 2027 год, подаётся в 2028-м', renta26: 'Доход, который добавляется к вашей декларации за 2026 год', renta27: 'Доход, который добавляется к вашей декларации за 2027 год', sup: 'Для единственного владельца, за весь год и без другой недвижимости в Испании.', malv: 'Введите кадастровую стоимость только цифрами, например 80000.' }
   };
 
@@ -656,6 +656,7 @@
         var b = el('button', nombre(i) + (MUN[i][2] > 2026 ? '' : ' · ' + (MUN[i][2] >= 2012 ? t.once : t.dos))); b.type = 'button'; b.addEventListener('click', function () { pinta(i); }); u.appendChild(b);
       });
       s.appendChild(u);
+      if (x.length > 12) { s.appendChild(el('p', t.muchos, 'muni-nota')); }
     }
     f.addEventListener('submit', corre);
   }
