@@ -33,7 +33,7 @@
     ["Formentera del Segura", 3, 1995],
     ["Gata de Gorgos", 3, 1985],
     ["Guardamar del Segura", 3, 1999, "Guardamar|Гвардамар|Гуардамар|Гвардамар"],
-    ["Hondón de las Nieves", 3, 2006],
+    ["Hondón de las Nieves", 3, 2006, "el Fondó de les Neus"],
     ["Jávea", 3, 1995, "Xàbia|Javea|Costa Nova|Хавея"],
     ["l'Alfàs del Pi", 3, 1996, "Albir|Alfaz del Pi|El Albir|Альбир|Альфас дель Пи"],
     ["la Nucia", 3, 2004, "La Nucía|La Nucia|Ла Нусия"],
@@ -52,7 +52,7 @@
     ["Rojales", 3, 1990, "Ciudad Quesada|Quesada|Doña Pepa|La Marquesa|Рохалес|Сьюдад Кесада"],
     ["San Fulgencio", 3, 1995, "Urbanización La Marina|La Marina|Сан Фульхенсио"],
     ["San Miguel de Salinas", 3, 2014],
-    ["San Vicente del Raspeig", 3, 1998],
+    ["San Vicente del Raspeig", 3, 1998, "Sant Vicent del Raspeig"],
     ["Sant Joan d'Alacant", 3, 2003, "San Juan de Alicante"],
     ["Santa Pola", 3, 2025, "Gran Alacant|Gran Alicante|Санта Пола"],
     ["Senija", 3, 2026],
@@ -94,7 +94,7 @@
     ["Álora", 29, 2000],
     ["Alaior", 7, 2005, "Cala en Porter"],
     ["Alcúdia", 7, 2002, "Alcudia|Port d’Alcúdia|Алькудия"],
-    ["Andratx", 7, 2009, "Port d'Andratx|Camp de Mar|Sant Elm|Андрач|Andraitx|Puerto de Andraitx"],
+    ["Andratx", 7, 2009, "Port d'Andratx|Camp de Mar|Sant Elm|Андрач|Andraitx|Puerto de Andraitx|Puerto de Andratx|Puerto Andratx"],
     ["Ariany", 7, 2013],
     ["Artà", 7, 2004, "Colònia de Sant Pere"],
     ["Bunyola", 7, 1996],
@@ -573,16 +573,17 @@
   };
 
   function norma(s) {
-    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'´`·.,\/()\-]/g, ' ').replace(/\s+/g, ' ').trim();
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'´`·.,\/()\-]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^st[aª] /, 'santa ').replace(/^sto /, 'santo ');
   }
   function sinArticulo(s) { return s.replace(/^(el|la|los|las|l|els|les|es|ses|sa|s) /, ''); }
   var IND = null;
   function indice() { return IND || (IND = MUN.map(function (m) { return [m[0]].concat(m[3] ? m[3].split('|') : []).map(function (x) { return sinArticulo(norma(x)); }); })); }
 
-  /* Devuelve los municipios que casan: primero los que coinciden enteros; si no hay, los que empiezan igual; si no, los que lo contienen.
-     Con «Marbella, Málaga» o «Mieres (Girona)» busca lo de delante y, si lo de detrás es una provincia, se queda con los de esa. */
-  function busca(q) {
-    var tr = String(q).split(/[,(]/), n = sinArticulo(norma(tr[0])), pr = tr.length > 1 ? norma(tr[1]) : '', r = [[], [], []];
+  /* Los municipios que casan con un nombre: primero los que coinciden enteros; si no hay, los que empiezan igual; si no, los que lo contienen.
+     Si además viene una provincia y alguno es de ella, solo los de esa. */
+  function deEsa(r, pr) { var de = pr ? r.filter(function (i) { return norma(PROV[MUN[i][1]]).indexOf(pr) >= 0; }) : []; return de.length ? de : r; }
+  function casa(n, pr) {
+    var r = [[], [], []];
     if (n.length < 2) { return []; }
     indice().forEach(function (ks, i) {
       if (ks.indexOf(n) >= 0) { r[0].push(i); }
@@ -590,9 +591,32 @@
       else if (n.length > 3 && ks.some(function (k) { return (' ' + k).indexOf(' ' + n) >= 0; })) { r[2].push(i); }
     });
     /* si el que coincide entero no es de los conocidos, se enseñan también los que empiezan igual (Talavera, Talavera de la Reina) */
-    r = r[0].length ? (r[0].some(function (i) { return !MUN[i].resto; }) ? r[0] : r[0].concat(r[1])) : r[1].length ? r[1] : r[2];
-    var de = pr ? r.filter(function (i) { return norma(PROV[MUN[i][1]]).indexOf(pr) >= 0; }) : [];
-    return de.length ? de : r;
+    return deEsa(r[0].length ? (r[0].some(function (i) { return !MUN[i].resto; }) ? r[0] : r[0].concat(r[1])) : r[1].length ? r[1] : r[2], pr);
+  }
+  /* Los municipios que se llaman exactamente así. Los que llevan los dos nombres («Alcoi/Alcoy») valen con cualquiera de ellos. */
+  function enteros(n) {
+    var r = [];
+    if (n.length > 1) { indice().forEach(function (ks, i) { if (ks.indexOf(n) >= 0 || (MUN[i][0].indexOf('/') > 0 && MUN[i][0].split('/').some(function (x) { return sinArticulo(norma(x)) === n; }))) { r.push(i); } }); }
+    return r;
+  }
+
+  /* Con «Marbella, Málaga» o «Mieres (Girona)» busca lo de delante y, si lo de detrás es una provincia, se queda con los de esa.
+     Si así no sale nada, prueba con la provincia escrita sin coma («Torrevieja Alicante») y con los nombres dobles del recibo del IBI
+     («ALICANTE/ALACANT», «TEULADA-MORAIRA»): ahí las dos partes tienen que ser el mismo municipio. Si una no se reconoce, no se contesta:
+     «Labastida/Bastida» es de Álava, que no está aquí, y no puede salir La Bastida de Salamanca. */
+  function busca(q) {
+    var tr = String(q).split(/[,(]/), n = sinArticulo(norma(tr[0])), pr = tr.length > 1 ? norma(tr[1]) : '', r = casa(n, pr);
+    if (r.length || n.length < 2) { return r; }
+    var de = function (i, p) { return norma(PROV[MUN[i][1]]).indexOf(p) >= 0; };
+    Object.keys(PROV).some(function (p) {
+      var x = ' ' + norma(PROV[p]), k = n.length - x.length;
+      if (k > 1 && n.slice(k) === x) { r = casa(n.slice(0, k), '').filter(function (i) { return MUN[i][1] === +p; }); }
+      return r.length > 0;
+    });
+    if (r.length) { return pr ? r.filter(function (i) { return de(i, pr); }) : r; }
+    var pz = tr[0].split(tr[0].indexOf('/') >= 0 ? '/' : /[\-–]/).map(function (x) { return enteros(sinArticulo(norma(x))); });
+    if (pz.length < 2) { return []; }
+    return pz[0].filter(function (i) { return pz.every(function (x) { return x.indexOf(i) >= 0; }) && (!pr || de(i, pr)); });
   }
   function nombre(i) { var p = PROV[MUN[i][1]]; return MUN[i][0] + (norma(p) === norma(MUN[i][0]) ? '' : ' (' + p + ')'); }
   function arranca(d) {
