@@ -162,6 +162,76 @@ class FechaReal(Repo):
         vigia.pieza_sitemap(cola, self.dir)
         cola.aviso.assert_not_called()
 
+    def test_el_mapa_de_bing_tambien_lleva_la_fecha_real(self):
+        self.guarda("2026-10-01T10:00:00+02:00", a__html=pagina(), c__html=pagina(), sitemap__xml=mapa("a.html"),
+                    llms__txt=f"{BASE}a.html", **{"sitemap-bing__xml": mapa("c.html")})
+        self.guarda("2026-12-23T10:00:00+01:00", c__html=pagina(OTRO))
+        cola = mock.Mock()
+        vigia.pieza_sitemap(cola, self.dir)
+        avisos = [x.args[1] for x in cola.aviso.call_args_list]
+        self.assertEqual(len(avisos), 1)                       # las de Bing no tienen que estar en llms.txt para no avisar
+        self.assertIn("c.html", avisos[0])
+        self.assertTrue(vigia.reescribe_sitemap(self.dir))
+        self.assertIn("a.html</loc><lastmod>2026-10-01<", Path(self.dir, "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertIn("c.html</loc><lastmod>2026-12-23<", Path(self.dir, "sitemap-bing.xml").read_text(encoding="utf-8"))
+        self.assertFalse(vigia.reescribe_sitemap(self.dir))
+        Path(self.dir, "sitemap-bing.xml").unlink()
+        self.assertFalse(vigia.reescribe_sitemap(self.dir))    # sin el de Bing sigue como antes
+
+    def test_con_el_mapa_de_bing_danado_el_principal_sigue_y_el_otro_no_se_toca(self):
+        bueno = mapa("c.html").encode("utf-8")
+        danos = {"sin cerrar": bueno[:-20], "bytes que no son UTF-8": bueno.replace(b"</urlset>", b"<!-- \xff\xfe --></urlset>"),
+                 "codificacion desconocida": bueno.replace(b'"UTF-8"', b'"no-existe"'), "vacio": b""}
+        self.guarda("2026-10-01T10:00:00+02:00", a__html=pagina(), c__html=pagina(), sitemap__xml=mapa("a.html"),
+                    llms__txt=f"{BASE}a.html")
+        for que, crudo in danos.items():
+            with self.subTest(que):
+                Path(self.dir, "sitemap.xml").write_text(mapa("a.html"), encoding="utf-8")
+                Path(self.dir, "sitemap-bing.xml").write_bytes(crudo)
+                cola = mock.Mock()
+                vigia.pieza_sitemap(cola, self.dir)
+                self.assertIn("a.html", cola.aviso.call_args.args[1])
+                self.assertTrue(vigia.reescribe_sitemap(self.dir))
+                self.assertIn("a.html</loc><lastmod>2026-10-01<", Path(self.dir, "sitemap.xml").read_text(encoding="utf-8"))
+                self.assertEqual(Path(self.dir, "sitemap-bing.xml").read_bytes(), crudo)
+
+    def test_una_direccion_sin_loc_no_tumba_nada_y_la_que_no_lleva_fecha_avisa(self):
+        raro = mapa("c.html").replace("</urlset>", "  <url><lastmod>2026-01-01</lastmod></url>\n</urlset>")
+        self.guarda("2026-10-01T10:00:00+02:00", a__html=pagina(), c__html=pagina(), llms__txt=f"{BASE}a.html",
+                    sitemap__xml=mapa("a.html").replace("2026-01-01", "2026-10-01"),
+                    **{"sitemap-bing__xml": raro.replace("</loc><lastmod>2026-01-01</lastmod>", "</loc>")})
+        cola = mock.Mock()
+        vigia.pieza_sitemap(cola, self.dir)
+        self.assertIn("c.html (sin fecha→2026-10-01)", cola.aviso.call_args.args[1])
+        self.assertTrue(vigia.reescribe_sitemap(self.dir))
+        xml = Path(self.dir, "sitemap-bing.xml").read_text(encoding="utf-8")
+        self.assertIn("c.html</loc><lastmod>2026-10-01<", xml)
+        self.assertIn("<url><lastmod>2026-01-01</lastmod></url>", xml)
+        cola = mock.Mock()
+        vigia.pieza_sitemap(cola, self.dir)
+        cola.aviso.assert_not_called()
+
+    def test_la_subida_lleva_solo_los_mapas_que_cambian(self):
+        orden = [x.strip() for x in Path(vigia.__file__).parents[1].joinpath("workflows", "publicacion.yml").read_text(encoding="utf-8").splitlines()
+                 if "git commit" in x]
+        self.assertEqual(len(orden), 1)
+        for con_bing in (True, False):
+            with self.subTest(con_bing=con_bing):
+                mapas = {"sitemap-bing__xml": mapa("c.html")} if con_bing else {}
+                self.guarda("2026-10-01T10:00:00+02:00", sitemap__xml=mapa("a.html"), otro__txt="uno", **mapas)
+                for f in ("sitemap.xml", *(["sitemap-bing.xml"] if con_bing else [])):
+                    r = Path(self.dir, f)
+                    r.write_text(r.read_text(encoding="utf-8").replace("2026-01-01", "2026-10-01"), encoding="utf-8")
+                Path(self.dir, "otro.txt").write_text("dos", encoding="utf-8")
+                self.git("add", "otro.txt")
+                entorno = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+                subprocess.run(["bash", "-e", "-o", "pipefail", "-c", orden[0]], cwd=self.dir, check=True, env=entorno, capture_output=True)
+                subidos = set(self.git("show", "--name-only", "--format=", "HEAD").split())
+                self.assertEqual(subidos, {"sitemap.xml", "sitemap-bing.xml"} if con_bing else {"sitemap.xml"})
+                self.git("reset", "-q", "--hard")
+                if con_bing:
+                    self.guarda("2026-10-02T10:00:00+02:00", **{"sitemap-bing__xml": None})
+
 
 class Rastro(unittest.TestCase):
     def test_cuenta_el_contenido_los_enlaces_los_datos_y_la_cabecera_y_no_el_aspecto(self):

@@ -526,6 +526,20 @@ def superficial(raiz):
                           capture_output=True, text=True).stdout.strip() != "false"
 
 
+# El de Bing lleva las guías que Google no indexa a propósito: Bing decide qué vuelve a rastrear por su lastmod.
+MAPAS = ("sitemap.xml", "sitemap-bing.xml")
+
+
+def mapa_bing(raiz):
+    """(texto, nodos) del mapa de Bing. Si falta o está dañado, (None, []): el principal sigue igual, y de ese fallo avisa indexa.py."""
+    try:
+        with open(os.path.join(raiz, MAPAS[1]), "rb") as f:
+            crudo = f.read()
+        return crudo.decode("utf-8"), ET.fromstring(crudo).findall("s:url", NS)
+    except (OSError, ET.ParseError, LookupError, ValueError):
+        return None, []
+
+
 def pieza_sitemap(cola, raiz):
     try:
         arbol = ET.parse(os.path.join(raiz, "sitemap.xml")).getroot()
@@ -535,14 +549,16 @@ def pieza_sitemap(cola, raiz):
         return
     reales = {} if superficial(raiz) else fechas.momentos(raiz)   # el último cambio de verdad, no el último commit
     desfasadas, urls = [], []
-    for nodo in arbol.findall("s:url", NS):
+    nodos = arbol.findall("s:url", NS)
+    for n, nodo in enumerate(nodos + mapa_bing(raiz)[1]):
         loc = (nodo.findtext("s:loc", default="", namespaces=NS) or "").strip()
-        urls.append(loc)
+        if n < len(nodos):
+            urls.append(loc)
         fch = (loc[len(BASE):] or "index.html") if loc.startswith(BASE) else ""
         real = reales.get(fch, "")[:10]
         lm = (nodo.findtext("s:lastmod", default="", namespaces=NS) or "")[:10]
-        if real and lm and real != lm:
-            desfasadas.append(f"{fch} ({lm}→{real})")
+        if real and real != lm:
+            desfasadas.append(f"{fch} ({lm or 'sin fecha'}→{real})")
     cola.revisada("sitemap.xml")
     cola.revisada("llms.txt")
     if desfasadas:
@@ -563,28 +579,39 @@ def pieza_sitemap(cola, raiz):
 
 
 def reescribe_sitemap(raiz):
-    """lastmod = día del último cambio de verdad de cada página (fechas.py). Para un PR; no publica nada."""
+    """lastmod = día del último cambio de verdad de cada página (fechas.py), en los dos mapas. Para un PR; no publica nada."""
     if superficial(raiz):
         raise SystemExit("clon superficial: hace falta la historia completa (git fetch --unshallow)")
-    ruta = os.path.join(raiz, "sitemap.xml")
-    with open(ruta, encoding="utf-8") as f:
-        xml = f.read()
     reales = fechas.momentos(raiz)
 
     def cambia(m):
         bloque = m.group(0)
-        loc = re.search(r"<loc>([^<]+)</loc>", bloque).group(1)
-        real = reales.get(loc[len(BASE):] or "index.html", "")[:10]
+        loc = re.search(r"<loc>\s*([^<\s]+)\s*</loc>", bloque)
+        if not loc or not loc.group(1).startswith(BASE):   # sin dirección o de otro sitio: se deja como está
+            return bloque
+        real = reales.get(loc.group(1)[len(BASE):] or "index.html", "")[:10]
         if not real:
             return bloque
         if "<lastmod>" in bloque:
             return re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{real}</lastmod>", bloque)
         return bloque.replace("</loc>", f"</loc><lastmod>{real}</lastmod>", 1)
 
-    nuevo = re.sub(r"<url>.*?</url>", cambia, xml, flags=re.S)
-    with open(ruta, "w", encoding="utf-8") as f:
-        f.write(nuevo)
-    return nuevo != xml
+    cambiado = False
+    for nombre in MAPAS:
+        ruta = os.path.join(raiz, nombre)
+        if nombre == "sitemap.xml":
+            with open(ruta, encoding="utf-8", newline="") as f:
+                xml = f.read()
+        else:
+            xml = mapa_bing(raiz)[0]
+        if xml is None:   # el de Bing falta o está dañado: no se toca
+            continue
+        nuevo = re.sub(r"<url>.*?</url>", cambia, xml, flags=re.S)
+        if nuevo != xml:
+            with open(ruta, "w", encoding="utf-8", newline="") as f:
+                f.write(nuevo)
+            cambiado = True
+    return cambiado
 
 
 def normas_boe_pendientes(anotaciones):
