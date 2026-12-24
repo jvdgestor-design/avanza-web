@@ -579,19 +579,54 @@
   var IND = null;
   function indice() { return IND || (IND = MUN.map(function (m) { return [m[0]].concat(m[3] ? m[3].split('|') : []).map(function (x) { return sinArticulo(norma(x)); }); })); }
 
+  /* Lo que se escribe detrás de la coma o entre paréntesis: la provincia, con sus otros nombres, la isla o la comunidad. Cada grupo se prueba
+     por orden: «Valencia» es primero la provincia y después toda la comunidad, porque hay quien pone «Torrevieja, Valencia».
+     Las cuatro forales no están en la consulta del Catastro: con ellas no se contesta. */
+  var ZONAS = {
+    'alacant': [[3]], 'castello': [[12]], 'castellon de la plana': [[12]], 'gerona': [[17]], 'lerida': [[25]], 'orense': [[32]], 'coruna': [[15]], 'la coruna': [[15]],
+    'baleares': [[7]], 'balears': [[7]], 'islas baleares': [[7]], 'mallorca': [[701]], 'ibiza': [[702]], 'eivissa': [[702]], 'formentera': [[703]], 'menorca': [[704]],
+    'tenerife': [[3801]], 'la palma': [[3802]], 'la gomera': [[3803]], 'el hierro': [[3804]], 'gran canaria': [[3501]], 'lanzarote': [[3502]], 'fuerteventura': [[3503]], 'canarias': [[35, 38]], 'islas canarias': [[35, 38]],
+    'valencia': [[46], [3, 12]], 'comunidad valenciana': [[3, 12, 46]], 'comunitat valenciana': [[3, 12, 46]], 'cataluna': [[8, 17, 25, 43]], 'catalunya': [[8, 17, 25, 43]],
+    'andalucia': [[4, 11, 14, 18, 21, 23, 29, 41]], 'galicia': [[15, 27, 32, 36]], 'aragon': [[22, 44, 50]], 'extremadura': [[6, 10]], 'castilla la mancha': [[2, 13, 16, 19, 45]], 'castilla y leon': [[5, 9, 24, 34, 37, 40, 42, 47, 49]],
+    'alava': [], 'araba': [], 'vizcaya': [], 'bizkaia': [], 'guipuzcoa': [], 'gipuzkoa': [], 'navarra': [], 'nafarroa': [], 'pais vasco': [], 'euskadi': []
+  };
+  Object.keys(PROV).forEach(function (p) { var k = norma(PROV[p]); if (!ZONAS[k]) { ZONAS[k] = [[+p]]; } });
+  /* Qué municipios son de cada isla. Los demás de cada provincia son de Mallorca (701), de Gran Canaria (3501) o de Tenerife (3801). */
+  var ISLA = {};
+  [[702, 'Eivissa|Sant Antoni de Portmany|Sant Joan de Labritja|Sant Josep de sa Talaia|Santa Eulària des Riu'], [703, 'Formentera'],
+    [704, 'Alaior|Ciutadella|es Castell|es Mercadal|Es Migjorn Gran|Ferreries|Maó|Sant Lluís'],
+    [3502, 'Arrecife|Haría|San Bartolomé|Teguise|Tías|Tinajo|Yaiza'], [3503, 'Antigua|Betancuria|La Oliva|Puerto del Rosario|Pájara|Tuineje'],
+    [3802, 'Barlovento|Breña Alta|Breña Baja|El Paso|Fuencaliente de la Palma|Garafía|Los Llanos de Aridane|Puntagorda|Puntallana|San Andrés y Sauces|Santa Cruz de la Palma|Tazacorte|Tijarafe|Villa de Mazo'],
+    [3803, 'Agulo|Alajeró|Hermigua|San Sebastián de la Gomera|Valle Gran Rey|Vallehermoso'], [3804, 'El Pinar de El Hierro|Frontera|Valverde']
+  ].forEach(function (x) { x[1].split('|').forEach(function (n) { ISLA[(x[0] > 1000 ? Math.floor(x[0] / 100) : 7) + ' ' + n] = x[0]; }); });
+  function isla(m) { return ISLA[m[1] + ' ' + m[0]] || { 7: 701, 35: 3501, 38: 3801 }[m[1]]; }
+  function dentro(i, g) { return g.indexOf(MUN[i][1]) >= 0 || g.indexOf(isla(MUN[i])) >= 0; }
+  function zona(pr) { return pr && Object.prototype.hasOwnProperty.call(ZONAS, pr) ? ZONAS[pr] : null; }
+  /* ¿El municipio i es de lo que se ha escrito? */
+  function es(i, pr) { var z = zona(pr); return z ? z.some(function (g) { return dentro(i, g); }) : norma(PROV[MUN[i][1]]).indexOf(pr) >= 0; }
+
   /* Los municipios que casan con un nombre: primero los que coinciden enteros; si no hay, los que empiezan igual; si no, los que lo contienen.
-     Si además viene una provincia y alguno es de ella, solo los de esa. */
-  function deEsa(r, pr) { var de = pr ? r.filter(function (i) { return norma(PROV[MUN[i][1]]).indexOf(pr) >= 0; }) : []; return de.length ? de : r; }
+     Si además viene una provincia que conocemos, solo valen los de ella: «Marbella (Girona)» no es ninguno. Si lo escrito detrás no es una provincia
+     («Marbella, San Pedro»), no quita ninguno. */
   function casa(n, pr) {
-    var r = [[], [], []];
+    var r = [[], [], []], z = zona(pr) || [null], x = [];
     if (n.length < 2) { return []; }
     indice().forEach(function (ks, i) {
       if (ks.indexOf(n) >= 0) { r[0].push(i); }
       else if (ks.some(function (k) { return k.indexOf(n) === 0; })) { r[1].push(i); }
       else if (n.length > 3 && ks.some(function (k) { return (' ' + k).indexOf(' ' + n) >= 0; })) { r[2].push(i); }
     });
-    /* si el que coincide entero no es de los conocidos, se enseñan también los que empiezan igual (Talavera, Talavera de la Reina) */
-    return deEsa(r[0].length ? (r[0].some(function (i) { return !MUN[i].resto; }) ? r[0] : r[0].concat(r[1])) : r[1].length ? r[1] : r[2], pr);
+    r.some(function (g, t) {
+      return z.some(function (ps) {
+        var de = function (h) { return ps ? h.filter(function (i) { return dentro(i, ps); }) : h; };
+        x = de(g);
+        /* si el que coincide entero no es de los conocidos, se enseñan también los que empiezan igual (Talavera, Talavera de la Reina) */
+        if (t === 0 && x.length && g.every(function (i) { return MUN[i].resto; })) { x = x.concat(de(r[1])); }
+        return x.length > 0;
+      });
+    });
+    r = pr && !zona(pr) ? x.filter(function (i) { return es(i, pr); }) : [];
+    return r.length ? r : x;
   }
   /* Los municipios que se llaman exactamente así. Los que llevan los dos nombres («Alcoi/Alcoy») valen con cualquiera de ellos. */
   function enteros(n) {
@@ -600,23 +635,22 @@
     return r;
   }
 
-  /* Con «Marbella, Málaga» o «Mieres (Girona)» busca lo de delante y, si lo de detrás es una provincia, se queda con los de esa.
+  /* Con «Marbella, Málaga» o «Mieres (Girona)» busca lo de delante, y de esa provincia.
      Si así no sale nada, prueba con la provincia escrita sin coma («Torrevieja Alicante») y con los nombres dobles del recibo del IBI
      («ALICANTE/ALACANT», «TEULADA-MORAIRA»): ahí las dos partes tienen que ser el mismo municipio. Si una no se reconoce, no se contesta:
      «Labastida/Bastida» es de Álava, que no está aquí, y no puede salir La Bastida de Salamanca. */
   function busca(q) {
-    var tr = String(q).split(/[,(]/), n = sinArticulo(norma(tr[0])), pr = tr.length > 1 ? norma(tr[1]) : '', r = casa(n, pr);
+    var tr = String(q).split(/[,(]/), n = sinArticulo(norma(tr[0])), de = tr.slice(1).map(norma), pr = de.filter(zona)[0] || de[0] || '', r = casa(n, pr);
     if (r.length || n.length < 2) { return r; }
-    var de = function (i, p) { return norma(PROV[MUN[i][1]]).indexOf(p) >= 0; };
-    Object.keys(PROV).some(function (p) {
-      var x = ' ' + norma(PROV[p]), k = n.length - x.length;
-      if (k > 1 && n.slice(k) === x) { r = casa(n.slice(0, k), '').filter(function (i) { return MUN[i][1] === +p; }); }
+    Object.keys(ZONAS).some(function (p) {
+      var k = n.length - p.length - 1;
+      if (k > 1 && n.slice(k) === ' ' + p) { r = casa(n.slice(0, k), p); }
       return r.length > 0;
     });
-    if (r.length) { return pr ? r.filter(function (i) { return de(i, pr); }) : r; }
+    if (r.length) { return pr ? r.filter(function (i) { return es(i, pr); }) : r; }
     var pz = tr[0].split(tr[0].indexOf('/') >= 0 ? '/' : /[\-–]/).map(function (x) { return enteros(sinArticulo(norma(x))); });
     if (pz.length < 2) { return []; }
-    return pz[0].filter(function (i) { return pz.every(function (x) { return x.indexOf(i) >= 0; }) && (!pr || de(i, pr)); });
+    return pz[0].filter(function (i) { return pz.every(function (x) { return x.indexOf(i) >= 0; }) && (!pr || es(i, pr)); });
   }
   function nombre(i) { var p = PROV[MUN[i][1]]; return MUN[i][0] + (norma(p) === norma(MUN[i][0]) ? '' : ' (' + p + ')'); }
   function arranca(d) {
