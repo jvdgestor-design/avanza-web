@@ -75,11 +75,11 @@ class Comprobaciones(Paginas):
     def test_no_pasa_una_cifra_sin_origen(self):
         c, mal = self.valida(tipo="sustituir", n=self.n("El tipo es"), html="El tipo es del 21&nbsp;% y el plazo, de 20 días.", fuentes=[CITA])
         self.assertIsNone(c)
-        self.assertIn("número sin origen: 21", mal)
+        self.assertIn("número sin origen: 21 %", mal)
 
     def test_la_cifra_de_la_cita_vale_escrita_de_otra_forma(self):
         cita = ["BOE-A-2000-1#a5", "y la multa, de 1.500,00 euros"]
-        for texto in ("La multa es de 1.500&nbsp;€.", "The fine is €1,500.", "L’amende est de 1&nbsp;500&nbsp;€."):
+        for texto in ("La multa es de 1.500&nbsp;€.", "La multa es de 1&nbsp;500&nbsp;€.", "La multa es de mil quinientos euros."):
             self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[cita])[1], [])
 
     def test_las_cuentas_se_rehacen(self):
@@ -108,31 +108,48 @@ class Comprobaciones(Paginas):
             self.assertEqual(mal, ["no cita nada que lo sostenga"])
         self.assertEqual(self.valida(tipo="quitar", n=self.n("Otro párrafo"))[1], [])
 
-    def test_los_numeros_se_comparan_por_su_valor(self):
-        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>La multa es de 1.900 euros.</p>", fuentes=[CITA])[1],
-                         ["número sin origen: 1900"])        # la página dice 19 %
-        cita = ["prueba.html", "El tipo es del 19 % y el plazo, de 30 días"]
-        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El tipo es del 19,00&nbsp;%.</p>", fuentes=[cita])[1], [])
-        for texto, vale in (("1.900", {1900}), ("1,900", {1900}), ("1\u00a0900", {1900}), ("19,00", {19}), ("1.500,50", {Decimal("1500.5")}),
-                            ("€1,500.50", {Decimal("1500.5")}), ("0,045", {Decimal("0.045")}), ("390.657,87", {Decimal("390657.87")}), ("2026", {2026})):
-            self.assertEqual(m.numeros(texto), {Decimal(x) for x in vale}, texto)
+    def test_cada_numero_se_lee_en_el_idioma_de_su_texto(self):
+        for idioma, texto, vale in (("es", "1.900", 1900), ("es", "1\u00a0900", 1900), ("es", "1.500,50", "1500.5"), ("es", "0,045", "0.045"), ("es", "1,500", "1.5"),
+                                    ("en", "1.500", "1.5"), ("en", "1,500", 1500), ("en", "390,657.87", "390657.87"), ("de", "1.500,50", "1500.5"),
+                                    ("fr", "12\u202f487,54", "12487.54"), ("ru", "390\u00a0657,87", "390657.87"), ("es", "2026", 2026)):
+            self.assertEqual([v for v, _, _ in m.menciones(texto, idioma)], [Decimal(vale)], (idioma, texto))
+        for idioma, texto in (("fr", "1.500"), ("en", "1.500,50"), ("en", "1 500"), ("es", "1,500.50"), ("ru", "1,500.50"), ("es", "12.2.3")):
+            self.assertEqual([v for v, _, _ in m.menciones(texto, idioma)], [None], (idioma, texto))
+        self.assertEqual(m.menciones("31.12.2026", "de")[0][0], (Decimal(31), Decimal(12), Decimal(2026)))
+
+    def test_un_numero_nuevo_necesita_su_valor_y_su_unidad(self):
+        pon = lambda texto, *f, pag=PAGINA: m.valida({"tipo": "insertar", "n": self.n("Otro párrafo"), "html": f"<p>{texto}</p>", "fuentes": list(f), "cuentas": []},      # noqa: E731
+                                                     m.trozos(pag), self.tmp.name, pag, NORMA, {}, "prueba.html")[1]
+        multa = ["BOE-A-2000-1#a5", "y la multa, de 1.500,00 euros"]
+        en_ingles = PAGINA.replace('lang="es"', 'lang="en"')
+        self.assertEqual(pon("La multa es de 1.500 euros.", multa), [])
+        self.assertEqual(pon("La multa es de 1.900 euros.", CITA), ["número sin origen: 1900 €"])        # la página dice 19 %
+        self.assertEqual(pon("The fine is 1.500 euros.", multa, pag=en_ingles), ["número sin origen: 1.5 €"])
+        self.assertEqual(pon("The fine is 1,500 euros.", multa, pag=en_ingles), [])
+        self.assertEqual(pon("The fine is 1 500 euros.", multa, pag=en_ingles), ["número que no se sabe leer en este idioma: 1 500"])
+        self.assertEqual(pon("El plazo es de 19 días.", CITA), ["número sin origen: 19 día"])            # el 19 de la página es un tipo
+        self.assertEqual(pon("El tipo es del 19,00&nbsp;%.", PROPIA), [])
 
     def test_los_numeros_escritos_con_letras_tambien_necesitan_origen(self):
-        c, mal = self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El plazo es de setenta y siete días.</p>", fuentes=[CITA])
-        self.assertIsNone(c)
-        self.assertEqual(mal, ["número sin origen: 77"])
-        self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html="<p>El plazo es de veinte días.</p>", fuentes=[CITA])[1], [])
-        for idioma, texto, vale in (("es", "doscientos cincuenta mil euros", 250000), ("es", "ciento ochenta y tres días", 183), ("es", "doscientos euros", 200),
-                                    ("en", "one hundred and eighty-three days", 183), ("en", "two hundred thousand euros", 200000),
-                                    ("de", "zweihunderttausend Euro", 200000), ("de", "fünfundzwanzig Tage", 25), ("fr", "quatre-vingt-dix jours", 90),
-                                    ("fr", "deux cent cinquante mille euros", 250000), ("ru", "двадцати пяти дней", 25), ("ru", "двести тысяч евро", 200000)):
-            self.assertEqual(m.en_letras(texto, idioma), {Decimal(vale)}, texto)
-        self.assertEqual(m.en_letras("de veinte días y treinta euros", "es"), {Decimal(20), Decimal(30)})
-        self.assertNotIn(Decimal(2), m.numeros("doscientos"))     # «doscientos» no sostiene un 2
-        self.assertEqual((m.numeros("el 19 por ciento"), m.numeros("19 pour cent", "fr")), ({Decimal(19)}, {Decimal(19)}))
+        for texto, falla in (("El plazo es de setenta y siete días.", ["número sin origen: 77 día"]), ("El plazo es de un día.", ["número sin origen: 1 día"]),
+                             ("El plazo es de ciento veinte días.", ["número sin origen: 120 día"]), ("El plazo es de veinte días.", []),
+                             ("Se paga la mitad.", ["cantidad escrita que no está en la página ni en la cita: mitad"]), ("Lo firma un heredero.", [])):
+            self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[CITA])[1], falla, texto)
+        for idioma, texto, vale, unidad in (
+                ("es", "doscientos cincuenta mil euros", 250000, "€"), ("es", "ciento ochenta y tres días", 183, "día"), ("es", "ciento un días", 101, "día"),
+                ("es", "veintiún días", 21, "día"), ("es", "un mes", 1, "mes"), ("es", "el 19 por ciento", 19, "%"), ("es", "dos millones de euros", 2000000, "€"),
+                ("en", "one hundred and eighty-three days", 183, "día"), ("en", "a six-month extension", 6, "mes"), ("en", "within a month", 1, "mes"),
+                ("en", "two hundred thousand euros", 200000, "€"), ("de", "zweihundertfünfzigtausend Euro", 250000, "€"), ("de", "eine sechsmonatige Frist", 6, "mes"),
+                ("de", "hunderteinundzwanzig Tage", 121, "día"), ("de", "innerhalb eines Monats", 1, "mes"), ("fr", "quatre-vingt-dix jours", 90, "día"),
+                ("fr", "cent quatre-vingt-un jours", 181, "día"), ("fr", "soixante et onze ans", 71, "año"), ("fr", "19 pour cent", 19, "%"),
+                ("ru", "двадцати пяти дней", 25, "día"), ("ru", "двести тысяч евро", 200000, "€"), ("ru", "шестимесячный срок", 6, "mes"), ("ru", "в течение месяца", 1, "mes")):
+            self.assertEqual([(v, u) for v, u, _ in m.menciones(texto, idioma)], [(Decimal(vale), unidad)], texto)
+        self.assertEqual([v for v, _, _ in m.menciones("de veinte días y treinta euros", "es")], [20, 30])
+        for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier"), ("ru", "одного наследника")):
+            self.assertEqual(m.menciones(texto, idioma), [], texto)
 
     def test_el_articulo_citado_tiene_que_ser_uno_de_los_leidos(self):
-        for texto, falla in (("según el artículo 5 de la Ley", []), ("según el artículo 8 de la Ley", ["artículo sin origen: 8"])):
+        for texto, falla in (("según el artículo 5 de la Ley", []), ("según el artículo 5.2 de la Ley", []), ("según el artículo 8 de la Ley", ["artículo sin origen: 8"])):
             self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>Se presenta {texto}.</p>", fuentes=[CITA])[1], falla)
 
     def test_un_punto_con_otra_lista_dentro_no_se_ofrece(self):
@@ -178,7 +195,10 @@ class Poner(Paginas):
             r = m.arma(PAGINA.replace('<script type="application/ld+json">', forma), [cambio])
             self.assertIn('"text": "Siempre."', r)
             self.assertIn(forma, r)
-        for rota in (PAGINA.replace('"@type": "FAQPage"', '"@type": "WebPage"'), PAGINA.replace('"mainEntity": [', '"mainEntity": [,')):
+        tipo = 'type="application/ld+json"'
+        for rota in (PAGINA.replace('"@type": "FAQPage"', '"@type": "WebPage"'), PAGINA.replace('"mainEntity": [', '"mainEntity": [,'),
+                     PAGINA.replace(tipo, 'type="application/ld+json-bad"'), PAGINA.replace(tipo, 'data-type="application/ld+json" type="text/plain"'),
+                     PAGINA.replace(tipo, 'type="text/plain" type="application/ld+json"')):
             with self.assertRaises(ValueError):
                 m.arma(rota, [cambio])
             self.assertEqual(m.arma(rota, [self.c(tipo="sustituir", n=self.n("Otro párrafo"), html="Otro.")]).count("Otro."), 1)
@@ -222,6 +242,8 @@ class Poner(Paginas):
     def test_una_pregunta_que_ya_esta_no_se_repite(self):
         with self.assertRaises(ValueError):
             m.arma(PAGINA, [self.c(tipo="pregunta", n=0, pregunta="¿hay  PLAZO?", html="Sí.")])
+        with self.assertRaises(ValueError):          # ni cambiando otra por ella
+            m.arma(PAGINA, [self.c(tipo="sustituir", n=self.n("¿Se paga?"), html="¿Hay plazo?")])
 
 
 class Entera(Paginas):

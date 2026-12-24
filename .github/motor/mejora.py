@@ -62,7 +62,7 @@ BLOQUES_NUEVOS = {"p": {"class"}, "ul": set(), "ol": set(), "li": set(), "h2": {
                   "caption": set(), "thead": set(), "tbody": set(), "tr": set(), **CELDAS}
 SUELTAS = {"br", "wbr"}
 RX_BOE = re.compile(r"https://www\.boe\.es/buscar/act\.php\?id=((?:BO|DO)[A-Z]{1,3}-[A-Za-z]-\d{4}-\d+)(?:&(?:amp;)?[^#\"]*)?#([A-Za-z0-9-]+)")
-RX_LDJSON = re.compile(r"(<script\b[^>]*\btype\s*=\s*[\"']?application/ld\+json[\"']?[^>]*>)(.*?)(</script\s*>)", re.S | re.I)
+RX_SCRIPT = re.compile(r"(<script\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>)(.*?)(</script\s*>)", re.S | re.I)
 RX_INTERNO = re.compile(r"([a-z0-9-]+\.html)(?:\?[^#\"]*)?(?:#[\w-]+)?")
 
 REGLAS = """Reglas de la casa, sin excepción:
@@ -240,6 +240,21 @@ def usuario_de(ficha_, crudo, normas, apoyo):
 
 
 # ------------------------------------------------------------------ comprobaciones
+class _Etiqueta(HTMLParser):
+    """Los atributos de la primera etiqueta."""
+    atributos = None
+
+    def handle_starttag(self, tag, attrs):
+        if self.atributos is None:
+            self.atributos = dict(reversed(attrs))      # si se repite un atributo, el navegador se queda con el primero
+
+
+def es_ldjson(etiqueta):
+    v = _Etiqueta()
+    v.feed(etiqueta)
+    return ((v.atributos or {}).get("type") or "").strip().lower() == "application/ld+json"
+
+
 class _Html(HTMLParser):
     """Falla si el HTML trae una etiqueta o un atributo fuera de lo permitido, o sin cerrar."""
 
@@ -291,140 +306,186 @@ def mira_html(texto, permitidas, raiz, normas, crudo):
     return v.mal
 
 
-# Números por su valor, no por sus cifras: «1.900», «1,900» y «1 900» son mil novecientos; «19,00» es diecinueve. Con letras,
-# en los cinco idiomas de la web, para que un plazo escrito («setenta y siete días») tenga que salir de algún sitio.
-SEPARA = "\u00a0\u202f '\u2019"
-RX_NUM = re.compile(r"(?<![\w.,])\d+(?:[.,\u00a0\u202f '\u2019]\d+)*")
+# ------------------------------------------------------------------ números, con cifras y con letras
+# Cada número se lee como se escribe en el idioma de su texto («1.500» es mil quinientos en español y uno y medio en inglés) y,
+# si le sigue o le precede una unidad, con ella: un «30 días» nuevo no lo sostiene un «30 €». Lo que no se sabe leer vale solo
+# si está escrito igual en la página o en la cita.
+RX_NUM = re.compile(r"(?<![\w.,])\d+(?:[.,]\d+| \d{3}(?!\d))*(?![\d])")
+FORMATO = {   # (con millares, con decimales)
+    "es": (r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|[1-9]\d{0,2}(?: \d{3})+(?:,\d+)?", r"\d+,\d+"),
+    "fr": (r"[1-9]\d{0,2}(?: \d{3})+(?:,\d+)?", r"\d+,\d+"),
+    "en": (r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?", r"\d+\.\d+")}
+FORMATO.update(de=FORMATO["es"], ru=FORMATO["fr"])
 RX_ARTICULO = re.compile(r"(?:\b(?:art[ií]culos?|arts?\.|articles?|artikel|statt?ya|cl[aá]usula)|§§?|\bстат[а-яё]+|\bст\.)\s*\d+(?:[.,]\d+)*(?:\.[a-zº]+)*", re.I)
+UNIDAD = {"día": r"d[ií]as?|days?|tage?n?s?|täg\w+|jours?|дн(?:я|ей|и|ям|ями)|день|сут(?:ок|ки)|дневн\w+",
+          "semana": r"semanas?|weeks?|wochen?|wöch\w+|semaines?|недел\w+",
+          "mes": r"mes(?:es)?|months?|monat\w*|mois|месяц\w*|месячн\w+",
+          "año": r"años?|years?|jahr(?:e|en|es)?|jähr\w+|ans?|années?|год(?:а|у|ы|ов|ом)?|лет|летн\w+",
+          "hora": r"horas?|hours?|stunden?|stünd\w+|heures?|час(?:а|ов|ы)?",
+          "%": r"%|por\s+cien(?:to)?|por\s+100|per\s?cent|prozent|pour\s+cent|процент\w*",
+          "€": r"€|euros?|eur|евро"}
+RX_TRAS = re.compile(r"[\s-]*(?:(?:de|d’|d'|working|calendar|business|full|consecutive|volle[nr]?|ganze[nr]?|полных|календарных|рабочих)\s*)?(?:"
+                     + "|".join(f"(?P<u{n}>{r})" for n, r in enumerate(UNIDAD.values())) + r")(?!\w)", re.I)
+# el uno: solo cuenta si va con una unidad («un mes»); suelto es un artículo
+UNO = {"es": "un una uno", "en": "a an one", "de": "ein eine einen einem einer eines eins", "fr": "un une",
+       "ru": "один одна одно одного одной одном одному одну"}
+# cantidades que no son un cardinal: han de estar, con esa palabra, en la página o en la cita
+OTRAS = {"es": r"medi[oa]s?|mitad(?:es)?|dobles?|duplic\w+|triples?|triplic\w+|terci[oa]s?|cuart[oa]s?|quint[oa]s?|décim[oa]s?|docenas?|decenas?|centenar\w*|quincenas?|bienio|trienio",
+         "en": r"half|halves|double[ds]?|twice|thrice|triple[ds]?|thirds?|quarters?|fifths?|tenths?|dozens?|fortnight|decades?",
+         "de": r"hälfte\w*|halb\w*|anderthalb|doppel\w*|verdoppel\w*|dreifach\w*|drittel\w*|viertel\w*|fünftel\w*|zehntel\w*|dutzend\w*|jahrzehnt\w*",
+         "fr": r"moitiés?|demi\w*|doubles?|doubl\w+|triples?|tiers|quarts?|cinquièmes?|dixièmes?|douzaines?|quinzaines?|décennies?",
+         "ru": r"половин\w*|пол(?:года|угод\w*|тор[аы]\w*)|вдвое|втрое|двойн\w*|тройн\w*|трет(?:ь|и|ью)|четверт\w+|десятилети\w*"}
 
 
-def valores(token):
-    """Los Decimal que puede ser un número escrito con cifras y separadores."""
-    t = re.sub(f"[{SEPARA}]", " ", token)
-    if re.fullmatch(r"\d+", t):
-        return {Decimal(t)}
-    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|[1-9]\d{0,2}(?: \d{3})+(?:,\d+)?", t):
-        return {Decimal(re.sub(r"[. ]", "", t).replace(",", "."))}
-    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?|[1-9]\d{0,2}(?: \d{3})+\.\d+", t):
-        return {Decimal(re.sub(r"[, ]", "", t))}
-    if re.fullmatch(r"\d+[.,]\d+", t):
-        return {Decimal(t.replace(",", "."))}
-    if " " in t:
-        return set().union(*(valores(x) for x in t.split()))
-    return {Decimal(x) for x in re.findall(r"\d+", t)}
+def valor(token, idioma):
+    """El Decimal de un número escrito con cifras en ese idioma, una tupla si es una fecha con puntos, o None si no se sabe."""
+    if re.fullmatch(r"\d+", token):
+        return Decimal(token)
+    miles, decimales = FORMATO.get(idioma, FORMATO["es"])
+    if re.fullmatch(miles, token) or re.fullmatch(decimales, token):
+        return Decimal(token.replace(",", "") if idioma == "en" else re.sub(r"[. ]", "", token).replace(",", "."))
+    if re.fullmatch(r"(?:0?[1-9]|[12]\d|3[01])\.(?:0?[1-9]|1[0-2])\.\d{4}", token):
+        return tuple(Decimal(x) for x in token.split("."))
+    return None
 
 
-def _es(n):
-    uni = ("uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte "
-           "veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve").split()
-    if n < 30:
-        return [uni[n - 1]] + ({21: ["veintiún", "veintiuna"]}.get(n, []))
-    d = {3: "treinta", 4: "cuarenta", 5: "cincuenta", 6: "sesenta", 7: "setenta", 8: "ochenta", 9: "noventa"}[n // 10]
-    return [d] if n % 10 == 0 else [f"{d} y {uni[n % 10 - 1]}"] + ([f"{d} y un", f"{d} y una"] if n % 10 == 1 else [])
+def _lexico(uni, dec, otros, por, enlace):
+    return {"uni": uni, "dec": dec, "otros": otros, "por": por, "enlace": enlace}
 
 
-def _en(n):
-    uni = ("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen").split()
-    if n < 20:
-        return [uni[n - 1]]
-    d = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty", 6: "sixty", 7: "seventy", 8: "eighty", 9: "ninety"}[n // 10]
-    return [d] if n % 10 == 0 else [f"{d}-{uni[n % 10 - 1]}", f"{d} {uni[n % 10 - 1]}"]
+def _tabla(texto, desde=0, paso=1):
+    return {w: desde + n * paso for n, grupo in enumerate(texto.split()) for w in grupo.split("|")}
 
 
-def _de(n):
-    uni = "eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn".split()
-    if n < 20:
-        return [uni[n - 1]] + ({2: ["zwo"]}.get(n, []))
-    d = {2: "zwanzig", 3: "dreißig", 4: "vierzig", 5: "fünfzig", 6: "sechzig", 7: "siebzig", 8: "achtzig", 9: "neunzig"}[n // 10]
-    return [d] if n % 10 == 0 else [("ein" if n % 10 == 1 else uni[n % 10 - 1]) + "und" + d]
+LEXICO = {
+    "es": _lexico(_tabla("dos tres|trés cuatro cinco seis siete ocho nueve", 2), _tabla("treinta cuarenta cincuenta sesenta setenta ochenta noventa", 30, 10),
+                  {**_tabla("diez once doce trece catorce quince dieciséis|dieciseis diecisiete dieciocho diecinueve veinte veintiuno|veintiún|veintiun|veintiuna "
+                            "veintidós|veintidos veintitrés|veintitres veinticuatro veinticinco veintiséis|veintiseis veintisiete veintiocho veintinueve", 10),
+                   "cien": 100, "ciento": 100, **{p + t: n * 100 for n, p in ((2, "doscient"), (3, "trescient"), (4, "cuatrocient"), (5, "quinient"),
+                                                                              (6, "seiscient"), (7, "setecient"), (8, "ochocient"), (9, "novecient")) for t in ("os", "as")}},
+                  {"mil": 1000, "millón": 10**6, "millon": 10**6, "millones": 10**6}, "y"),
+    "en": _lexico(_tabla("two three four five six seven eight nine", 2), _tabla("twenty thirty forty fifty sixty seventy eighty ninety", 20, 10),
+                  _tabla("ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", 10),
+                  {"hundred": 100, "thousand": 1000, "million": 10**6, "millions": 10**6}, "and"),
+    "fr": _lexico(_tabla("deux trois quatre cinq six sept huit neuf", 2), _tabla("vingt|vingts trente quarante cinquante soixante", 20, 10),
+                  _tabla("dix onze douze treize quatorze quinze seize", 10),
+                  {"cent": 100, "cents": 100, "mille": 1000, "million": 10**6, "millions": 10**6}, "et"),
+    "ru": _lexico(_tabla("два|две|двух|двум|двумя три|трёх|трех|трём|трем|тремя четыре|четырёх|четырех|четырём|четырем|четырьмя пять|пяти|пятью шесть|шести|шестью "
+                         "семь|семи|семью восемь|восьми|восемью девять|девяти|девятью", 2),
+                  _tabla("двадцать|двадцати|двадцатью тридцать|тридцати|тридцатью сорок|сорока пятьдесят|пятидесяти шестьдесят|шестидесяти семьдесят|семидесяти "
+                         "восемьдесят|восьмидесяти девяносто|девяноста", 20, 10),
+                  {**_tabla("десять|десяти|десятью одиннадцать|одиннадцати двенадцать|двенадцати тринадцать|тринадцати четырнадцать|четырнадцати пятнадцать|пятнадцати "
+                            "шестнадцать|шестнадцати семнадцать|семнадцати восемнадцать|восемнадцати девятнадцать|девятнадцати", 10),
+                   **_tabla("сто|ста двести|двухсот|двумстам триста|трёхсот|трехсот четыреста|четырёхсот|четырехсот пятьсот|пятисот шестьсот|шестисот семьсот|семисот "
+                            "восемьсот|восьмисот девятьсот|девятисот", 100, 100)},
+                  {**dict.fromkeys("тысяча тысячи тысяч тысячу тысячам".split(), 1000), **dict.fromkeys("миллион миллиона миллионов".split(), 10**6)}, "и")}
+_DE = {**_tabla("ein|eins zwei|zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn", 1),
+       **_tabla("zwanzig dreißig|dreissig vierzig fünfzig sechzig siebzig achtzig neunzig", 20, 10)}
 
 
-def _fr(n):
-    uni = "un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split()
-    if n < 20:
-        return [uni[n - 1]]
-    d = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante", 7: "soixante", 8: "quatre-vingt", 9: "quatre-vingt"}[n // 10]
-    r = n % 10 + (10 if n // 10 in (7, 9) else 0)
-    if r == 0:
-        return [d + ("s" if n == 80 else "")]
-    return [f"{d} et {uni[r - 1]}", f"{d}-et-{uni[r - 1]}"] if r in (1, 11) and n // 10 not in (8, 9) else [f"{d}-{uni[r - 1]}"]
+def _aleman(w):
+    """El valor de una palabra alemana que es un número («zweihundertfünfzigtausend»), o None."""
+    if w in _DE:
+        return _DE[w]
+    for corte_, por in (("tausend", 1000), ("hundert", 100)):
+        if corte_ in w:
+            a, b = w.split(corte_, 1)
+            b = b.removeprefix("und")
+            na, nb = _aleman(a) if a else 1, _aleman(b) if b else 0
+            return None if na is None or nb is None or nb >= por else na * por + nb
+    a, _, b = w.partition("und")
+    return _DE[b] + _DE[a] if b in _DE and a in _DE and _DE[a] < 10 and _DE[b] >= 20 else None
 
 
-RU = {2: "два две двух двум двумя", 3: "три трёх трех трём трем тремя", 4: "четыре четырёх четырех четырём четырем четырьмя", 5: "пять пяти пятью",
-      6: "шесть шести шестью", 7: "семь семи семью", 8: "восемь восьми восемью", 9: "девять девяти девятью", 10: "десять десяти десятью",
-      11: "одиннадцать одиннадцати", 12: "двенадцать двенадцати", 13: "тринадцать тринадцати", 14: "четырнадцать четырнадцати",
-      15: "пятнадцать пятнадцати", 16: "шестнадцать шестнадцати", 17: "семнадцать семнадцати", 18: "восемнадцать восемнадцати",
-      19: "девятнадцать девятнадцати", 20: "двадцать двадцати", 30: "тридцать тридцати", 40: "сорок сорока", 50: "пятьдесят пятидесяти",
-      60: "шестьдесят шестидесяти", 70: "семьдесят семидесяти", 80: "восемьдесят восьмидесяти", 90: "девяносто девяноста"}
-CIEN = {"es": {100: "cien ciento", 200: "doscientos doscientas", 300: "trescientos trescientas", 400: "cuatrocientos cuatrocientas",
-               500: "quinientos quinientas", 600: "seiscientos seiscientas", 700: "setecientos setecientas", 800: "ochocientos ochocientas",
-               900: "novecientos novecientas"},
-        "ru": {100: "сто ста", 200: "двести двухсот", 300: "триста трёхсот трехсот", 400: "четыреста", 500: "пятьсот пятисот",
-               600: "шестьсот шестисот", 700: "семьсот семисот", 800: "восемьсот восьмисот", 900: "девятьсот девятисот"}}
-POR = {"es": {"mil": 1000, "millón": 10**6, "millones": 10**6}, "en": {"hundred": 100, "thousand": 1000, "million": 10**6},
-       "de": {"hundert": 100, "tausend": 1000, "million": 10**6, "millionen": 10**6}, "fr": {"cent": 100, "cents": 100, "mille": 1000, "million": 10**6, "millions": 10**6},
-       "ru": {"тысяча": 1000, "тысячи": 1000, "тысяч": 1000, "тысячу": 1000, "миллион": 10**6, "миллиона": 10**6, "миллионов": 10**6}}
-
-
-def _diccionario(idioma):
-    """{palabra o grupo de palabras: valor} de 2 a 99 y las centenas que son una palabra. El uno no: es también un artículo."""
-    d = {}
-    for n in range(2, 100):
-        for w in ({"es": _es, "en": _en, "de": _de, "fr": _fr}[idioma](n) if idioma != "ru" else RU.get(n, "").split()):
-            d[w] = n
-    if idioma == "ru":
-        for a in range(20, 100, 10):
-            for b in range(2, 10):
-                for x in RU[a].split():
-                    for y in RU[b].split():
-                        d[f"{x} {y}"] = a + b
-    for n, ws in CIEN.get(idioma, {}).items():
-        for w in ws.split():
-            d[w] = n
+def _palabra(w, idioma):
+    """(clase, valor) de una palabra que es un número o parte de él; None si no lo es."""
+    if w in UNO.get(idioma, "").split():
+        return "uno", 1
     if idioma == "de":
-        for a in range(1, 10):
-            for w in ([""] if a == 1 else []) + [_de(a)[0] if a > 1 else "ein"]:
-                d[w + "hundert"] = a * 100
-        d.update({w + "tausend": n * 1000 for w, n in [*d.items(), ("ein", 1)]})
-    return d
+        if w in ("million", "millionen"):
+            return "por", 10**6
+        n = _aleman(w)
+        return None if n is None else ("otros", n)
+    lex = LEXICO.get(idioma)
+    return next(((k, lex[k][w]) for k in ("uni", "dec", "otros", "por") if w in lex[k]), None) if lex else None
 
 
-NUMEROS = {i: _diccionario(i) for i in ("es", "en", "de", "fr", "ru")}
-RX_LETRAS = {i: re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted([*d, *POR[i]], key=len, reverse=True)) + r")(?![\w-])", re.I)
-             for i, d in NUMEROS.items()}
-
-
-def en_letras(texto, idioma):
-    """Los números escritos con letras, por su valor: «doscientos cincuenta mil» es 250.000 y no un 2, un 50 ni un 1.000."""
-    d, por, salida = NUMEROS.get(idioma, {}), POR.get(idioma, {}), set()
-    if not d:
-        return salida
-    texto = re.sub(r"\b(?:por\s+cien(?:to)?|por\s+mil|pour\s+cent|von\s+hundert)\b", " % ", texto, flags=re.I)
-    total = parcial = 0
-    fin, dentro = None, False
-    for m in RX_LETRAS[idioma].finditer(texto):
-        if dentro and not re.fullmatch(r"\s+(?:(?:y|and|et|und|и)\s+)?|-", texto[fin:m.start()]):
-            salida.add(Decimal(total + parcial))
-            total = parcial = 0
-        w = m[0].lower()
-        if w in por:
-            parcial = (parcial or 1) * por[w]
-            if por[w] >= 1000:
-                total, parcial = total + parcial, 0
-        elif dentro and parcial and d[w] >= (parcial % 100 or 100 if parcial >= 100 else 1) and parcial % 100:
-            salida.add(Decimal(total + parcial))        # «veinte treinta» son dos números
-            total, parcial = 0, d[w]
-        else:
-            parcial += d[w]
-        fin, dentro = m.end(), True
-    if dentro:
-        salida.add(Decimal(total + parcial))
+def letras(texto, idioma):
+    """[(principio, fin, valor)] de los números escritos con letras: «doscientos cincuenta mil» es uno, y vale 250.000."""
+    palabras_ = [(m.start(), m.end(), _palabra(m[0].lower(), idioma), m[0].lower()) for m in re.finditer(r"[^\W\d_]+", texto)]
+    enlace, salida, k = LEXICO.get(idioma, {}).get("enlace"), [], 0
+    while k < len(palabras_):
+        if not palabras_[k][2]:
+            k += 1
+            continue
+        ini, fin, total, parcial, solo_uno = palabras_[k][0], palabras_[k][1], 0, 0, True
+        ultimo = None
+        while k < len(palabras_):
+            a, z, p_, w = palabras_[k]
+            hueco = texto[fin:a] if ultimo is not None else ""
+            if ultimo is not None and not re.fullmatch(r"\s*|-", hueco):
+                break
+            if not p_ and w == enlace and k + 1 < len(palabras_) and palabras_[k + 1][2] and re.fullmatch(r"\s*|-", texto[z:palabras_[k + 1][0]]):
+                sig = palabras_[k + 1][2]
+                if ultimo is None or sig[0] == "por" or not _cabe(parcial, sig[1], idioma):
+                    break
+                fin, k = z, k + 1
+                continue
+            if not p_:
+                break
+            clase, n = p_
+            if clase == "por":
+                if n >= 1000:
+                    total, parcial = total + (parcial or 1) * n, 0
+                else:
+                    parcial = (parcial or 1) * n
+            elif ultimo is not None and not _cabe(parcial, n, idioma):
+                break
+            else:
+                parcial += 76 if _ochenta(parcial, n, idioma) else n
+            solo_uno, ultimo, fin, k = solo_uno and clase == "uno", n, z, k + 1
+        salida.append((ini, fin, Decimal(total + parcial), solo_uno))
     return salida
 
 
-def numeros(texto, idioma="es"):
-    """Todos los números de un texto, con cifras y con letras."""
-    return set().union(*(valores(m[0]) for m in RX_NUM.finditer(texto))) | en_letras(texto, idioma)
+def _ochenta(parcial, n, idioma):
+    return idioma == "fr" and parcial % 100 == 4 and n == 20      # quatre-vingt
+
+
+def _cabe(parcial, n, idioma):
+    """¿Puede ir n detrás de lo que ya se lleva? «ochenta y tres», «ciento ochenta», «soixante-dix»; no «veinte treinta»."""
+    if parcial == 0 or _ochenta(parcial, n, idioma):
+        return True
+    return n < 10 and parcial % 10 == 0 or n < 100 and parcial % 100 == 0 or 10 <= n < 20 and parcial % 100 in (60, 80)
+
+
+def menciones(texto, idioma):
+    """[(valor o None, unidad o "", literal)] de los números de un texto, con cifras y con letras."""
+    t = re.sub(r"[\u00a0\u202f\u2009]", " ", texto)
+    halladas = [(m.start(), m.end(), valor(m[0], idioma), False) for m in RX_NUM.finditer(t)]
+    halladas += [x for x in letras(t, idioma) if not re.search(r"por\s+$|pour\s+$|von\s+$", t[:x[0]], re.I) or x[2] not in (100, 1000)]
+    if idioma in ("de", "ru"):       # «dreimonatige Frist», «шестимесячный срок»: el número y la unidad, en una palabra
+        for m in re.finditer(r"[^\W\d_]+", t):
+            for u, rx in UNIDAD.items():
+                corta = re.fullmatch(rf"(.{{3,}}?)({rx})", m[0], re.I) if u in ("día", "semana", "mes", "año", "hora") else None
+                n = _palabra(corta[1].lower().removesuffix("s"), idioma) or _palabra(corta[1].lower(), idioma) if corta else None
+                if n:
+                    halladas.append((m.start(), m.start() + len(corta[1]), Decimal(n[1]), False))
+    salida = []
+    for a, z, v, solo_uno in halladas:
+        tras = RX_TRAS.match(t, z)
+        unidad = list(UNIDAD)[int(tras.lastgroup[1:])] if tras else "€" if re.search(r"€\s?$", t[:a]) else ""
+        if not (solo_uno and not unidad):
+            salida.append((v, unidad, t[a:z].lower()))
+    if idioma == "ru":               # «в течение месяца» es un mes, sin número
+        salida += [(Decimal(1), "mes" if m[1][0] == "м" else "año" if m[1][0] == "г" else "semana", m[0].lower())
+                   for m in re.finditer(r"в течение (месяца|года|недели)\b", t, re.I)]
+    return salida
+
+
+def sueltas(texto, idioma):
+    """Las cantidades que no son un cardinal («la mitad», «twice», «полгода»), en minúsculas."""
+    return {m[0].lower() for m in re.finditer(rf"(?<!\w)(?:{OTRAS.get(idioma, '(?!)')})(?!\w)", texto, re.I)}
 
 
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.USub: operator.neg}
@@ -461,10 +522,16 @@ def idioma_de(crudo):
     return m[1].lower() if m else "es"
 
 
-def coteja(cambio, viejo, crudo, normas, apoyo, propia=""):
+def _de_fichero(raiz, clave):
+    """El idioma de una página de apoyo."""
+    with open(os.path.join(raiz, clave), encoding="utf-8") as f:
+        return idioma_de(f.read(4000))
+
+
+def coteja(cambio, crudo, raiz, normas, apoyo, propia=""):
     """Qué le falta a un cambio para sostenerse: al menos una cita literal y todos sus números con origen. Lista vacía si nada."""
     lengua, pagina = idioma_de(crudo), llano(crudo[slice(*corte(crudo))])
-    mal, sabidos, citado, claves = [], numeros(pagina, lengua), "", []
+    mal, claves, textos, hechas = [], [], [(pagina, lengua)], set()
     for f in cambio.get("fuentes") or []:
         if not (isinstance(f, list) and len(f) == 2 and all(isinstance(x, str) for x in f)):
             mal.append("fuente con otra forma")
@@ -476,25 +543,38 @@ def coteja(cambio, viejo, crudo, normas, apoyo, propia=""):
         elif len(f[1].split()) < MIN_CITA or auditoria._llano(f[1]) not in auditoria._llano(entero):
             mal.append(f"cita que no está literal en {clave}: «{f[1][:90]}»")
         else:
-            citado += "\n" + f[1]
             claves.append(clave)
+            textos.append((f[1], lengua if clave == propia else "es" if clave in normas else _de_fichero(raiz, clave)))
     if not claves:
         mal.append("no cita nada que lo sostenga")
     for c in cambio.get("cuentas") or []:
         n, falla = cuenta(c)
-        sabidos |= n
-        if falla:
-            mal.append(falla)
-    sabidos |= numeros(citado, "es") | numeros(citado, lengua)
+        hechas |= n
+        mal += [falla] if falla else []
+    hay = [(m, i) for t, i in textos for m in menciones(t, i)]
+    pares, sueltos = {(v, u) for (v, u, _), _ in hay}, set(hechas)
+    for (v, _, _), _ in hay:
+        sueltos |= set(v) if isinstance(v, tuple) else {v} if v is not None else set()
+    escritos = {(lit, i) for (_, _, lit), i in hay}
     nuevo = llano(cambio.get("html") or "") + " \n " + (cambio.get("pregunta") or "")
-    articulos = {Decimal(n) for k in claves for n in re.findall(r"#a(\d+)", k)} | sabidos
+    leidos = {Decimal(n) for k in claves for n in re.findall(r"#a(\d+)", k)} | sueltos
+    leidos |= {Decimal(re.search(r"\d+", m[0])[0]) for t, _ in textos for m in RX_ARTICULO.finditer(t)}
     for m in RX_ARTICULO.finditer(nuevo):      # «artículo 20.5»: cuenta el artículo, no un veinte con cinco
         n = Decimal(re.search(r"\d+", m[0])[0])
-        if n not in articulos:
+        if n not in leidos:
             mal.append(f"artículo sin origen: {n}")
-    for n in sorted(numeros(RX_ARTICULO.sub(" ", nuevo), lengua) - sabidos):
-        mal.append(f"número sin origen: {n.normalize():f}")
-    return mal
+    for v, u, lit in menciones(RX_ARTICULO.sub(" ", nuevo), lengua):
+        if (lit, lengua) in escritos and v is None:
+            continue
+        if v is None:
+            mal.append(f"número que no se sabe leer en este idioma: {lit}")
+        elif isinstance(v, tuple):
+            mal += [f"fecha sin origen: {lit}"] if (v, u) not in pares and not set(v) <= sueltos else []
+        elif v not in hechas and ((v, u) not in pares if u else v not in sueltos):
+            mal.append(f"número sin origen: {v.normalize():f}{' ' + u if u else ''}")
+    for w in sorted(sueltas(nuevo, lengua) - {x for t, i in textos if i == lengua for x in sueltas(t, i)}):
+        mal.append(f"cantidad escrita que no está en la página ni en la cita: {w}")
+    return list(dict.fromkeys(mal))
 
 
 def valida(cambio, ts, raiz, crudo, normas, apoyo, propia=""):
@@ -529,7 +609,7 @@ def valida(cambio, ts, raiz, crudo, normas, apoyo, propia=""):
         permitidas = {**DENTRO, **BLOQUES_NUEVOS}
         if not re.match(r"<(p|ul|ol|h2|h3|table|li|tr)\b", c["html"]):
             return None, ["lo que se inserta no empieza por un bloque"]
-    mal = mira_html(c["html"], permitidas, raiz, normas, crudo) + coteja(c, viejo, crudo, normas, apoyo, propia)
+    mal = mira_html(c["html"], permitidas, raiz, normas, crudo) + coteja(c, crudo, raiz, normas, apoyo, propia)
     return (None, mal) if mal else (c, [])
 
 
@@ -602,6 +682,9 @@ def arma(crudo, cambios):
     return preguntas_al_dia(crudo, antes)
 
 
+RX_PREGUNTA = re.compile(r"<details\b[^>]*>\s*<summary\b[^>]*>(.*?)</summary>", re.S | re.I)
+
+
 def _clave(pregunta):
     """Una pregunta sin mayúsculas, signos ni espacios de más, para saber si ya está."""
     return " ".join(re.sub(r"[^\w\s]", " ", llano(pregunta).lower()).split())
@@ -621,6 +704,9 @@ def preguntas_al_dia(crudo, antes):
     viejas, ahora = visibles_de(antes), visibles_de(crudo)
     if viejas == ahora:
         return crudo
+    nombres = [_clave(q) for q in RX_PREGUNTA.findall(crudo[slice(*corte(crudo))])]
+    if len(set(nombres)) < len(nombres):
+        raise ValueError("dos preguntas iguales")
     entran, salen = [q for q in ahora if q not in viejas], [q for q in viejas if q not in ahora]
     # una pregunta reescrita entra y sale a la vez, en el mismo sitio: si no han cambiado de número, se casan por su orden
     renombra = {}
@@ -629,6 +715,8 @@ def preguntas_al_dia(crudo, antes):
     puestos = []
 
     def pon(m):
+        if not es_ldjson(m[1]):
+            return m[0]
         try:
             d = json.loads(m[2])
         except ValueError:
@@ -657,7 +745,7 @@ def preguntas_al_dia(crudo, antes):
         # «<» escapado: dentro de un <script>, un «</script>» cierra el elemento aunque esté en una cadena
         return m[1] + json.dumps(d, ensure_ascii=False, separators=sep).replace("<", "\\u003c") + m[3]
 
-    nueva = RX_LDJSON.sub(pon, crudo)
+    nueva = RX_SCRIPT.sub(pon, crudo)
     tocadas = [q for q in ahora if viejas.get(q) != ahora[q]]
     if len(puestos) != 1 or any(puestos[0].get(q) != ahora[q] for q in tocadas) or any(q in puestos[0] for q in salen):
         raise ValueError("las preguntas cambian y su marcado FAQPage no se puede poner igual")
