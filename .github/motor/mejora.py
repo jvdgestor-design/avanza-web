@@ -92,7 +92,7 @@ Si la página ya está bien, pocos cambios o ninguno: cada uno tiene que merecer
 
 Los datos:
 - Nada de memoria. Todo cambio que no sea «quitar» lleva en «fuentes» al menos una cita que sostenga lo que escribes, y cada dato (cifra, plazo, requisito, excepción, a quién afecta) la suya, copiada carácter a carácter: de 5 a 40 palabras seguidas, sin puntos suspensivos. Vale una norma (se nombra como en su cabecera, BOE-A-…#…), una página de apoyo (por su fichero) o, si solo reordenas o acortas lo que la página ya dice, la frase de la propia página (por su fichero, {pagina}).
-- Los números, también los que escribas con letras, tienen que salir de la página, de la cita o de una cuenta: el programa los compara por su valor.
+- Los números se escriben con cifras («20 días», «1 mes», «2.000.000 €») y tienen que salir de la página, de la cita o de una cuenta: el programa los compara por su valor y su unidad. Con letras solo valen si copias la misma expresión, con su unidad, que ya está en la página o en la cita, en el mismo idioma.
 - No amplíes lo que dice la cita: ni a otras personas, ni a otros bienes, ni a otros años.
 - Toda cifra nueva sale de la página, de la cita o de una cuenta escrita en «cuentas»: "12450 * 19 / 100 = 2365.50", con punto decimal, sin separador de miles y sin unidades. El programa la rehace.
 - Si para contestar falta un artículo o un dato, va en «faltan» y no se escribe.
@@ -338,6 +338,7 @@ MODO = (r"sol[oa]s?|únic[oa]s?|mism[oa]s?|exact[oa]s?|enter[oa]s?|complet[oa]s?
 RX_TRAS = re.compile(r"(?:er|ère|e|ème|º|ª|th|st|nd|rd)?(?:\.(?=\s))?[\s-]*(?:(?:de|of|" + MODO + r")\s+|d’|d'){0,3}(?:"
                      + "|".join(f"(?P<u{n}>{r})" for n, r in enumerate(UNIDAD.values())) + r")(?!\w)", re.I)
 RX_ANTES = re.compile(r"(?:(?P<s>[€£$₽])|(?<!\w)(?:" + "|".join(f"(?P<m{n}>{UNIDAD[m]})" for n, m in enumerate(MESES)) + r"))\s*$", re.I)   # «€1,500», «March 31»
+RX_ESCALA = re.compile(r"(?:[km]|mm|mn|bn)(?!\w)|\s*(?:[km]{1,2}\s?€|(?:mio|mrd|tsd|mill|mln|bn|тыс|млн|млрд)(?!\w)\.?)", re.I)      # «£325k», «2 Mio.», «50 тыс.»
 # el uno que es también artículo solo cuenta si va con una unidad («un mes», «un solo día»)
 UNO = {"es": "un una uno", "en": "a an one", "de": "ein eine einen einem einer eines eins", "fr": "un une",
        "ru": "один одна одно одного одной одном одному одну"}
@@ -432,7 +433,7 @@ def _palabra(w, idioma):
 def letras(texto, idioma):
     """[(principio, fin, valor)] de los números escritos con letras: «doscientos cincuenta mil» es uno, y vale 250.000."""
     palabras_ = [(m.start(), m.end(), _palabra(m[0].lower(), idioma), m[0].lower()) for m in re.finditer(r"[^\W\d_]+", texto)]
-    enlace, salida, k = LEXICO.get(idioma, {}).get("enlace"), [], 0
+    enlace, salida, k = ENLACE.get(idioma), [], 0
     while k < len(palabras_):
         if not palabras_[k][2]:
             k += 1
@@ -472,7 +473,8 @@ def _sigue(t, z, idioma):
     m = re.match(rf"(?:\s+{ENLACE.get(idioma, 'y')})?\s+([^\W\d_]+|\d[\d.,]*)", t[z:], re.I)
     w = m[1].lower() if m else "-"
     p_ = _palabra(w, idioma)
-    return _sigue(t, z + m.end(), idioma) if w[0].isdigit() or p_ and (p_[0] != "uno" or w in CARDINAL) else z
+    otro = w[0].isdigit() or p_ and (p_[0] != "uno" or w in CARDINAL or RX_TRAS.match(t, z + m.end()))      # «y un euro», no «y una vivienda»
+    return _sigue(t, z + m.end(), idioma) if otro else z
 
 
 def _ochenta(parcial, n, idioma):
@@ -491,7 +493,9 @@ def menciones(texto, idioma):
     t, halladas = re.sub(r"[\u00a0\u202f\u2009]", " ", texto), []
     for m in RX_NUM.finditer(t):
         v, z = valor(m[0], idioma), m.end()
-        if isinstance(v, Decimal) and (g := re.match(r"\s+([^\W\d_]+)", t[z:])) and (p_ := _palabra(g[1].lower(), idioma)) and p_[0] == "por":
+        if g := RX_ESCALA.match(t, z):           # con la escala abreviada no se calcula
+            v, z = None, g.end()
+        elif isinstance(v, Decimal) and (g := re.match(r"\s+([^\W\d_]+)", t[z:])) and (p_ := _palabra(g[1].lower(), idioma)) and p_[0] == "por":
             v, z = v * p_[1], z + g.end()        # «2 millones», «2,5 Millionen»
             if (y := _sigue(t, z, idioma)) > z:  # «2 millones mil»: no se calcula; vale si está escrito igual en la fuente
                 v, z = None, y
@@ -592,7 +596,7 @@ def coteja(cambio, crudo, raiz, normas, apoyo, propia=""):
     pares, sueltos = {(v, u) for (v, u, _), _ in hay}, set(hechas)
     for (v, _, _), _ in hay:
         sueltos |= set(v) if isinstance(v, tuple) else {v} if v is not None else set()
-    escritos = {(lit, i) for (_, _, lit), i in hay}
+    escritos = {(lit, u, i) for (_, u, lit), i in hay}
     nuevo = llano(cambio.get("html") or "") + " \n " + (cambio.get("pregunta") or "")
     leidos = {Decimal(n) for k in claves for n in re.findall(r"#a(\d+)", k)} | sueltos
     leidos |= {Decimal(re.search(r"\d+", m[0])[0]) for t, _ in textos for m in RX_ARTICULO.finditer(t)}
@@ -601,9 +605,11 @@ def coteja(cambio, crudo, raiz, normas, apoyo, propia=""):
         if n not in leidos:
             mal.append(f"artículo sin origen: {n}")
     for v, u, lit in menciones(RX_ARTICULO.sub(" ", nuevo), lengua):
-        if (lit, lengua) in escritos and v is None:
+        if (lit, u, lengua) in escritos and (v is None or re.search(r"[^\W\d_]", lit)):
             continue
-        if v is None:
+        if re.search(r"[^\W\d_]", lit):       # con letras no se interpreta: o está escrito igual, con su unidad, o va con cifras
+            mal.append(f"número con letras que no está igual en la página ni en la cita: {lit}{' (' + u + ')' if u else ''}")
+        elif v is None:
             mal.append(f"número que no se sabe leer en este idioma: {lit}")
         elif isinstance(v, tuple):
             mal += [f"fecha sin origen: {lit}"] if (v, u) not in pares and not set(v) <= sueltos else []

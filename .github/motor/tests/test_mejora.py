@@ -79,8 +79,9 @@ class Comprobaciones(Paginas):
 
     def test_la_cifra_de_la_cita_vale_escrita_de_otra_forma(self):
         cita = ["BOE-A-2000-1#a5", "y la multa, de 1.500,00 euros"]
-        for texto in ("La multa es de 1.500&nbsp;€.", "La multa es de 1&nbsp;500&nbsp;€.", "La multa es de mil quinientos euros."):
-            self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[cita])[1], [])
+        for texto, falla in (("La multa es de 1.500&nbsp;€.", []), ("La multa es de 1&nbsp;500&nbsp;€.", []),
+                             ("La multa es de mil quinientos euros.", ["número con letras que no está igual en la página ni en la cita: mil quinientos (€)"])):
+            self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[cita])[1], falla)
 
     def test_las_cuentas_se_rehacen(self):
         self.assertEqual(m.cuenta("12450 * 19 / 100 = 2365.50")[1], "")
@@ -140,10 +141,12 @@ class Comprobaciones(Paginas):
         self.assertEqual([(v, u) for v, u, _ in m.menciones("le 1er janvier et le 31 mars", "fr")], [(1, "enero"), (31, "marzo")])
 
     def test_los_numeros_escritos_con_letras_tambien_necesitan_origen(self):
-        for texto, falla in (("El plazo es de setenta y siete días.", ["número sin origen: 77 día"]), ("El plazo es de un día.", ["número sin origen: 1 día"]),
-                             ("El plazo es de un solo día.", ["número sin origen: 1 día"]), ("El plazo es de cero días.", ["número sin origen: 0 día"]),
-                             ("El límite es de dos mil millones de euros.", ["número que no se sabe leer en este idioma: dos mil millones"]), ("Hay un par de días.", ["cantidad escrita que no está en la página ni en la cita: par"]),
-                             ("El plazo es de ciento veinte días.", ["número sin origen: 120 día"]), ("El plazo es de veinte días.", []),
+        letras = lambda x: [f"número con letras que no está igual en la página ni en la cita: {x}"]      # noqa: E731
+        for texto, falla in (("El plazo es de setenta y siete días.", letras("setenta y siete (día)")), ("El plazo es de un día.", letras("un (día)")),
+                             ("El plazo es de un solo día.", letras("un (día)")), ("El plazo es de cero días.", letras("cero (día)")),
+                             ("El límite es de dos mil millones de euros.", letras("dos mil millones (€)")), ("Hay un par de días.", ["cantidad escrita que no está en la página ni en la cita: par"]),
+                             ("El plazo es de ciento veinte días.", letras("ciento veinte (día)")), ("El plazo es de veinte días.", []), ("Veinte días es el plazo.", []), ("El plazo es de 20 días.", []),
+                             ("Son veinte euros.", letras("veinte (€)")), ("El plazo es de 77 días.", ["número sin origen: 77 día"]),
                              ("Se paga la mitad.", ["cantidad escrita que no está en la página ni en la cita: mitad"]), ("Lo firma un heredero.", [])):
             self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[CITA])[1], falla, texto)
         for idioma, texto, vale, unidad in (
@@ -164,15 +167,35 @@ class Comprobaciones(Paginas):
     def test_un_numero_con_dos_escalas_no_se_calcula_y_vale_solo_si_esta_escrito_igual(self):
         for idioma, texto in (("es", "dos mil millones de euros"), ("es", "un millón doscientos mil euros"), ("es", "dos billones tres mil millones de euros"), ("es", "2 mil millones de euros"),
                               ("es", "2 millones mil euros"), ("es", "2 millones quinientos mil euros"), ("es", "2 millones y 300.000 euros"), ("en", "2 million and 500 pounds"),
-                              ("de", "2 Milliarden 300 Millionen Euro"), ("fr", "2 milliards 300 millions"), ("ru", "два миллиона пятьсот тысяч евро")):
+                              ("de", "2 Milliarden 300 Millionen Euro"), ("fr", "2 milliards 300 millions"), ("ru", "два миллиона пятьсот тысяч евро"),
+                              ("en", "£325k"), ("en", "$1.5m"), ("en", "2 bn euros"), ("es", "1,5 M€"), ("es", "2 mill. de euros"), ("de", "2 Mio. Euro"), ("de", "300 Tsd. Euro"), ("fr", "300 k€"),
+                              ("ru", "50 тыс. евро"), ("ru", "2 млн евро")):
             self.assertIsNone(m.menciones(texto, idioma)[0][0], texto)
         con = lambda norma, cita, texto: m.valida({"tipo": "insertar", "n": self.n("Otro párrafo"), "html": f"<p>{texto}</p>", "fuentes": [["BOE-A-2000-2#a1", cita]], "cuentas": []},      # noqa: E731
                                                   m.trozos(PAGINA), self.tmp.name, PAGINA, {**NORMA, "BOE-A-2000-2#a1": norma}, {}, "prueba.html")[1]
         for norma, cita, texto in (("El límite será de 1.002.000 euros en todo caso.", "El límite será de 1.002.000 euros", "dos mil millones de euros"),
                                    ("El límite será de 2.000.000.000 euros en todo caso.", "El límite será de 2.000.000.000 euros", "2 millones mil euros"),
                                    ("El límite será de 2.000.000.003.000.000.000 euros en todo caso.", "El límite será de 2.000.000.003.000.000.000 euros", "dos billones tres mil millones de euros")):
-            self.assertIn("número que no se sabe leer en este idioma", con(norma, cita, f"El límite es de {texto}.")[0], texto)
-        self.assertEqual(con("El límite será de dos mil millones de euros en todo caso.", "El límite será de dos mil millones de euros", "El límite es de dos mil millones de euros."), [])
+            self.assertIn("número con letras que no está igual", con(norma, cita, f"El límite es de {texto}.")[0], texto)
+        igual = "El límite será de dos mil millones de euros"
+        self.assertEqual(con(igual + " en todo caso.", igual, "El límite es de dos mil millones de euros."), [])
+        for otra in ("días", "libras", "herederos"):       # la misma expresión con otra unidad no vale
+            self.assertIn("número con letras que no está igual", con(igual + " en todo caso.", igual, f"El límite es de dos mil millones de {otra}.")[0], otra)
+
+    def test_un_numero_con_letras_no_se_compone_ni_se_interpreta(self):
+        """Los tres huecos de la quinta revisión: la unidad de la expresión copiada, el enlace alemán y «y un euro» detrás de una escala."""
+        con = lambda pag, norma, cita, texto: m.valida({"tipo": "insertar", "n": 2, "html": f"<p>{texto}</p>", "fuentes": [["BOE-A-2000-2#a1", cita]], "cuentas": []},      # noqa: E731
+                                                       m.trozos(pag), self.tmp.name, pag, {**NORMA, "BOE-A-2000-2#a1": norma}, {}, "prueba.html")[1]
+        en = lambda idioma: PAGINA.replace('lang="es"', f'lang="{idioma}"')      # noqa: E731
+        dos = "El límite será de 2.000.000 euros en todo caso"
+        suelto = "Se suman 2.000.000.000 euros del primero y 3.000.000 euros del segundo"
+        for idioma, cita, texto in (("de", suelto, "Die Grenze liegt bei zwei Milliarden und drei Millionen Euro."), ("de", suelto, "Die Grenze liegt bei 2 Milliarden und 3 Millionen Euro."),
+                                    ("es", dos, "El límite es de 2 millones y un euro."), ("fr", dos, "La limite est de 2 millions et un euro."), ("en", dos, "The limit is 2 million and one euros."),
+                                    ("ru", dos, "Предел составляет 2 миллиона и один евро."), ("es", dos, "El límite es de dos millones de euros."), ("es", dos, "El límite es de 2 millones de euros."),
+                                    ("en", "El límite será de 325 libras en todo caso", "The limit is £325k."), ("de", "El límite será de 2 euros en todo caso", "Die Grenze liegt bei 2 Mio. Euro.")):
+            self.assertEqual(m.idioma_de(en(idioma)), idioma)
+            self.assertTrue([x for x in con(en(idioma), cita + ".", cita, texto) if x.startswith("número con letras que no está igual")], (texto, con(en(idioma), cita + ".", cita, texto)))
+        self.assertEqual(con(PAGINA, dos + ".", dos, "El límite es de 2.000.000&nbsp;€."), [])
 
     def test_lo_que_no_es_un_numero_no_se_cuenta(self):
         for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier")):
