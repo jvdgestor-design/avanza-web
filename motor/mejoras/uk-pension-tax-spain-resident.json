@@ -1,0 +1,162 @@
+{
+ "pagina": "uk-pension-tax-spain-resident.html",
+ "fecha": "2026-12-24",
+ "huella": "0f69a6bc9b67b8edeec4b8be437893d72b133bf8867ef5b79089aaffb4bd28e7",
+ "cambios": [
+  {
+   "tipo": "sustituir",
+   "n": 3,
+   "html": "<strong>If you are tax resident in Spain under the Spain–UK tax treaty, your UK State Pension and pensions from private employers are taxed only in Spain. A pension for UK government service is, as a rule, taxed only in the UK, unless you are also a Spanish national.</strong> Under the rules in force on 5 November 2026, you must file a Spanish return, among other cases, when your annual gross employment income, including a pension treated as employment income, exceeds 15,876&nbsp;€ and the payer is not required to withhold Spanish income tax. The limit is 22,000&nbsp;€ if your main payer is Spanish and withholds, and your other payers add up to no more than 1,500&nbsp;€ a year. Grupo Avanza Consultores in Paterna (Valencia) checks your pension type and residence, prepares your Spanish tax return when required and helps request the AEAT certificate and HMRC relief form.",
+   "pregunta": "",
+   "por_que": "El primer párrafo no decía cuándo hay que declarar, que es una de las búsquedas principales.",
+   "fuentes": [
+    [
+     "BOE-A-2014-5171#ar-16",
+     "las pensiones y remuneraciones análogas pagadas a una persona física residente de un Estado contratante sólo pueden someterse a imposición en ese Estado"
+    ],
+    [
+     "BOE-A-2014-5171#ar-17",
+     "dichas pensiones y remuneraciones similares pueden someterse exclusivamente a imposición en el otro Estado contratante si la persona física es residente y nacional de ese Estado"
+    ],
+    [
+     "BOE-A-2006-20764#a96",
+     "El límite a que se refiere la letra a) del apartado 2 anterior será de 15.876 euros para los contribuyentes que perciban rendimientos íntegros del trabajo en los siguientes supuestos"
+    ],
+    [
+     "BOE-A-2006-20764#a96",
+     "Cuando el pagador de los rendimientos del trabajo no esté obligado a retener de acuerdo con lo previsto reglamentariamente"
+    ],
+    [
+     "uk-pension-tax-spain-resident.html",
+     "a return is required if your annual gross employment income, including a pension treated as employment income, exceeds 15,876 euros and the payer is not required to withhold Spanish income tax"
+    ]
+   ],
+   "cuentas": [],
+   "arreglado": "La frase nueva da como regla general que hay que declarar si los ingresos brutos del trabajo superan 15.876 € y el pagador no retiene. El art. 96.3.a.1.º de la Ley y el art. 61.3.A.1.º del Reglamento fijan 22.000 € cuando el segundo y los demás pagadores no pasan de 1.500 € al año, y la propia página lo dice más abajo (apartado «How it is declared in Spain» y la pregunta «Do I have to file…»). Sin esa excepción y sin el ejercicio fiscal, el arranque contradice el resto de la página: con una pensión española con retención y una pequeña pensión británica sin retención, el arranque obliga a declarar y el cuerpo no.",
+   "ancla": [
+    "<p class=\"lead\"><strong>If you are tax resident in Spain, under both Spanish rules and the Spain–UK tax treaty, your UK State Pension is taxed only in Spain. A pension for UK government service is, as a rule, taxed only in the UK, unless you are also a Spanish national.</strong> Grupo Avanza Consultores in Paterna (Valencia) checks your pension type and residence, prepares your Spanish tax return when required and helps request the AEAT certificate and HMRC relief form.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "insertar",
+   "n": 4,
+   "html": "<h2>Which country taxes each UK pension</h2><table class=\"tabla-plazos\"><caption>UK pensions of a person resident in Spain for treaty purposes</caption><thead><tr><th>Your pension</th><th>Where it is taxed</th></tr></thead><tbody><tr><td>UK State Pension</td><td>Only in Spain (article 17)</td></tr><tr><td>Workplace or private pension from a private employer or provider</td><td>Only in Spain (article 17)</td></tr><tr><td>Annuity bought from an insurer</td><td>Spain; HMRC lists it on form DT-Individual Spain</td></tr><tr><td>Pension for service to the UK State, its political subdivisions or local authorities, and you are not a Spanish national</td><td>Only in the UK (article 18.2.a); Spain may take it into account for the tax on your other income (article 22.1.b)</td></tr><tr><td>The same pension, and you are also a Spanish national</td><td>Only in Spain (article 18.2.b)</td></tr><tr><td>Pension for services in a business carried on by the UK State or a local authority</td><td>Only in Spain, as a private pension (article 18.3)</td></tr></tbody></table>",
+   "pregunta": "",
+   "por_que": "Falta la tabla por tipo de pensión que el lector busca.",
+   "fuentes": [
+    [
+     "BOE-A-2014-5171#ar-16",
+     "las pensiones y remuneraciones análogas pagadas a una persona física residente de un Estado contratante sólo pueden someterse a imposición en ese Estado"
+    ],
+    [
+     "uk-pension-tax-spain-resident.html",
+     "The UK itself lists the State Pension, occupational pensions and purchased annuities on the form a Spanish resident uses to ask for UK tax not to be deducted."
+    ],
+    [
+     "BOE-A-2014-5171#ar-17",
+     "las pensiones y otras remuneraciones similares pagadas por un Estado contratante o por una de sus subdivisiones políticas o entidades locales, bien directamente o con cargo a fondos constituidos"
+    ],
+    [
+     "BOE-A-2014-5171#ar-21",
+     "España podrá, no obstante, tomar en consideración las rentas o el patrimonio exentos para calcular el impuesto sobre el resto de las rentas o del patrimonio de ese residente"
+    ],
+    [
+     "BOE-A-2014-5171#ar-17",
+     "dichas pensiones y remuneraciones similares pueden someterse exclusivamente a imposición en el otro Estado contratante si la persona física es residente y nacional de ese Estado"
+    ],
+    [
+     "BOE-A-2014-5171#ar-17",
+     "Lo dispuesto en los artículos 14, 15, 16 y 17 se aplica a los sueldos, salarios, pensiones y otras remuneraciones similares, pagados por razón de servicios prestados en el marco de una actividad económica realizada por un Estado contratante"
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p class=\"lead\">Need help with your Spanish return for a UK pension? See our <a href=\"foreign-pension-tax-return-service-spain.html\">foreign pension tax return service</a> or <a href=\"en-contact.html?pagina=uk-pension-tax-spain-resident.html\">request a quote</a>. Tell us which pensions you receive, where you live and the tax year concerned. We work online across Spain, agree the work and fee before starting and reply in written English.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "quitar",
+   "n": 6,
+   "html": "",
+   "pregunta": "",
+   "por_que": "Repite la regla de las pensiones públicas, que ya está en su apartado y en la tabla.",
+   "fuentes": [],
+   "cuentas": [],
+   "ancla": [
+    "<p>Receiving both a State Pension and a pension for UK government service means examining each payment separately. For a Spanish treaty resident, the former follows article 17; the latter may remain taxable in the UK under article 18.2. Spanish nationality changes that second rule, while pensions for services connected with a government business have the exception in article 18.3.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "quitar",
+   "n": 7,
+   "html": "",
+   "pregunta": "",
+   "por_que": "El enlace al convenio ya figura en «Official sources».",
+   "fuentes": [],
+   "cuentas": [],
+   "ancla": [
+    "<p><a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2014-5171\">Treaty in the BOE, articles 17, 18.2–3</a>. Read on 5 December 2026.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "quitar",
+   "n": 57,
+   "html": "",
+   "pregunta": "",
+   "por_que": "Repite el mismo enlace del trozo 30.",
+   "fuentes": [],
+   "cuentas": [],
+   "ancla": [
+    "<p><a href=\"foreign-pension-tax-return-service-spain.html\" style=\"color:inherit;text-decoration:underline\">See how we can help with your Spanish tax return for a UK pension</a>.</p>",
+    0
+   ]
+  }
+ ],
+ "pendientes": [],
+ "fuera": [
+  {
+   "cambio": {
+    "tipo": "insertar",
+    "n": 15,
+    "html": "<h3>Example</h3><p>You live in Spain and your only income is a UK State Pension of 1,400&nbsp;€ a month, 16,800&nbsp;€ a year. The foreign payer does not withhold Spanish tax, so your threshold is 15,876&nbsp;€, not 22,000&nbsp;€, and you must file. With 1,200&nbsp;€ a month, 14,400&nbsp;€ a year, and no other income, this threshold does not require a return. These are state rules: the Basque Country and Navarre have their own tax authorities.</p>",
+    "por_que": "Un ejemplo con números redondos aclara cuándo una pensión británica obliga a declarar.",
+    "fuentes": [
+     [
+      "BOE-A-2006-20764#a17",
+      "Las pensiones y haberes pasivos percibidos de los regímenes públicos de la Seguridad Social y clases pasivas y demás prestaciones públicas por situaciones de incapacidad, jubilación"
+     ],
+     [
+      "BOE-A-2006-20764#a96",
+      "Cuando el pagador de los rendimientos del trabajo no esté obligado a retener de acuerdo con lo previsto reglamentariamente"
+     ],
+     [
+      "BOE-A-2006-20764#a96",
+      "El límite a que se refiere la letra a) del apartado 2 anterior será de 15.876 euros para los contribuyentes que perciban rendimientos íntegros del trabajo en los siguientes supuestos"
+     ],
+     [
+      "uk-pension-tax-spain-resident.html",
+      "the threshold is 22,000 euros, even though the foreign payer does not withhold"
+     ]
+    ],
+    "cuentas": [
+     "12 * 1400 = 16800",
+     "12 * 1200 = 14400"
+    ]
+   },
+   "motivos": [
+    "número con letras que no está igual en la página ni en la cita: a (mes)"
+   ]
+  }
+ ],
+ "faltan": [
+  "Tratamiento en España de la cantidad a tanto alzado del 25% (tax-free lump sum) de una pensión británica cobrada por un residente en España: artículos aplicables del convenio y de la Ley del IRPF, para contestar «25% lump sum uk pension spain».",
+  "Norma o guía de HMRC sobre el código NT y su relación con el formulario DT-Individual Spain, para contestar «nt tax code spain hmrc form».",
+  "Umbrales de obligación de declarar en la normativa foral del País Vasco y de Navarra, para residentes en esos territorios."
+ ],
+ "titulo": "",
+ "general": ""
+}

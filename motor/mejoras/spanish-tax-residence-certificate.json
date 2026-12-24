@@ -1,0 +1,276 @@
+{
+ "pagina": "spanish-tax-residence-certificate.html",
+ "fecha": "2026-12-24",
+ "huella": "51e400c30b1bda2d521c70e1c75ec11f9c7afe9eeef7c88efdc5ac6c57d0a42f",
+ "cambios": [
+  {
+   "tipo": "insertar",
+   "n": 9,
+   "html": "<h2>Which certificate to ask for</h2><p>Look at the letter or email asking for it: the country, the year and whether it mentions a tax treaty.</p><table class=\"tabla-plazos\"><caption>Which Spanish tax residence certificate to ask for</caption><thead><tr><th>Who is asking, and why</th><th>Certificate that works</th></tr></thead><tbody><tr><td>Another country's tax authority, or a payer there (pension, dividends, interest, royalties), to withhold less, stop withholding or refund tax</td><td>Treaty certificate</td></tr><tr><td>HMRC, the UK tax authority, to stop tax on a UK pension or refund it</td><td>Treaty certificate, with form DT-Individual Spain. HMRC does not accept the general one</td></tr><tr><td>A bank abroad, to know where you are taxed</td><td>General certificate, unless it asks for the treaty one</td></tr><tr><td>Someone in a country with no tax treaty with Spain</td><td>General certificate</td></tr><tr><td>The buyer of your property in Spain, who must withhold 3% of the price if the seller is not resident</td><td>The certificate with the note <em>«Está sujeto al Impuesto sobre la Renta de las Personas Físicas»</em> (subject to Spanish personal income tax)</td></tr><tr><td>A foreign form, such as France's 5000-ES or Portugal's 21RFI</td><td>The Spanish certificate, as a separate document attached to the form</td></tr><tr><td>A Spanish public authority, for a procedure</td><td>As a rule, none: it must request it from the AEAT itself</td></tr></tbody></table>",
+   "pregunta": "",
+   "por_que": "Lo que se espera de la página: una tabla con qué certificado sirve para cada caso, incluido el formulario de HMRC que busca la gente.",
+   "fuentes": [
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "En la carta o el correo donde te lo piden, mira el país, el año y si pone «convenio» o «tax treaty»."
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "La Hacienda de otro país, o quien te paga desde allí una pensión, dividendos, intereses o derechos de autor"
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "Para retenerte menos, dejar de retenerte o devolverte lo retenido"
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "El de convenio, con el formulario DT-Individual Spain. El general no lo admiten"
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "El general, salvo que te pida el de convenio"
+    ],
+    [
+     "BOE-A-2010-19707#da-2",
+     "El anexo IV, «Certificado de residencia fiscal en España» se expedirá para acreditar, en general, la residencia en territorio español."
+    ],
+    [
+     "BOE-A-2004-14532#a14",
+     "En los supuestos de transmisiones de bienes inmuebles situados en territorio español por contribuyentes del Impuesto sobre la Renta de no Residentes que actúen sin mediación de establecimiento permanente, el adquirente estará obligado a retener e ingresar el 3 por ciento"
+    ],
+    [
+     "BOE-A-2004-14532#a14",
+     "Cuando el transmitente acredite su sujeción al Impuesto sobre la Renta de las Personas Físicas o al Impuesto sobre Sociedades mediante certificación expedida por el órgano competente de la Administración tributaria."
+    ],
+    [
+     "BOE-A-2010-19707#da-2",
+     "se podrá solicitar que, en el espacio para datos adicionales, se incluyan las expresiones: «Está sujeto al Impuesto sobre la Renta de las Personas Físicas»"
+    ],
+    [
+     "spanish-tax-residence-certificate.html",
+     "The Spanish Tax Agency provides for the certification to be given in a separate document, its official residence certificate"
+    ],
+    [
+     "BOE-A-2007-15984#a71",
+     "la Administración pública que lo requiera deberá solicitarlo directamente y hará constar la ley que habilita a efectuar dicha solicitud o que cuenta con el previo consentimiento del obligado tributario."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>The Spanish Tax Agency issues it on its website with a Secure Verification Code, so the foreign authority can check it, and in the format approved by Order EHA/3316/2010, according to its own website.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "insertar",
+   "n": 15,
+   "html": "<h2>How long it is valid and for which year</h2><p>First, the year: tax residence is decided by calendar year, so you can be resident in Spain in 2026 without having been resident in 2025. Then, its age. Unless the specific rules for a certificate say otherwise, tax certificates are valid for 12 months from issue where they relate to periodic obligations, as long as the circumstances behind their content do not change, and for 3 months where they relate to non-periodic obligations (article 75.2, Royal Decree 1065/2007). Personal income tax is annual, so 12 months is the usual reference. The person receiving it decides, and some countries want a more recent one: to stop the withholding on a Norwegian pension, Norway asks for one no more than 6 months old.</p>",
+   "pregunta": "",
+   "por_que": "La gente pregunta cuánto vale el certificado y la página no lo decía.",
+   "fuentes": [
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "la residencia fiscal se decide por años naturales, y se puede ser residente en España en 2026 sin haberlo sido en 2025."
+    ],
+    [
+     "BOE-A-2007-15984#a75",
+     "los certificados tributarios tendrán validez durante 12 meses a partir de la fecha de su expedición mientras no se produzcan modificaciones de las circunstancias determinantes de su contenido"
+    ],
+    [
+     "BOE-A-2007-15984#a75",
+     "cuando se refiera a obligaciones periódicas, o durante tres meses, cuando se refiera a obligaciones no periódicas."
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "El IRPF es un impuesto anual, así que lo normal es contar con doce."
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "Un certificado original, de no más de seis meses, que diga que eres residente según el convenio con Noruega"
+    ]
+   ],
+   "cuentas": [],
+   "arreglado": "La frase «Norway asks for one no more than 6 months old» generaliza. La página de apoyo recoge ese plazo solo para la pensión noruega (retención del 15 %). Ni el artículo 75.2 ni la cita lo dicen para cualquier certificado de residencia que pida Noruega. Hay que limitar el ámbito a la pensión.",
+   "ancla": [
+    "<p>When possible, the certificate is issued immediately. Otherwise, the specific maximum deadline is the ten working days following the application: the Spanish Tax Agency must issue the certificate or communicate a refusal or an incident preventing electronic issue (additional provision two, paragraphs 10 and 11, of Order EHA/3316/2010). Failure to issue it in time does not mean it is deemed granted (article 73.1 of the Regulations).</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "sustituir",
+   "n": 40,
+   "html": "Can someone else apply for my certificate?",
+   "pregunta": "",
+   "por_que": "Recoge la pregunta tal como la hace la gente.",
+   "fuentes": [
+    [
+     "spanish-tax-residence-certificate.html",
+     "Yes, if you authorise us to represent you before the Spanish Tax Agency; the request provides for acting on behalf of third parties"
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<summary>Can you request it for me?</summary>",
+    0
+   ]
+  },
+  {
+   "tipo": "sustituir",
+   "n": 41,
+   "html": "Yes, a representative can, but the representation must be proved (article 71.2, Royal Decree 1065/2007). We request it as social collaborators of the AEAT, with your prior authorisation (General Tax Act, article 92.3.h): we email you the authorisation, you sign it and send it back. You do not need to come in or have a digital certificate. We first check what is on record about your residence.",
+   "pregunta": "",
+   "por_que": "La respuesta no citaba la norma ni explicaba cómo se autoriza.",
+   "fuentes": [
+    [
+     "BOE-A-2007-15984#a71",
+     "Cuando el certificado se solicite mediante representante se deberá acreditar dicha representación."
+    ],
+    [
+     "BOE-A-2003-23186#a92",
+     "Solicitud y obtención de certificados tributarios, previa autorización de los obligados tributarios."
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "Te enviamos el documento de autorización, lo firmas y nos lo devuelves por correo electrónico."
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "No tienes que venir ni tener certificado digital: lo solicitamos nosotros, como colaboradores sociales de la Agencia Tributaria"
+    ],
+    [
+     "spanish-tax-residence-certificate.html",
+     "We first check what is on record about your residence."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>Yes, if you authorise us to represent you before the Spanish Tax Agency; the request provides for acting on behalf of third parties (Spanish Tax Agency website). We first check what is on record about your residence.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "pregunta",
+   "n": 0,
+   "html": "HMRC, the UK tax authority, asks for the treaty residence certificate together with form DT-Individual Spain, to stop withholding tax on your pension or refund what was withheld. It does not accept the general certificate. Whether relief is available depends on the type of pension and the applicable treaty: see our <a href=\"uk-pension-tax-spain-resident.html\">UK pension guide</a>.",
+   "pregunta": "Which certificate does HMRC need for my UK pension?",
+   "por_que": "Búsqueda frecuente («certificate of tax residence for UK HMRC form») sin respuesta en la página.",
+   "fuentes": [
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "Reino Unido: que dejen de retener en tu pensión o te devuelvan lo retenido"
+    ],
+    [
+     "certificado-residencia-fiscal-espana.html",
+     "El de convenio, con el formulario DT-Individual Spain. El general no lo admiten"
+    ],
+    [
+     "spanish-tax-residence-certificate.html",
+     "Whether relief is available depends on the type of pension and the applicable treaty"
+    ]
+   ],
+   "cuentas": [],
+   "ancla": null
+  }
+ ],
+ "pendientes": [],
+ "fuera": [
+  {
+   "cambio": {
+    "tipo": "sustituir",
+    "n": 2,
+    "html": "The Spanish Tax Agency (AEAT) issues the certificate that proves you are tax resident in Spain for a given year. You use it with a foreign tax authority or with a payer abroad. There are two: the <strong>treaty certificate</strong>, so that the other country applies its double taxation treaty with Spain, and the <strong>general certificate</strong> for everything else. Both are issued in Spanish and English. When possible, the certificate is issued immediately; otherwise the AEAT has a maximum of 10 working days to issue it or refuse it. The Basque Country and Navarre have their own tax authorities, with their own rules and deadlines. Grupo Avanza Consultores can request it for you, prepare a foreign payer's form or review an AEAT refusal, with written support in English and a fee agreed before we start.",
+    "por_que": "El primer párrafo no decía que hay dos certificados ni el plazo, y faltaba el aviso del País Vasco y Navarra.",
+    "fuentes": [
+     [
+      "BOE-A-2010-19707#da-2",
+      "Estos certificados se utilizarán cuando se deba acreditar la residencia fiscal en España ante Administraciones Tributarias de otros países o territorios o ante pagadores u otros operadores económicos en el exterior."
+     ],
+     [
+      "BOE-A-2010-19707#da-2",
+      "El anexo IV, «Certificado de residencia fiscal en España» se expedirá para acreditar, en general, la residencia en territorio español."
+     ],
+     [
+      "BOE-A-2010-19707#da-2",
+      "se emitirá para acreditar la condición de residente en España a los efectos de las disposiciones de un Convenio para evitar la doble imposición suscrito por España."
+     ],
+     [
+      "spanish-tax-residence-certificate.html",
+      "The AEAT states that both its ordinary Spanish tax residence certificate and its treaty residence certificate are issued in Spanish and English."
+     ],
+     [
+      "spanish-tax-residence-certificate.html",
+      "When possible, the certificate is issued immediately."
+     ],
+     [
+      "BOE-A-2010-19707#da-2",
+      "en el plazo máximo de los diez días hábiles siguientes a la solicitud, expedirá el certificado o, en su caso, una comunicación de que no procede acceder a la solicitud."
+     ],
+     [
+      "certificado-residencia-fiscal-espana.html",
+      "En el País Vasco y en Navarra rigen las normas y los plazos de su Hacienda foral."
+     ]
+    ],
+    "cuentas": []
+   },
+   "motivos": [
+    "cantidad escrita que no está en la página ni en la cita: double"
+   ]
+  },
+  {
+   "cambio": {
+    "tipo": "sustituir",
+    "n": 14,
+    "html": "The AEAT refuses the certificate if, on what it has on record at the date of the application, the residence requirements are not met. If you receive a negative certificate, it must state which requirement is not met (article 72.1.b, Royal Decree 1065/2007). There is no appeal against a certificate. Within 10 days of receiving it, you can ask in writing for it to be changed, with evidence. The AEAT then issues a new one within 10 days or tells you its reasons for not doing so (articles 73.4 and 75.1). If that period has passed, a new application is made with the missing documents. Tax residence depends on article 9 of the Personal Income Tax Act (IRPF, <em>Impuesto sobre la Renta de las Personas Físicas</em>): more than 183 days in Spain in the calendar year, or the main base of your activities or economic interests being in Spain. We review the reason for the refusal and your circumstances against those criteria and, with your authorisation, deal with the Agency for you.",
+    "por_que": "«Reopened» era vago: faltaban el plazo de 10 días para pedir la corrección, la falta de recurso y los criterios concretos de residencia.",
+    "fuentes": [
+     [
+      "BOE-A-2007-15984#a72",
+      "Cuando las certificaciones sean negativas deberán indicarse las circunstancias, obligaciones o requisitos que no consten cumplidos."
+     ],
+     [
+      "BOE-A-2007-15984#a75",
+      "Los certificados tributarios tendrán carácter informativo y no se podrá interponer recurso alguno contra ellos"
+     ],
+     [
+      "BOE-A-2007-15984#a73",
+      "el obligado tributario podrá manifestar su disconformidad con cualquiera de los datos que formen parte de su contenido en el plazo de 10 días, contados a partir del día siguiente al de su recepción"
+     ],
+     [
+      "BOE-A-2007-15984#a73",
+      "Si el órgano que emitió el certificado estimara incorrecto el certificado expedido, procederá a la emisión de uno nuevo en el plazo de 10 días."
+     ],
+     [
+      "BOE-A-2007-15984#a73",
+      "Si no considerase procedente expedir un nuevo certificado lo comunicará al obligado tributario con expresión de los motivos en que se fundamenta."
+     ],
+     [
+      "certificado-residencia-fiscal-espana.html",
+      "Si ese plazo ya pasó, se presenta una nueva solicitud con la documentación que faltaba."
+     ],
+     [
+      "BOE-A-2006-20764#a9",
+      "Que permanezca más de 183 días, durante el año natural, en territorio español."
+     ],
+     [
+      "BOE-A-2006-20764#a9",
+      "Que radique en España el núcleo principal o la base de sus actividades o intereses económicos, de forma directa o indirecta."
+     ],
+     [
+      "spanish-tax-residence-certificate.html",
+      "We review the reason for the refusal and your circumstances against those criteria and, with your authorisation, deal with the Agency for you."
+     ]
+    ],
+    "cuentas": []
+   },
+   "motivos": [
+    "número sin origen: 75.1"
+   ]
+  }
+ ],
+ "faltan": [
+  "Página del procedimiento G305 de la AEAT, para sostener con cita literal que el certificado se expide al momento cuando es posible y que sale en español e inglés.",
+  "Página oficial de HMRC sobre el formulario DT-Individual Spain, para citar directamente lo que pide el Reino Unido en lugar de la página de apoyo."
+ ],
+ "titulo": "Spanish tax residence certificate: which one you need",
+ "general": ""
+}
