@@ -28,6 +28,19 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-SIN-INDEXAR · 86 de 288 URL del sitemap sin indexar en Google: de-schweizer-rente-spanien-ahv.html, de-oesterreichische-pension-spanien.html, fr-pension-belge-espagne.html, fr-rente-suisse-espagne-avs.html, fr-service-creation-sl-espagne.html … · Search Console · 2026-12-24 (sigue desde 2026-11-05)
 - YANDEX-ENVIO · 97 URL en la cola de recrawl; quedan 178 pendientes · Yandex Webmaster · 2026-12-24
 - RESUELTO · ya no aparece (MOTOR): la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · boe · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «(selbständig) angemeldet Jedem Betrag Gilt für 2025, für 2026 und, nach den bis zum 23. Dezember 2026 veröffentlichten Vorschriften, für 2027, wenn die deutsche Zahlstelle keine spa» · de-deutsche-rente-wohnsitz-spanien.html · 2026-12-24
+- CADUCADO · VENCIDO (21/04/2026): «с доначислением, платите штраф в срок и ничего не обжалуете Проценты за просрочку Нет С 21 апреля 2026 года Надбавка составляет 1 % плюс ещё 1 % за каждый полный месяц опоздания, зде» · ru-smenit-buhgaltera-ispaniya.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «With what had been published by 23 December 2026, the 2027 limits are the same.» · uk-pension-tax-spain-resident.html · 2026-12-24
+- CADUCADO · VENCIDO (04/12/2026): «£1,000 was €1,146 at the end of 2025 and €1,198.85 on 4 December 2026 .» · uk-pension-tax-spain-resident.html · 2026-12-24
+- NORMA · BOE-A-1964-1: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2003-2098: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2019-15166: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2022-3715: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2025-1136: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2026-16557: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2026-27040: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
+- NORMA · BOE-A-2026-3712: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
 
 ## 2026-12-23
 

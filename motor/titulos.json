@@ -180,9 +180,9 @@
   "titulo": "Asesoría fiscal y gestoría para l'Eliana | Grupo Avanza"
  },
  "asesoria-y-gestoria-en-paterna.html": {
-  "desde": "2026-12-04",
-  "huella": "dfd80e77bdb6",
-  "titulo": "Asesoría fiscal, contable y laboral en Paterna | Grupo Avanza"
+  "desde": "2026-12-24",
+  "huella": "2f826e995bf9",
+  "titulo": "Asesoría y gestoría en Paterna, fiscal y laboral | Avanza"
  },
  "asesoria-y-gestoria-en-valencia.html": {
   "desde": "2026-10-30",
@@ -240,9 +240,9 @@
   "titulo": "Calendario fiscal 2027 para autónomos y pymes, mes a mes"
  },
  "cambiar-de-asesoria.html": {
-  "desde": "2026-12-09",
-  "huella": "5871cab323c1",
-  "titulo": "Cambiar de asesoría o gestoría siendo autónomo | Grupo Avanza"
+  "desde": "2026-12-24",
+  "huella": "9d7484d33194",
+  "titulo": "Cambiar de gestoría o asesoría: cuándo y qué pedir | Avanza"
  },
  "capitalizar-el-paro-pago-unico.html": {
   "desde": "2026-10-30",
@@ -258,6 +258,11 @@
   "desde": "2026-12-24",
   "huella": "8328fb595345",
   "titulo": "Certificado de residencia fiscal en España: cuál pedir"
+ },
+ "change-accountant-gestoria-spain.html": {
+  "desde": "2026-12-24",
+  "huella": "020ccc3058e3",
+  "titulo": "Change your accountant or gestoría in Spain | Grupo Avanza"
  },
  "comprar-inmueble-a-no-residente-modelo-211.html": {
   "desde": "2026-11-04",
@@ -340,9 +345,9 @@
   "titulo": "Datenschutzerklärung"
  },
  "de-deutsche-rente-wohnsitz-spanien.html": {
-  "desde": "2026-10-30",
-  "huella": "e0a40151334b",
-  "titulo": "Deutsche Rente bei Wohnsitz in Spanien"
+  "desde": "2026-12-24",
+  "huella": "50a3abc9d83e",
+  "titulo": "Steuer auf deutsche Rente in Spanien: 1.376 € bei 18.000 €"
  },
  "de-erbschaft-schenkung-steuer-regionen-spanien.html": {
   "desde": "2026-12-01",
@@ -355,9 +360,9 @@
   "titulo": "Erbschaft in Spanien – Steuern in Valencia und Alicante"
  },
  "de-erbschaft-spanien-erben-wohnsitz-spanien.html": {
-  "desde": "2026-11-18",
-  "huella": "e81d9f8d7785",
-  "titulo": "Erbschaftsteuer Spanien bei Wohnsitz in Spanien | Avanza"
+  "desde": "2026-12-24",
+  "huella": "cce67756d8eb",
+  "titulo": "Erbschaftsteuer Spanien für Residenten: Erbe aus Deutschland"
  },
  "de-erbschaftsteuer-service-spanien.html": {
   "desde": "2026-12-23",
@@ -378,6 +383,11 @@
   "desde": "2026-12-24",
   "huella": "1847935333a9",
   "titulo": "Schenkungsteuer Spanien: Geldschenkung aus Deutschland"
+ },
+ "de-gestor-buchhaltung-wechseln-spanien.html": {
+  "desde": "2026-12-24",
+  "huella": "d9aacc271980",
+  "titulo": "Gestor oder Buchhaltung in Spanien wechseln | Grupo Avanza"
  },
  "de-haushaltshilfe-anmelden-spanien.html": {
   "desde": "2026-12-23",
@@ -450,9 +460,9 @@
   "titulo": "Modelo 720 Spanien 2027: Konto, Depot, Haus, Betriebsrente"
  },
  "de-modelo-721-krypto-ausland.html": {
-  "desde": "2026-12-12",
-  "huella": "5c75d8317a29",
-  "titulo": "Modelo 721 für 2026: Krypto im Ausland und Frist"
+  "desde": "2026-12-24",
+  "huella": "1bd996967d35",
+  "titulo": "Modelo 721 Spanien 2027: Krypto bei Bitpanda und Binance"
  },
  "de-oesterreichische-pension-spanien.html": {
   "desde": "2026-12-23",
@@ -685,9 +695,9 @@
   "titulo": "Modelo 720 Spain 2027: ISAs, pensions and joint accounts"
  },
  "form-721-spain-crypto-abroad.html": {
-  "desde": "2026-12-12",
-  "huella": "4b07edd97d14",
-  "titulo": "Form 721 Spain 2026: crypto abroad and deadline"
+  "desde": "2026-12-24",
+  "huella": "fe331a1b17f0",
+  "titulo": "Modelo 721 Spain 2027: crypto on Coinbase, Kraken or Binance"
  },
  "fr-acheter-bien-immobilier-espagne.html": {
   "desde": "2026-10-30",
@@ -703,6 +713,11 @@
   "desde": "2026-10-30",
   "huella": "7cb91029c378",
   "titulo": "Certificat de résidence fiscale en Espagne"
+ },
+ "fr-changer-comptable-espagne-sl-autonomo.html": {
+  "desde": "2026-12-24",
+  "huella": "7ff2052d9752",
+  "titulo": "Changer de comptable en Espagne, SL ou autónomo | Avanza"
  },
  "fr-comptabilite-fiscalite-entreprise-espagne.html": {
   "desde": "2026-11-13",
@@ -795,9 +810,9 @@
   "titulo": "Modelo 720 Espagne 2027 : livret A, PEA, assurance-vie, SCI"
  },
  "fr-modele-721-cryptomonnaies-etranger.html": {
-  "desde": "2026-12-11",
-  "huella": "8c1e9831cf8d",
-  "titulo": "Modelo 721 pour 2026 : cryptomonnaies à l’étranger et délai"
+  "desde": "2026-12-24",
+  "huella": "03e657308375",
+  "titulo": "Modelo 721 Espagne 2027 : Binance, Coinbase, Kraken, Ledger"
  },
  "fr-pension-belge-espagne.html": {
   "desde": "2026-12-23",
@@ -855,9 +870,9 @@
   "titulo": "Retraite britannique et résidence en Espagne"
  },
  "fr-retraite-francaise-espagne.html": {
-  "desde": "2026-10-30",
-  "huella": "dd2791912b62",
-  "titulo": "Retraite française et résidence en Espagne"
+  "desde": "2026-12-24",
+  "huella": "afd251b5f3dc",
+  "titulo": "Retraite française en Espagne : convention et impôt à payer"
  },
  "fr-retraite-italienne-espagne.html": {
   "desde": "2026-10-30",
@@ -940,9 +955,9 @@
   "titulo": "Succession en Espagne : héritier non-résident"
  },
  "fr-succession-heritier-resident-espagne.html": {
-  "desde": "2026-11-18",
-  "huella": "8f0a55204c93",
-  "titulo": "Succession en Espagne : héritier résident | Grupo Avanza"
+  "desde": "2026-12-24",
+  "huella": "317689864bfb",
+  "titulo": "Droits de succession France-Espagne si vous vivez en Espagne"
  },
  "fr-teletravail-espagne-employeur-etranger.html": {
   "desde": "2026-11-05",
@@ -1000,9 +1015,9 @@
   "titulo": "Herencia de no residentes: Valencia y España | Grupo Avanza"
  },
  "herencia-en-espana-heredero-residente.html": {
-  "desde": "2026-11-18",
-  "huella": "3d6e9194cffd",
-  "titulo": "Herencia en Valencia y España: heredero residente | Avanza"
+  "desde": "2026-12-24",
+  "huella": "35c2fcd3da34",
+  "titulo": "Herencia en el extranjero: qué se paga si vives en España"
  },
  "herencia-en-valencia-viviendo-en-el-extranjero.html": {
   "desde": "2026-12-23",
@@ -1140,9 +1155,9 @@
   "titulo": "Modelo 720 filing service in Spain, in English | Avanza"
  },
  "modelo-721-criptomonedas-extranjero.html": {
-  "desde": "2026-12-11",
-  "huella": "30479ba2530a",
-  "titulo": "Modelo 721 de 2026: criptomonedas en el extranjero y plazo"
+  "desde": "2026-12-24",
+  "huella": "b2df52f6a5a2",
+  "titulo": "Modelo 721 en 2027: criptomonedas, Binance, Kraken y Ledger"
  },
  "nacionalidad-espanola-por-residencia.html": {
   "desde": "2026-10-30",
@@ -1160,9 +1175,9 @@
   "titulo": "NIE, TIE and EU registration: your taxes | Grupo Avanza"
  },
  "nominas-y-gestion-laboral.html": {
-  "desde": "2026-11-26",
-  "huella": "83e4631c71c5",
-  "titulo": "Gestión laboral y nóminas para pymes en Paterna | Avanza"
+  "desde": "2026-12-24",
+  "huella": "377a991c7340",
+  "titulo": "Asesoría laboral en Paterna: nóminas y contratos | Avanza"
  },
  "norwegian-pension-tax-spain-resident.html": {
   "desde": "2026-12-23",
@@ -1375,9 +1390,9 @@
   "titulo": "Форма 720 в Испании 2027: вклады, акции, квартира, пенсия"
  },
  "ru-model-721-kriptovalyuta-za-rubezhom.html": {
-  "desde": "2026-12-11",
-  "huella": "428205ce3c40",
-  "titulo": "Форма 721 за 2026 год: криптовалюта за рубежом и срок подачи"
+  "desde": "2026-12-24",
+  "huella": "c345f01bfb65",
+  "titulo": "Форма 721 в Испании 2027: криптовалюта на Bybit и Binance"
  },
  "ru-nalog-na-nasledstvo-po-regionam-ispanii.html": {
   "desde": "2026-12-23",
@@ -1395,9 +1410,9 @@
   "titulo": "Налог на наследство в Испании для нерезидента | Grupo Avanza"
  },
  "ru-nasledstvo-v-ispanii-rezident.html": {
-  "desde": "2026-11-18",
-  "huella": "09b32e206368",
-  "titulo": "Налог на наследство в Испании для резидента | Grupo Avanza"
+  "desde": "2026-12-24",
+  "huella": "47f4c4acbcef",
+  "titulo": "Налог на наследство в Испании: сколько платит резидент"
  },
  "ru-nds-turisticheskaya-arenda-ispaniya.html": {
   "desde": "2026-12-24",
@@ -1448,6 +1463,11 @@
   "desde": "2026-10-30",
   "huella": "769681e80971",
   "titulo": "Закон Бекхэма в Испании: особый режим и форма 149"
+ },
+ "ru-smenit-buhgaltera-ispaniya.html": {
+  "desde": "2026-12-24",
+  "huella": "193674792a33",
+  "titulo": "Сменить бухгалтера в Испании: SL и autónomo | Avanza"
  },
  "ru-sozdanie-sl-ispaniya-inostranec.html": {
   "desde": "2026-11-08",
@@ -1660,9 +1680,9 @@
   "titulo": "Spanish SL setup for foreign founders | Grupo Avanza"
  },
  "spanish-tax-residence-certificate.html": {
-  "desde": "2026-11-05",
-  "huella": "d31e13444a71",
-  "titulo": "Tax certificate in Spain: tax residence and foreign forms"
+  "desde": "2026-12-24",
+  "huella": "6f1d2646a07e",
+  "titulo": "Spanish tax residence certificate: which one you need"
  },
  "spanish-tax-residence-service.html": {
   "desde": "2026-12-23",
@@ -1705,14 +1725,14 @@
   "titulo": "Modelos 303, 390, 130, 111 y 190: plazos de enero de 2027"
  },
  "uk-pension-tax-spain-resident.html": {
-  "desde": "2026-11-06",
-  "huella": "7d85aba96328",
-  "titulo": "UK Pension in Spain: State Pension, Tax and HMRC Relief"
+  "desde": "2026-12-24",
+  "huella": "acdc8bb18358",
+  "titulo": "Spain–UK tax treaty: Spanish tax on your UK pension"
  },
  "us-social-security-pension-tax-spain-resident.html": {
-  "desde": "2026-11-07",
-  "huella": "2f0de5d2ce6b",
-  "titulo": "US Social Security in Spain: How US Pensions Are Taxed"
+  "desde": "2026-12-24",
+  "huella": "f44c7b25247a",
+  "titulo": "Does Spain Tax US Social Security Benefits and 401(k)s?"
  },
  "vat-holiday-lets-spain-modelo-303.html": {
   "desde": "2026-12-24",
