@@ -129,15 +129,30 @@ class Comprobaciones(Paginas):
         self.assertEqual(pon("The fine is 1 500 euros.", multa, pag=en_ingles), ["número que no se sabe leer en este idioma: 1 500"])
         self.assertEqual(pon("El plazo es de 19 días.", CITA), ["número sin origen: 19 día"])            # el 19 de la página es un tipo
         self.assertEqual(pon("El tipo es del 19,00&nbsp;%.", PROPIA), [])
+        self.assertEqual(pon("La multa es de 1.500 libras.", multa), ["número sin origen: 1500 £"])
+        con_plazo = PAGINA.replace("Otro párrafo.", "Otro párrafo. Se presenta del 1 de enero al 31 de marzo.")
+        cita = ["prueba.html", "Se presenta del 1 de enero al 31 de marzo"]
+        self.assertEqual(pon("El plazo acaba el 31 de marzo.", cita, pag=con_plazo), [])
+        self.assertEqual(pon("El plazo acaba el 31 de enero.", cita, pag=con_plazo), ["número sin origen: 31 enero"])
+        self.assertEqual(pon("Es el tercer mes.", cita, pag=con_plazo), ["cantidad escrita que no está en la página ni en la cita: tercer"])
+        for idioma, texto in (("en", "31 March"), ("en", "March 31"), ("en", "31st of March"), ("de", "31. März"), ("fr", "31 mars"), ("ru", "31 марта"), ("es", "31 de marzo")):
+            self.assertEqual([(v, u) for v, u, _ in m.menciones(texto, idioma)], [(Decimal(31), "marzo")], texto)
+        self.assertEqual([(v, u) for v, u, _ in m.menciones("le 1er janvier et le 31 mars", "fr")], [(1, "enero"), (31, "marzo")])
 
     def test_los_numeros_escritos_con_letras_tambien_necesitan_origen(self):
         for texto, falla in (("El plazo es de setenta y siete días.", ["número sin origen: 77 día"]), ("El plazo es de un día.", ["número sin origen: 1 día"]),
+                             ("El plazo es de un solo día.", ["número sin origen: 1 día"]), ("El plazo es de cero días.", ["número sin origen: 0 día"]),
+                             ("El límite es de dos mil millones de euros.", ["número sin origen: 2000000000 €"]), ("Hay un par de días.", ["cantidad escrita que no está en la página ni en la cita: par"]),
                              ("El plazo es de ciento veinte días.", ["número sin origen: 120 día"]), ("El plazo es de veinte días.", []),
                              ("Se paga la mitad.", ["cantidad escrita que no está en la página ni en la cita: mitad"]), ("Lo firma un heredero.", [])):
             self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[CITA])[1], falla, texto)
         for idioma, texto, vale, unidad in (
                 ("es", "doscientos cincuenta mil euros", 250000, "€"), ("es", "ciento ochenta y tres días", 183, "día"), ("es", "ciento un días", 101, "día"),
                 ("es", "veintiún días", 21, "día"), ("es", "un mes", 1, "mes"), ("es", "el 19 por ciento", 19, "%"), ("es", "dos millones de euros", 2000000, "€"),
+                ("es", "dos mil millones de euros", 2 * 10**9, "€"), ("es", "dos mil quinientos millones de euros", 2500 * 10**6, "€"), ("es", "un millón doscientos mil euros", 1200000, "€"),
+                ("es", "2 millones de euros", 2000000, "€"), ("es", "un único mes", 1, "mes"), ("en", "zero days", 0, "día"), ("en", "one single day", 1, "día"), ("en", "1.5 million euros", 1500000, "€"),
+                ("de", "zwei Milliarden Euro", 2 * 10**9, "€"), ("de", "ein einziger Tag", 1, "día"), ("fr", "deux milliards d’euros", 2 * 10**9, "€"), ("fr", "un seul jour", 1, "día"),
+                ("ru", "два миллиарда евро", 2 * 10**9, "€"), ("ru", "ноль дней", 0, "día"), ("ru", "одного наследника", 1, ""),
                 ("en", "one hundred and eighty-three days", 183, "día"), ("en", "a six-month extension", 6, "mes"), ("en", "within a month", 1, "mes"),
                 ("en", "two hundred thousand euros", 200000, "€"), ("de", "zweihundertfünfzigtausend Euro", 250000, "€"), ("de", "eine sechsmonatige Frist", 6, "mes"),
                 ("de", "hunderteinundzwanzig Tage", 121, "día"), ("de", "innerhalb eines Monats", 1, "mes"), ("fr", "quatre-vingt-dix jours", 90, "día"),
@@ -145,7 +160,7 @@ class Comprobaciones(Paginas):
                 ("ru", "двадцати пяти дней", 25, "día"), ("ru", "двести тысяч евро", 200000, "€"), ("ru", "шестимесячный срок", 6, "mes"), ("ru", "в течение месяца", 1, "mes")):
             self.assertEqual([(v, u) for v, u, _ in m.menciones(texto, idioma)], [(Decimal(vale), unidad)], texto)
         self.assertEqual([v for v, _, _ in m.menciones("de veinte días y treinta euros", "es")], [20, 30])
-        for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier"), ("ru", "одного наследника")):
+        for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier")):
             self.assertEqual(m.menciones(texto, idioma), [], texto)
 
     def test_el_articulo_citado_tiene_que_ser_uno_de_los_leidos(self):

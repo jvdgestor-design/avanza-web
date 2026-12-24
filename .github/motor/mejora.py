@@ -320,21 +320,38 @@ RX_ARTICULO = re.compile(r"(?:\b(?:art[ií]culos?|arts?\.|articles?|artikel|stat
 UNIDAD = {"día": r"d[ií]as?|days?|tage?n?s?|täg\w+|jours?|дн(?:я|ей|и|ям|ями)|день|сут(?:ок|ки)|дневн\w+",
           "semana": r"semanas?|weeks?|wochen?|wöch\w+|semaines?|недел\w+",
           "mes": r"mes(?:es)?|months?|monat\w*|mois|месяц\w*|месячн\w+",
+          "trimestre": r"trimestres?|quarters?|quartal\w*|квартал\w*", "semestre": r"semestres?|halbjahr\w*|полугоди\w*",
           "año": r"años?|years?|jahr(?:e|en|es)?|jähr\w+|ans?|années?|год(?:а|у|ы|ов|ом)?|лет|летн\w+",
           "hora": r"horas?|hours?|stunden?|stünd\w+|heures?|час(?:а|ов|ы)?",
+          "vez": r"vez|veces|times?|mal|fois|раза?",
+          "‰": r"‰|por\s+mil|per\s+mille|promille|pour\s+mille|промилле",
           "%": r"%|por\s+cien(?:to)?|por\s+100|per\s?cent|prozent|pour\s+cent|процент\w*",
-          "€": r"€|euros?|eur|евро"}
-RX_TRAS = re.compile(r"[\s-]*(?:(?:de|d’|d'|working|calendar|business|full|consecutive|volle[nr]?|ganze[nr]?|полных|календарных|рабочих)\s*)?(?:"
+          "€": r"€|euros?|eur|евро", "£": r"£|libras?|pounds?|pfund|livres?|фунт\w*", "$": r"\$|d[oó]lar(?:es)?|dollars?|доллар\w*", "₽": r"₽|rublos?|rubles?|roubles?|rubel|рубл\w*",
+          **{es: rf"{es}|{otros}" for es, otros in (
+              ("enero", "january|januar|jänner|janvier|январ\\w+"), ("febrero", "february|februar|février|феврал\\w+"), ("marzo", "march|märz|mars|март\\w*"),
+              ("abril", "april|avril|апрел\\w+"), ("mayo", "may|mai|ма[йяею]"), ("junio", "june|juni|juin|июн\\w+"), ("julio", "july|juli|juillet|июл\\w+"),
+              ("agosto", "august|août|август\\w*"), ("septiembre", "september|septembre|сентябр\\w+"), ("octubre", "october|oktober|octobre|октябр\\w+"),
+              ("noviembre", "november|novembre|ноябр\\w+"), ("diciembre", "december|dezember|décembre|декабр\\w+"))}}
+MESES = list(UNIDAD)[-12:]
+MODO = (r"sol[oa]s?|únic[oa]s?|mism[oa]s?|exact[oa]s?|enter[oa]s?|complet[oa]s?|natural(?:es)?|single|only|sole|mere|full|whole|exact|working|business|calendar|consecutive|"
+        r"einzig\w*|voll\w*|ganz\w*|gesamt\w*|seul\w*|unique|entier\w*|plein\w*|единственн\w*|полн\w*|цел\w*|календарн\w*|рабоч\w*")
+RX_TRAS = re.compile(r"(?:er|ère|e|ème|º|ª|th|st|nd|rd)?(?:\.(?=\s))?[\s-]*(?:(?:de|of|" + MODO + r")\s+|d’|d'){0,3}(?:"
                      + "|".join(f"(?P<u{n}>{r})" for n, r in enumerate(UNIDAD.values())) + r")(?!\w)", re.I)
-# el uno: solo cuenta si va con una unidad («un mes»); suelto es un artículo
+RX_ANTES = re.compile(r"(?:(?P<s>[€£$₽])|(?<!\w)(?:" + "|".join(f"(?P<m{n}>{UNIDAD[m]})" for n, m in enumerate(MESES)) + r"))\s*$", re.I)   # «€1,500», «March 31»
+# el uno que es también artículo solo cuenta si va con una unidad («un mes», «un solo día»)
 UNO = {"es": "un una uno", "en": "a an one", "de": "ein eine einen einem einer eines eins", "fr": "un une",
        "ru": "один одна одно одного одной одном одному одну"}
+CARDINAL = {"uno", "one", "eins", *UNO["ru"].split()}      # estos no son un artículo: cuentan siempre
 # cantidades que no son un cardinal: han de estar, con esa palabra, en la página o en la cita
-OTRAS = {"es": r"medi[oa]s?|mitad(?:es)?|dobles?|duplic\w+|triples?|triplic\w+|terci[oa]s?|cuart[oa]s?|quint[oa]s?|décim[oa]s?|docenas?|decenas?|centenar\w*|quincenas?|bienio|trienio",
-         "en": r"half|halves|double[ds]?|twice|thrice|triple[ds]?|thirds?|quarters?|fifths?|tenths?|dozens?|fortnight|decades?",
-         "de": r"hälfte\w*|halb\w*|anderthalb|doppel\w*|verdoppel\w*|dreifach\w*|drittel\w*|viertel\w*|fünftel\w*|zehntel\w*|dutzend\w*|jahrzehnt\w*",
-         "fr": r"moitiés?|demi\w*|doubles?|doubl\w+|triples?|tiers|quarts?|cinquièmes?|dixièmes?|douzaines?|quinzaines?|décennies?",
-         "ru": r"половин\w*|пол(?:года|угод\w*|тор[аы]\w*)|вдвое|втрое|двойн\w*|тройн\w*|трет(?:ь|и|ью)|четверт\w+|десятилети\w*"}
+OTRAS = {"es": r"medi[oa]s?|mitad(?:es)?|dobles?|duplic\w+|triples?|triplic\w+|cuádruple|par|docenas?|decenas?|quincenas?|\w+enas? de|centenar\w*|bienio|trienio|quinquenio|"
+               r"tercer(?:[oa]s?)?|terci[oa]s?|cuart[oa]s?|quint[oa]s?|sext[oa]s?|séptim[oa]s?|octav[oa]s?|noven[oa]s?|\w*décim[oa]s?|\w+gésim[oa]s?",
+         "en": r"half|halves|double[ds]?|twice|thrice|triple[ds]?|couple|dozens?|fortnight|decades?|thirds?|fourth|quarters?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?|eleventh|twelfth|"
+               r"\w+teenth|\w+tieth|hundredth",
+         "de": r"hälfte\w*|halb\w*|anderthalb|doppel\w*|verdoppel\w*|\w+fach\w*|paar|dutzend\w*|jahrzehnt\w*|dritt\w*|viert\w*|fünft\w*|sechst\w*|sieb(?:en)?t\w*|achte[nrs]?|achtel\w*|neunt\w*|"
+               r"\w*zehnt\w*|\w+zigst\w*",
+         "fr": r"moitiés?|demi\w*|doubles?|doubl\w+|triples?|paire|tiers|quarts?|\w+ièmes?|(?:diz|douz|quinz|vingt|trent|quarant|cinquant|soixant|cent)aines?|décennies?",
+         "ru": r"половин\w*|пол(?:года|угод\w*|тор[аы]\w*)|вдвое|втрое|двойн\w*|тройн\w*|пар[ауы]|десят(?:ок|ка|ки|ков)|сотн\w+|десятилети\w*|трет(?:ь|и|ью|ий|ье\w*|ья|ей)|четв[её]рт\w+|"
+               r"пят(?:ый|ого|ому|ым|ом|ая|ой|ую)|шест(?:ой|ого|ому|ым|ом|ая|ую)|седьм\w+|восьм(?:ой|ого|ому|ым|ом|ая|ую)|девят(?:ый|ого|ому|ым|ом|ая|ой|ую)|десят(?:ый|ого|ому|ым|ом|ая|ой|ую)|\w+надцат(?:ый|ого|ому|ым|ом|ая|ой|ую)|\w+идцат(?:ый|ого|ому|ым|ом|ая|ой|ую)"}
 
 
 def valor(token, idioma):
@@ -361,25 +378,26 @@ LEXICO = {
     "es": _lexico(_tabla("dos tres|trés cuatro cinco seis siete ocho nueve", 2), _tabla("treinta cuarenta cincuenta sesenta setenta ochenta noventa", 30, 10),
                   {**_tabla("diez once doce trece catorce quince dieciséis|dieciseis diecisiete dieciocho diecinueve veinte veintiuno|veintiún|veintiun|veintiuna "
                             "veintidós|veintidos veintitrés|veintitres veinticuatro veinticinco veintiséis|veintiseis veintisiete veintiocho veintinueve", 10),
-                   "cien": 100, "ciento": 100, **{p + t: n * 100 for n, p in ((2, "doscient"), (3, "trescient"), (4, "cuatrocient"), (5, "quinient"),
+                   "cero": 0, "cien": 100, "ciento": 100, **{p + t: n * 100 for n, p in ((2, "doscient"), (3, "trescient"), (4, "cuatrocient"), (5, "quinient"),
                                                                               (6, "seiscient"), (7, "setecient"), (8, "ochocient"), (9, "novecient")) for t in ("os", "as")}},
-                  {"mil": 1000, "millón": 10**6, "millon": 10**6, "millones": 10**6}, "y"),
+                  {"mil": 1000, "millón": 10**6, "millon": 10**6, "millones": 10**6, "billón": 10**12, "billones": 10**12}, "y"),
     "en": _lexico(_tabla("two three four five six seven eight nine", 2), _tabla("twenty thirty forty fifty sixty seventy eighty ninety", 20, 10),
-                  _tabla("ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", 10),
-                  {"hundred": 100, "thousand": 1000, "million": 10**6, "millions": 10**6}, "and"),
+                  {"zero": 0, "nil": 0, **_tabla("ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen", 10)},
+                  {"hundred": 100, "thousand": 1000, "million": 10**6, "millions": 10**6, "billion": 10**9, "billions": 10**9}, "and"),
     "fr": _lexico(_tabla("deux trois quatre cinq six sept huit neuf", 2), _tabla("vingt|vingts trente quarante cinquante soixante", 20, 10),
-                  _tabla("dix onze douze treize quatorze quinze seize", 10),
-                  {"cent": 100, "cents": 100, "mille": 1000, "million": 10**6, "millions": 10**6}, "et"),
+                  {"zéro": 0, **_tabla("dix onze douze treize quatorze quinze seize", 10)},
+                  {"cent": 100, "cents": 100, "mille": 1000, "million": 10**6, "millions": 10**6, "milliard": 10**9, "milliards": 10**9}, "et"),
     "ru": _lexico(_tabla("два|две|двух|двум|двумя три|трёх|трех|трём|трем|тремя четыре|четырёх|четырех|четырём|четырем|четырьмя пять|пяти|пятью шесть|шести|шестью "
                          "семь|семи|семью восемь|восьми|восемью девять|девяти|девятью", 2),
                   _tabla("двадцать|двадцати|двадцатью тридцать|тридцати|тридцатью сорок|сорока пятьдесят|пятидесяти шестьдесят|шестидесяти семьдесят|семидесяти "
                          "восемьдесят|восьмидесяти девяносто|девяноста", 20, 10),
-                  {**_tabla("десять|десяти|десятью одиннадцать|одиннадцати двенадцать|двенадцати тринадцать|тринадцати четырнадцать|четырнадцати пятнадцать|пятнадцати "
+                  {**dict.fromkeys("ноль нуль ноля нуля нулю".split(), 0), **_tabla("десять|десяти|десятью одиннадцать|одиннадцати двенадцать|двенадцати тринадцать|тринадцати четырнадцать|четырнадцати пятнадцать|пятнадцати "
                             "шестнадцать|шестнадцати семнадцать|семнадцати восемнадцать|восемнадцати девятнадцать|девятнадцати", 10),
                    **_tabla("сто|ста двести|двухсот|двумстам триста|трёхсот|трехсот четыреста|четырёхсот|четырехсот пятьсот|пятисот шестьсот|шестисот семьсот|семисот "
                             "восемьсот|восьмисот девятьсот|девятисот", 100, 100)},
-                  {**dict.fromkeys("тысяча тысячи тысяч тысячу тысячам".split(), 1000), **dict.fromkeys("миллион миллиона миллионов".split(), 10**6)}, "и")}
-_DE = {**_tabla("ein|eins zwei|zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn", 1),
+                  {**dict.fromkeys("тысяча тысячи тысяч тысячу тысячам".split(), 1000), **dict.fromkeys("миллион миллиона миллионов".split(), 10**6),
+                   **dict.fromkeys("миллиард миллиарда миллиардов".split(), 10**9)}, "и")}
+_DE = {"null": 0, **_tabla("ein|eins zwei|zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn", 1),
        **_tabla("zwanzig dreißig|dreissig vierzig fünfzig sechzig siebzig achtzig neunzig", 20, 10)}
 
 
@@ -402,8 +420,8 @@ def _palabra(w, idioma):
     if w in UNO.get(idioma, "").split():
         return "uno", 1
     if idioma == "de":
-        if w in ("million", "millionen"):
-            return "por", 10**6
+        if re.fullmatch(r"milli(?:on|onen|arde|arden)", w):
+            return "por", 10**6 if "on" in w else 10**9
         n = _aleman(w)
         return None if n is None else ("otros", n)
     lex = LEXICO.get(idioma)
@@ -418,7 +436,7 @@ def letras(texto, idioma):
         if not palabras_[k][2]:
             k += 1
             continue
-        ini, fin, total, parcial, solo_uno = palabras_[k][0], palabras_[k][1], 0, 0, True
+        ini, fin, total, parcial, escala, solo_uno = palabras_[k][0], palabras_[k][1], 0, 0, 0, True
         ultimo = None
         while k < len(palabras_):
             a, z, p_, w = palabras_[k]
@@ -435,15 +453,17 @@ def letras(texto, idioma):
                 break
             clase, n = p_
             if clase == "por":
-                if n >= 1000:
-                    total, parcial = total + (parcial or 1) * n, 0
+                if n >= 1000 and escala and n > escala:
+                    total, parcial, escala = (total + parcial) * n, 0, n
+                elif n >= 1000:
+                    total, parcial, escala = total + (parcial or 1) * n, 0, n
                 else:
                     parcial = (parcial or 1) * n
             elif ultimo is not None and not _cabe(parcial, n, idioma):
                 break
             else:
                 parcial += 76 if _ochenta(parcial, n, idioma) else n
-            solo_uno, ultimo, fin, k = solo_uno and clase == "uno", n, z, k + 1
+            solo_uno, ultimo, fin, k = solo_uno and clase == "uno" and w not in CARDINAL, n, z, k + 1
         salida.append((ini, fin, Decimal(total + parcial), solo_uno))
     return salida
 
@@ -461,9 +481,14 @@ def _cabe(parcial, n, idioma):
 
 def menciones(texto, idioma):
     """[(valor o None, unidad o "", literal)] de los números de un texto, con cifras y con letras."""
-    t = re.sub(r"[\u00a0\u202f\u2009]", " ", texto)
-    halladas = [(m.start(), m.end(), valor(m[0], idioma), False) for m in RX_NUM.finditer(t)]
-    halladas += [x for x in letras(t, idioma) if not re.search(r"por\s+$|pour\s+$|von\s+$", t[:x[0]], re.I) or x[2] not in (100, 1000)]
+    t, halladas = re.sub(r"[\u00a0\u202f\u2009]", " ", texto), []
+    for m in RX_NUM.finditer(t):
+        v, z = valor(m[0], idioma), m.end()
+        while isinstance(v, Decimal) and (g := re.match(r"\s+([^\W\d_]+)", t[z:])) and (p_ := _palabra(g[1].lower(), idioma)) and p_[0] == "por" and p_[1] >= 1000:
+            v, z = v * p_[1], z + g.end()        # «2 millones», «2,5 Millionen»
+        halladas.append((m.start(), z, v, False))
+    halladas += [x for x in letras(t, idioma) if not any(a <= x[0] < z for a, z, _, _ in halladas)
+                 and (x[2] not in (100, 1000) or not re.search(r"\b(?:por|pour|von)\s+$", t[:x[0]], re.I))]
     if idioma in ("de", "ru"):       # «dreimonatige Frist», «шестимесячный срок»: el número y la unidad, en una palabra
         for m in re.finditer(r"[^\W\d_]+", t):
             for u, rx in UNIDAD.items():
@@ -474,7 +499,10 @@ def menciones(texto, idioma):
     salida = []
     for a, z, v, solo_uno in halladas:
         tras = RX_TRAS.match(t, z)
-        unidad = list(UNIDAD)[int(tras.lastgroup[1:])] if tras else "€" if re.search(r"€\s?$", t[:a]) else ""
+        unidad = list(UNIDAD)[int(tras.lastgroup[1:])] if tras else ""
+        antes = RX_ANTES.search(t, max(0, a - 14), a) if not unidad else None
+        if antes and (antes["s"] or idioma == "en"):       # «March 31» solo se escribe así en inglés
+            unidad = antes["s"] or MESES[int(antes.lastgroup[1:])]
         if not (solo_uno and not unidad):
             salida.append((v, unidad, t[a:z].lower()))
     if idioma == "ru":               # «в течение месяца» es un mes, sin número
