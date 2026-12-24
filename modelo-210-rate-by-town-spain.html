@@ -88,8 +88,11 @@
 .mapa-mun{margin:4px 0 24px;border:1px solid var(--line);background:#fff}
 .mapa-mun img{display:block;width:100%;height:auto}
 .mapa-mun figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:11px 16px;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.4;color:var(--ink)}
-.mapa-mun .m1,.mapa-mun .m2{width:14px;height:14px;background:#1f3763}
+.mapa-mun .m1,.mapa-mun .m2,.mapa-mun .m3{flex:none;width:14px;height:14px;background:#1f3763}
 .mapa-mun .m2{background:#c5d5ea;margin-left:12px}
+.mapa-mun .m3{background:#dfe3ea}
+.mapa-mun .ml{display:flex;align-items:center;gap:8px;margin-left:12px}
+@media(max-width:640px){.mapa-mun .ml{margin-left:0}}
 .mapa-mun .mf{margin-left:auto;font-size:12.5px;color:var(--ink-soft)}
 .tabla-mun .c1{width:118px}
 .fiscal .tabla-mun th{vertical-align:top;text-align:left;font-size:19px;letter-spacing:0;text-transform:none;color:var(--navy);font-weight:600}
@@ -164,6 +167,7 @@
     <h2>The 1.1% and 2% towns, coast by coast</h2>
     <p>Next to each town is the year its last general revaluation came into force. For these fifteen provinces the 1.1% list is complete: if your town is not on it, the rate is 2%. The list works for income from 2022 to 2026.</p>
     <p>Where the year is 2023 or later, the 1.1% starts with that year’s income, and the previous revaluation decides the earlier years. In Santa Pola, for example, the previous one dated from 1999: 2% on 2022 to 2024 income, 1.1% from 2025.</p>
+    <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-espana-m.webp" width="760" height="617"><img src="img/mapa-210-espana.webp" width="1500" height="1184" loading="lazy" decoding="async" alt="Map of Spain by municipality. At 1.1%, just over 900, including Madrid, Barcelona, Marbella, Palma, Murcia and Zaragoza. The others are at 2%. In grey, the Basque Country, Navarre and five municipalities with a revaluation for 2027."></picture><figcaption><span class="m1"></span>1.1% <span class="m2"></span>2% <span class="ml"><span class="m3"></span>Basque Country, Navarre and five towns with a revaluation for 2027</span> <span class="mf">Municipal boundaries: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>
     <div class="areas">
       <details id="alicante" open><summary><h3>Costa Blanca (Alicante)</h3><span class="cu">8 of 141 at 1.1%</span></summary>
         <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-alicante-m.webp" width="720" height="678"><img src="img/mapa-210-alicante.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Map of Costa Blanca (Alicante). At 1.1%: Benitachell, Elda, Ondara, Pego, San Miguel de Salinas, Santa Pola, Senija, la Vall de Gallinera. All other towns are at 2%."></picture><figcaption><span class="m1"></span>1.1% <span class="m2"></span>2% <span class="mf">Municipal boundaries: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>

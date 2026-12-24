@@ -62,8 +62,11 @@
 .mapa-mun{margin:4px 0 24px;border:1px solid var(--line);background:#fff}
 .mapa-mun img{display:block;width:100%;height:auto}
 .mapa-mun figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:11px 16px;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.4;color:var(--ink)}
-.mapa-mun .m1,.mapa-mun .m2{width:14px;height:14px;background:#1f3763}
+.mapa-mun .m1,.mapa-mun .m2,.mapa-mun .m3{flex:none;width:14px;height:14px;background:#1f3763}
 .mapa-mun .m2{background:#c5d5ea;margin-left:12px}
+.mapa-mun .m3{background:#dfe3ea}
+.mapa-mun .ml{display:flex;align-items:center;gap:8px;margin-left:12px}
+@media(max-width:640px){.mapa-mun .ml{margin-left:0}}
 .mapa-mun .mf{margin-left:auto;font-size:12.5px;color:var(--ink-soft)}
 .tabla-mun .c1{width:118px}
 .fiscal .tabla-mun th{vertical-align:top;text-align:left;font-size:19px;letter-spacing:0;text-transform:none;color:var(--navy);font-weight:600}
@@ -120,6 +123,7 @@
     <h2>Les communes à 1,1&nbsp;% et à 2&nbsp;%, côte par côte</h2>
     <p>À côté de chaque commune figure l’année d’entrée en vigueur de sa dernière révision générale. Pour ces quinze provinces, la liste à 1,1&nbsp;% est complète&nbsp;: si votre commune n’y est pas, c’est 2&nbsp;%. La liste vaut pour les revenus de 2022 à 2026.</p>
     <p>Si l’année indiquée est 2023 ou une année suivante, le taux de 1,1&nbsp;% commence avec les revenus de cette année-là&nbsp;; pour les années d’avant, c’est la révision précédente qui compte. À Santa Pola, par exemple, elle datait de 1999&nbsp;: 2&nbsp;% pour les revenus de 2022 à 2024, 1,1&nbsp;% à partir de ceux de 2025.</p>
+    <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-espana-m.webp" width="760" height="617"><img src="img/mapa-210-espana.webp" width="1500" height="1184" loading="lazy" decoding="async" alt="Carte d’Espagne par commune. À 1,1 %, un peu plus de 900, dont Madrid, Barcelone, Marbella, Palma, Murcie et Saragosse. Les autres sont à 2 %. En gris, le Pays basque, la Navarre et cinq communes révisées pour 2027."></picture><figcaption><span class="m1"></span>1,1&nbsp;% <span class="m2"></span>2&nbsp;% <span class="ml"><span class="m3"></span>Pays basque, Navarre et cinq communes révisées pour 2027</span> <span class="mf">Limites communales&nbsp;: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>
     <div class="areas">
       <details id="alicante" open><summary><h3>Costa Blanca (Alicante)</h3><span class="cu">8 sur 141 à 1,1&nbsp;%</span></summary>
         <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-alicante-m.webp" width="720" height="678"><img src="img/mapa-210-alicante.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Carte : Costa Blanca (Alicante). À 1,1 % : Benitachell, Elda, Ondara, Pego, San Miguel de Salinas, Santa Pola, Senija, la Vall de Gallinera. Toutes les autres communes sont à 2 %."></picture><figcaption><span class="m1"></span>1,1&nbsp;% <span class="m2"></span>2&nbsp;% <span class="mf">Limites communales&nbsp;: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>

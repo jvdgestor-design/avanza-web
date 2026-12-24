@@ -87,8 +87,11 @@
 .mapa-mun{margin:4px 0 24px;border:1px solid var(--line);background:#fff}
 .mapa-mun img{display:block;width:100%;height:auto}
 .mapa-mun figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:11px 16px;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.4;color:var(--ink)}
-.mapa-mun .m1,.mapa-mun .m2{width:14px;height:14px;background:#1f3763}
+.mapa-mun .m1,.mapa-mun .m2,.mapa-mun .m3{flex:none;width:14px;height:14px;background:#1f3763}
 .mapa-mun .m2{background:#c5d5ea;margin-left:12px}
+.mapa-mun .m3{background:#dfe3ea}
+.mapa-mun .ml{display:flex;align-items:center;gap:8px;margin-left:12px}
+@media(max-width:640px){.mapa-mun .ml{margin-left:0}}
 .mapa-mun .mf{margin-left:auto;font-size:12.5px;color:var(--ink-soft)}
 .tabla-mun .c1{width:118px}
 .fiscal .tabla-mun th{vertical-align:top;text-align:left;font-size:19px;letter-spacing:0;text-transform:none;color:var(--navy);font-weight:600}
@@ -163,6 +166,7 @@
     <h2>Муниципалитеты с 1,1&nbsp;% и с 2&nbsp;%, по побережьям</h2>
     <p>Рядом с каждым муниципалитетом указан год, когда вступила в силу его последняя общая переоценка. Для этих пятнадцати провинций список с 1,1&nbsp;% полный: если вашего муниципалитета в нём нет, ставка 2&nbsp;%. Список подходит для доходов с 2022 по 2026 год.</p>
     <p>Если указан 2023 год или более поздний, 1,1&nbsp;% применяют начиная с доходов этого года, а для предыдущих лет учитывают прежнюю переоценку. Например, в Санта-Поле прежняя действовала с 1999 года: для доходов за 2022–2024 годы это 2&nbsp;%, а начиная с 2025-го&nbsp;— 1,1&nbsp;%.</p>
+    <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-espana-m.webp" width="760" height="617"><img src="img/mapa-210-espana.webp" width="1500" height="1184" loading="lazy" decoding="async" alt="Карта Испании по муниципалитетам. По 1,1 % — чуть больше 900, среди них Мадрид, Барселона, Марбелья, Пальма, Мурсия и Сарагоса. Остальные — по 2 %. Серым показаны Страна Басков, Наварра и пять муниципалитетов с переоценкой на 2027 год."></picture><figcaption><span class="m1"></span>1,1&nbsp;% <span class="m2"></span>2&nbsp;% <span class="ml"><span class="m3"></span>Страна Басков, Наварра и пять муниципалитетов с переоценкой на 2027 год</span> <span class="mf">Границы муниципалитетов: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>
     <div class="areas">
       <details id="alicante" open><summary><h3>Коста-Бланка (Аликанте)</h3><span class="cu">8 из 141 с 1,1&nbsp;%</span></summary>
         <figure class="mapa-mun"><picture><source media="(max-width:640px)" srcset="img/mapa-210-alicante-m.webp" width="720" height="678"><img src="img/mapa-210-alicante.webp" width="1200" height="1000" loading="lazy" decoding="async" alt="Карта: Коста-Бланка (Аликанте). По ставке 1,1 %: Benitachell, Elda, Ondara, Pego, San Miguel de Salinas, Santa Pola, Senija, la Vall de Gallinera. Остальные муниципалитеты — по 2 %."></picture><figcaption><span class="m1"></span>1,1&nbsp;% <span class="m2"></span>2&nbsp;% <span class="mf">Границы муниципалитетов: Instituto Geográfico Nacional (CC BY 4.0)</span></figcaption></figure>
