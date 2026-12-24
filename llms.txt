@@ -44,7 +44,7 @@
 
 ## Guías en español
 
-- [Modelo 210: ¿1,1 % o 2 %? La lista por municipios](https://grupoavanzaconsultores.es/modelo-210-porcentaje-por-municipio.html): Municipios de la costa y las islas con la renta imputada al 1,1 % y al 2 %, según el Catastro, y lo que se paga con la escala de las rentas de 2027.
+- [Modelo 210: ¿1,1 % o 2 %? La lista por municipios](https://grupoavanzaconsultores.es/modelo-210-porcentaje-por-municipio.html): Busca entre más de 7.600 municipios si la renta imputada va al 1,1 % o al 2 %, según el Catastro, y lo que se paga con la escala de las rentas de 2027.
 - [Donación de padres a hijos: cuánto se paga en cada comunidad](https://grupoavanzaconsultores.es/donacion-de-padres-a-hijos-por-comunidades.html): cuánto paga un hijo de 21 años o más por 50.000, 100.000 y 200.000 € que le dona uno de sus padres en cada comunidad. Por 100.000 €: 0 € en Cantabria, Illes Balears, Aragón y Comunitat Valenciana; 12 € en Canarias; unos 125 € en Madrid, Castilla y León, Extremadura, La Rioja, Murcia y Andalucía; 621 € en Castilla-La Mancha; 800 € en Navarra; 1.500 € en el País Vasco; 2.000 € en Asturias; 5.000 € en Cataluña y Galicia, y 6.208 € en Ceuta y Melilla. Qué documento pide cada una, escritura o transferencia según la comunidad, plazo para declarar, qué comunidad cobra, primera vivienda, nietos y hermanos, y qué hacer si el dinero ya se ha transferido.
 - [Embargo de Hacienda en cuenta o nómina: qué hacer en 2027](https://grupoavanzaconsultores.es/embargo-hacienda-cuenta-nomina.html): cuánto se puede embargar de una nómina o una pensión con el salario mínimo de 2026 (1.221 €) y de 2027 (1.286 €), tabla por tramos (artículo 607 de la Ley de Enjuiciamiento Civil) y ejemplos de 1.200, 1.800 y 2.500 € netos, con pagas extra y prorrateadas; qué parte de la cuenta está protegida, también lo que sobró del sueldo de meses anteriores; los 20 días naturales que el banco guarda el dinero (10 en la Seguridad Social); motivos y plazo para recurrir la providencia de apremio y el embargo; recargos, aplazamiento y devolución; Seguridad Social, ayuntamientos y Generalitat Valenciana; dos embargos a la vez, cuentas de dos titulares, paro y ayudas.
 - [Deuda con la Seguridad Social: aplazar, recargos y plazos](https://grupoavanzaconsultores.es/deuda-seguridad-social-aplazamiento.html): recargo por pagar tarde la cuota de autónomo o los seguros sociales (10, 20 o 35 %, según el mes y según se hayan presentado o no); aplazamiento: hasta cinco años en general, sin garantía hasta 150.000 €, lo que no se aplaza, deuda mínima, interés y cuándo se pierde; ejemplo calculado de cuatro cuotas de 300 € en doce plazos; tarifa plana, baja médica, jubilación y cese con cuotas pendientes; prescripción a los cuatro años y responsabilidad del administrador.
@@ -118,7 +118,7 @@
 
 ## Guides in English
 
-- [Modelo 210: 1.1% or 2%? The rate in each Spanish town](https://grupoavanzaconsultores.es/modelo-210-rate-by-town-spain.html): Which towns on Spain’s coasts and islands use 1.1% and which use 2% for imputed income, from Catastro records, and what you pay under the 2027 scale.
+- [Modelo 210: 1.1% or 2%? The rate in each Spanish town](https://grupoavanzaconsultores.es/modelo-210-rate-by-town-spain.html): Search over 7,600 Spanish towns to see whether imputed income is taxed on 1.1% or 2%, from Catastro records, and what you pay under the 2027 scale.
 - [Change your accountant or gestoría in Spain](https://grupoavanzaconsultores.es/change-accountant-gestoria-spain.html): We take over the accounts and tax returns of your SL or autónomo business in Spain and check what was filed before. Remotely, in English and in writing.
 - [Late or unfiled Modelo 210 for previous years](https://grupoavanzaconsultores.es/late-modelo-210-previous-years-spain.html): Missed Modelo 210, or never filed it? We check which years Spain can still claim, work out the tax and surcharge and file each return. In writing, in English.
 - [Spanish inheritance tax for US heirs](https://grupoavanzaconsultores.es/spanish-inheritance-tax-us-heirs.html): Live in the US and inherited a home or a bank account in Spain? We file the Spanish inheritance tax return for each heir, remotely, in written English.
@@ -191,7 +191,7 @@
 
 ## Ratgeber auf Deutsch
 
-- [Modelo 210: 1,1 % oder 2 %? Die Liste nach Gemeinden](https://grupoavanzaconsultores.es/de-modelo-210-prozentsatz-nach-gemeinde.html): Welche Gemeinden an Spaniens Küsten und auf den Inseln bei 1,1 % und welche bei 2 % liegen, nach Daten des Katasters, und was die Staffel für 2027 ändert.
+- [Modelo 210: 1,1 % oder 2 %? Die Liste nach Gemeinden](https://grupoavanzaconsultores.es/de-modelo-210-prozentsatz-nach-gemeinde.html): Suchen Sie unter mehr als 7.600 Gemeinden in Spanien: Gelten 1,1 % oder 2 %? Mit Daten des Katasters und der Steuer nach der neuen Staffel für 2027.
 - [Gestor oder Buchhaltung in Spanien wechseln](https://grupoavanzaconsultores.es/de-gestor-buchhaltung-wechseln-spanien.html): Wir übernehmen Buchhaltung und Steuererklärungen für Ihre SL oder Ihre Tätigkeit als Autónomo in Spanien und prüfen frühere Erklärungen, auf Deutsch.
 - [Modelo 210 nachträglich abgeben: versäumte Jahre nachholen](https://grupoavanzaconsultores.es/de-modelo-210-nachtraeglich-fruehere-jahre.html): Modelo 210 versäumt oder nie abgegeben? Wir klären, welche Jahre noch offen sind, berechnen Steuer und Zuschlag und reichen sie ein. Schriftlich auf Deutsch.
 - [Modelo 720 in Spanien abgeben lassen](https://grupoavanzaconsultores.es/de-service-modelo-720-721-spanien.html): Sie leben in Spanien und haben Konten, Depot, Immobilie oder Krypto im Ausland? Wir erstellen Modelo 720 und 721 für 2026 und reichen sie ein. Auf Deutsch.
@@ -251,7 +251,7 @@
 
 ## Guides en français
 
-- [Modelo 210 : 1,1 % ou 2 % ? La liste par commune](https://grupoavanzaconsultores.es/fr-modele-210-taux-par-commune.html): Les communes des côtes et des îles espagnoles à 1,1 % et à 2 % pour le revenu imputé, d’après le cadastre, et ce que vous paierez avec le barème de 2027.
+- [Modelo 210 : 1,1 % ou 2 % ? La liste par commune](https://grupoavanzaconsultores.es/fr-modele-210-taux-par-commune.html): Cherchez parmi plus de 7 600 communes d’Espagne : revenu imputé à 1,1 % ou à 2 % ? Données du cadastre et impôt à payer avec le barème de 2027.
 - [Changer de comptable en Espagne, SL ou autónomo](https://grupoavanzaconsultores.es/fr-changer-comptable-espagne-sl-autonomo.html): Nous reprenons la comptabilité de votre SL ou de votre activité d’autónomo en Espagne et vérifions les déclarations passées. Par écrit, en français.
 - [Modèle 210 en retard : années non déclarées en Espagne](https://grupoavanzaconsultores.es/fr-modele-210-en-retard-annees-anterieures.html): Modèle 210 oublié ou jamais déposé ? Nous vérifions les années encore ouvertes, calculons l’impôt et la majoration et déposons chaque déclaration pour vous.
 - [Renouveler son titre de séjour à Valence (Espagne)](https://grupoavanzaconsultores.es/fr-renouveler-titre-sejour-valence-espagne.html): Nous renouvelons en ligne votre titre de séjour si vous vivez à Valence ou dans sa province, après vérification des impôts, de la TVA et des cotisations.
@@ -310,7 +310,7 @@
 
 ## Руководства на русском
 
-- [Modelo 210: 1,1 % или 2 %? Список по муниципалитетам](https://grupoavanzaconsultores.es/ru-model-210-stavka-po-munitsipalitetam.html): В каких муниципалитетах побережья и островов Испании вменённый доход считают по 1,1 %, а в каких по 2 %: данные кадастра и новая шкала для доходов 2027 года.
+- [Modelo 210: 1,1 % или 2 %? Список по муниципалитетам](https://grupoavanzaconsultores.es/ru-model-210-stavka-po-munitsipalitetam.html): Найдите свой муниципалитет среди 7600 с лишним: вменённый доход считают по 1,1 % или по 2 %? Данные кадастра Испании и налог по новой шкале 2027 года.
 - [Сменить бухгалтера в Испании: SL и autónomo](https://grupoavanzaconsultores.es/ru-smenit-buhgaltera-ispaniya.html): Берём на себя бухгалтерию и налоговую отчётность SL и autónomo в Испании. Проверяем прошлые декларации. На русском, письменно и по телефону.
 - [Форма 210 за прошлые годы: подадим, если не подавали](https://grupoavanzaconsultores.es/ru-model-210-za-proshlye-gody.html): Не подавали форму 210 по жилью в Испании? Выясним, какие годы ещё открыты, рассчитаем налог и надбавку и подадим каждую декларацию за вас. На русском.
 - [Продление ВНЖ в Валенсии онлайн на русском](https://grupoavanzaconsultores.es/ru-prodlenie-vnzh-valensiya.html): Продлеваем ВНЖ онлайн тем, кто живёт в Валенсии и провинции. Сначала проверяем налоги, НДС и взносы. Отвечаем по-русски, письменно и по телефону.
