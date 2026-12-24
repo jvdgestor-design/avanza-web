@@ -919,6 +919,7 @@ main .ru-note[role="group"]>:is(a,span){font-size:14.5px}
 main .ru-note[role="group"]>span{display:inline-block;color:var(--navy);background:#F5F8FC;border:1px solid var(--navy);padding:8px 15px;margin:0 6px 8px 0}
 /* Entradillas en negrita de principio a fin: el mismo texto, más oscuro y sin engordar. */
 .pagehead .lead>strong,.pagehead .lead>b{font-weight:inherit;color:var(--ink)}
+.pagehead .lead+p:not([class]){max-width:710px}
 /* En ordenador la cabecera de la guía se ve entera: basta el primer grupo de botones. En el móvil se repite tras la entradilla. */
 @media(min-width:901px){.pagehead .wrap>.ctas:has(a~a)~.ctas{display:none}}
 /* Páginas que solo están en un idioma: en el móvil, marca, botón y menú en una línea. */
