@@ -1,7 +1,33 @@
-<!-- dia 2026-12-23 -->
+<!-- dia 2026-12-24 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-24
+
+- CADUCADO · vence en 7 días (31/12/2026): «Para salir se renuncia hasta el 31 de diciembre de 2026 o presentando en plazo el 130 del primer trimestre.» · calendario-fiscal.html · 2026-12-24
+- CADUCADO · VENCIDO (16/03/2026): «el 21/10/2021 Igual 16/03/2022: providencia de apremio A cero: nuevo plazo hasta el 16/03/2026 No cuenta 20/10/2025: cuatro años del primer plazo No afecta, porque ya corre e» · cuando-prescribe-deuda-hacienda.html · 2026-12-24
+- CADUCADO · VENCIDO (20/10/2025): «16/03/2022: providencia de apremio A cero: nuevo plazo hasta el 16/03/2026 No cuenta 20/10/2025: cuatro años del primer plazo No afecta, porque ya corre el segundo Prescribe a» · cuando-prescribe-deuda-hacienda.html · 2026-12-24
+- CADUCADO · VENCIDO (14/01/2026): «años del primer plazo No afecta, porque ya corre el segundo Prescribe al terminar el día 14/01/2026: te notifican un embargo A cero: nuevo plazo hasta el 14/01/2030 Llega tarde: l» · cuando-prescribe-deuda-hacienda.html · 2026-12-24
+- CADUCADO · VENCIDO (30/06/2026): «Declaración Se presentaba hasta Último día para liquidarla Renta de 2021 30/06/2022 30/06/2026 IVA del cuarto trimestre de 2022 30/01/2023 30/01/2027 Renta de 2022 30/06/2023» · cuando-prescribe-deuda-hacienda.html · 2026-12-24
+- CADUCADO · VENCIDO (30/06/2026): «Die Erklärung für 2025 war bis zum 30. Juni 2026 fällig;» · de-service-einkommensteuererklaerung-spanien.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «en 2027 Para padres, hijos, nietos, abuelos y cónyuges, nada en lo publicado hasta el 23 de diciembre de 2026: la reducción, la tarifa y el 99 % siguen iguales el 1 de enero de 2027.» · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-24
+- CADUCADO · vence en 8 días (01/01/2027): «hasta el 23 de diciembre de 2026: la reducción, la tarifa y el 99 % siguen iguales el 1 de enero de 2027.» · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-24
+- CADUCADO · VENCIDO (30/06/2026): «La déclaration de 2025 était à déposer au plus tard le 30 juin 2026 ;» · fr-service-declaration-revenus-residents-espagne.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «impuesto de salida y los tipos del 19 y el 24 % siguen iguales en lo publicado hasta el 23 de diciembre de 2026.» · irse-de-espana-impuestos-cambio-residencia.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Alemania no está obligado a retener impuest» (y 1 frase(s) más con la misma fecha) · pension-alemana-residente-en-espana.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «Con lo publicado hasta el 23 de diciembre de 2026, los de 2027 son los mismos.» · pension-estados-unidos-residente-en-espana.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Francia no está obligado a retener impuesto» (y 1 frase(s) más con la misma fecha) · pension-francesa-residente-en-espana.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Italia no está obligado a retener impuesto » (y 1 frase(s) más con la misma fecha) · pension-italiana-residente-en-espana.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «Con lo publicado hasta el 23 de diciembre de 2026, los de 2027 son los mismos.» · pension-reino-unido-residente-en-espana.html · 2026-12-24
+- CADUCADO · VENCIDO (30/11/2026): «máximos de la plusvalía municipal según los años completos Años completos Hasta el 30 de noviembre de 2026 Desde el 1 de diciembre de 2026 Menos de 1 0,15 0,17 1 0,15 0,16 2 0,14 0,16 3 » · plusvalia-municipal-no-residente.html · 2026-12-24
+- CADUCADO · VENCIDO (23/12/2026): «меняется в 2027 году Правила резидентства остаются прежними: в том, что опубликовано до 23 декабря 2026 года, изменений нет.» · ru-nalogovoe-rezidentstvo-pri-pereezde.html · 2026-12-24
+- CADUCADO · VENCIDO (12/02/2026): «сроке карточек Испания каждый раз издаёт отдельный приказ, последний — INT/96/2026 , от 12 февраля 2026 года.» · ru-nie-tie-registraciya-ispaniya.html · 2026-12-24
+- CADUCADO · VENCIDO (30/06/2026): «Срок подачи декларации за 2025 год закончился 30 июня 2026 года;» · ru-usluga-podohodnyy-nalog-rezident-ispanii.html · 2026-12-24
+- CADUCADO · VENCIDO (30/06/2026): «The return for 2025 was due by 30 June 2026;» · spanish-income-tax-return-service-foreign-residents.html · 2026-12-24
+- GSC-SIN-INDEXAR · 86 de 288 URL del sitemap sin indexar en Google: de-schweizer-rente-spanien-ahv.html, de-oesterreichische-pension-spanien.html, fr-pension-belge-espagne.html, fr-rente-suisse-espagne-avs.html, fr-service-creation-sl-espagne.html … · Search Console · 2026-12-24 (sigue desde 2026-11-05)
+- YANDEX-ENVIO · 97 URL en la cola de recrawl; quedan 178 pendientes · Yandex Webmaster · 2026-12-24
+- RESUELTO · ya no aparece (MOTOR): la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · boe · 2026-12-24
 
 ## 2026-12-23
 
@@ -151,14 +177,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
 - MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-22
 - RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-22
-
-## 2026-12-21
-
-- CADUCADO · vence en 30 días (20/01/2027): «bis 20. Januar 2027: Frist für eine erforderliche Nullerklärung zu Mieteinnahmen aus 2026.» · de-modelo-210-nichtansaessige.html · 2026-12-21
-- YANDEX-ENVIO · 1 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-21
-- INFORME · informe de la semana listo en motor/informe-semanal.md: 203 impr. y 9 clics en Google, 1 consultas nuevas, 3 suben y 6 bajan · motor/informe-semanal.md · 2026-12-21
-- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://accountanty.com/spain/paterna/grupo-avanza-consultores/ · 2026-12-21
-- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna · 2026-12-21
-- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 250 impr. y 8 clics en Google, 1 consultas nuevas, 6 suben y 6 b · informe · 2026-12-21
-- NORMA · Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261221 (antes: 20260925T080815Z). Revisar contra el BOE: cambiar-de-asesoria.html, carta-de-hacienda-requerimiento.html, de-schreiben-spanisches-finanzamt.html, fr-courrier-agence-fiscale.html, letter-from-spanish-tax-agency.htm · Vigilancia del BOE run 50799220209 · 2026-12-21
-- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261221 (antes: 20261110T082529Z). Revisar contra el BOE: asesoria-laboral-valencia.html, asesoria-y-gestoria-en-paterna.html, nominas-y-gestion-laboral.html · Vigilancia del BOE run 50799220209 · 2026-12-21
