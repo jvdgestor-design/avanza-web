@@ -736,15 +736,19 @@ class EnlaceDeLaCita(unittest.TestCase):
         boe.MODIFICADORAS.clear()
         self.addCleanup(boe.MODIFICADORAS.clear)
         self.fichas = dict(self.FICHAS)
+        self.anuladas, self.fallos = {}, {}
 
     def red(self, url, formato="json"):
         """El BOE de la prueba: fichas y análisis de arriba; la búsqueda por número no encuentra nada; lo demás, 404."""
         m = boe.re.search(r"/id/([^/]+)/(metadatos|analisis)$", url)
+        if m and m[1] in self.fallos:
+            raise LookupError(self.fallos[m[1]])
         if m and m[2] == "metadatos" and m[1] in self.fichas:
             titulo, departamento, derogada = self.fichas[m[1]]
             return {"data": [{"identificador": m[1], "titulo": titulo, "fecha_actualizacion": "20260101T000000Z",
                               "departamento": {"codigo": "1", "texto": departamento},
-                              "estatus_derogacion": derogada, "vigencia_agotada": "N"}]}
+                              "estatus_derogacion": derogada, "vigencia_agotada": "N",
+                              "estatus_anulacion": self.anuladas.get(m[1], "N")}]}
         if m and m[2] == "analisis" and m[1] in self.fichas:
             return {"data": {"referencias": {"anteriores": [], "posteriores": self.ANALISIS.get(m[1], [])}}}
         if "?query=" in url:
@@ -877,6 +881,87 @@ class EnlaceDeLaCita(unittest.TestCase):
         estado = json.loads(Path(self.estado).read_text(encoding="utf-8"))
         self.assertEqual(estado["Ley 5/2025 · " + valencia]["id"], valencia)
         self.assertNotIn("itp.html", [x for x in salida.splitlines() if galicia + ")" in x][0])
+
+    MARCADAS = ("--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+
+    def test_reparo_1_enlace_propio_que_solo_menciona_la_cita_es_error(self):
+        resolucion = "BOE-A-2026-77777"
+        self.fichas[resolucion] = ("Resolución de 1 de julio de 2026, sobre la aplicación de la Ley 6/2014, de 25 de julio.",
+                                   "Comunitat Valenciana", "N")
+        (self.raiz / "res.html").write_text(f'<p>Véase la <a href="{ACT}{resolucion}">Ley 6/2014</a>.</p>', encoding="utf-8")
+        with mock.patch.object(boe, "resuelve", wraps=boe.resuelve) as buscar:
+            codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(codigo, 1)
+        self.assertIn(f"res.html: enlaza {resolucion}, que solo menciona Ley 6/2014", salida)
+        self.assertNotIn("Ley 6/2014", [c.args[0] for c in buscar.call_args_list])   # no se busca otra por número
+        # Salvo que sea un documento de DOCUMENTOS_XML que nombra la cita (la convalidación del RDL 29/2026): no la
+        # identifica y la cita sigue por su camino (aquí, la Ley 6/2014 de la otra página).
+        titulo = self.fichas.pop(resolucion)[0]
+        xml = {"titulo": titulo, "actualizacion": "20260701000000", "departamento": "Comunitat Valenciana",
+               "derogada": False, "agotada": False, "anulada": False, "huella": "0" * 64,
+               "fuente": "https://www.boe.es/diario_boe/xml.php?id=" + resolucion, "crudo": {}}
+        Path(self.estado).unlink()
+        with mock.patch.dict(boe.DOCUMENTOS_XML, {resolucion: ("Resolución de 1 de julio de 2026,", "ley 6/2014", "valenciana")}), \
+                mock.patch.object(boe, "ficha_xml", return_value=xml):
+            codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(codigo, 0)
+        linea = next(x for x in salida.splitlines() if "(BOE-A-2014-9626) ·" in x)
+        self.assertIn("Ley 6/2014", linea)
+        with mock.patch.dict(boe.DOCUMENTOS_XML, {resolucion: ("Resolución de 1 de julio de 2026,", "otra cosa", "valenciana")}), \
+                mock.patch.object(boe, "ficha_xml", return_value=xml):
+            Path(self.estado).unlink()
+            codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)          # su ficha a mano no nombra la cita
+        self.assertEqual(codigo, 1)
+        self.assertIn(f"res.html: enlaza {resolucion}, que solo menciona Ley 6/2014", salida)
+
+    def test_reparo_2_la_cita_suelta_no_hereda_el_enlace_de_otra_pagina(self):
+        """«Decreto Legislativo 1/2009, de 1 de septiembre», sin enlace, en otra página: la búsqueda da dos normas con
+        ese número y sale la ambigüedad; no se le asigna la de Canarias que otra página enlaza."""
+        self.fichas["BOE-A-2009-17181"] = ("Decreto Legislativo 1/2009, de 21 de julio, por el que se aprueba otro texto.",
+                                           "Otra comunidad más", "N")
+        (self.raiz / "suelta.html").write_text("<p>Decreto Legislativo 1/2009, de 1 de septiembre.</p>", encoding="utf-8")
+        codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(codigo, 1)
+        self.assertRegex(salida, r"Decreto Legislativo 1/2009 \(suelta\.html\): ambigua")
+        self.vigilada(salida, "Decreto Legislativo 1/2009", "BOC-j-2009-90008")
+        linea = next(x for x in salida.splitlines() if "(BOC-j-2009-90008) ·" in x)
+        self.assertNotIn("suelta.html", linea)
+        # Con una sola norma de ese número en la búsqueda, la suelta se vigila por la suya, aparte de Canarias.
+        del self.fichas["BOE-A-2009-17181"]
+        codigo, salida = self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(codigo, 0)
+        self.vigilada(salida, "Decreto Legislativo 1/2009 · BOE-A-2009-14964", "BOE-A-2009-14964")
+        self.vigilada(salida, "Decreto Legislativo 1/2009 · BOC-j-2009-90008", "BOC-j-2009-90008")
+
+    def test_reparo_3_la_modificadora_que_da_el_boe_tiene_que_ser_la_cita(self):
+        # 404 (sin texto en el BOE): se vigila la Ley 6/2014 que modifica (caso real, en test_los_siete_avisos…).
+        self.assertEqual(self.ejecutar("--inicial", *self.MARCADAS)[0], 0)
+        # Título leído que no es el de la cita: error.
+        self.fichas["DOGV-r-2026-90268"] = ("Ley 8/2026, de 6 de noviembre, de otra materia.", "Comunitat Valenciana", "N")
+        boe.MODIFICADORAS.clear()
+        codigo, salida = self.ejecutar(*self.MARCADAS)
+        self.assertEqual(codigo, 1)
+        self.assertIn("el BOE da DOGV-r-2026-90268 para Decreto-ley 9/2026, pero su título es «Ley 8/2026", salida)
+        # Otro fallo de lectura (403): error, no se da por el 404 previsto.
+        del self.fichas["DOGV-r-2026-90268"]
+        self.fallos["DOGV-r-2026-90268"] = "403"
+        boe.MODIFICADORAS.clear()
+        codigo, salida = self.ejecutar(*self.MARCADAS)
+        self.assertEqual(codigo, 1)
+        self.assertIn("pero no se puede leer (403)", salida)
+
+    def test_reparo_4_la_anulacion_de_la_ficha_consolidada_cuenta(self):
+        self.ejecutar("--inicial", *self.MARCADAS)
+        self.assertEqual(self.ejecutar()[0], 0)
+        self.anuladas["BOE-A-2024-26915"] = "S"
+        for _ in range(2):
+            codigo, salida = self.ejecutar()
+            self.assertEqual(codigo, 1)
+            self.assertIn("judicialmente anulada", salida)
+            self.assertNotIn("Real Decreto-ley 9/2024 (BOE-A-2024-26915): derogada, revisada como historia", salida)
+        with mock.patch.object(boe, "pide", return_value={"titulo": "Ley 5/2022, asimetrias", "fecha_actualizacion": "1",
+                                                          "estatus_anulacion": "S"}):
+            self.assertTrue(boe.ficha("BOE-A-2022-3712")["anulada"])
 
     def test_lector_de_enlaces(self):
         html = self.PAGINAS["licencia-de-actividad-cambio-de-titularidad.html"]

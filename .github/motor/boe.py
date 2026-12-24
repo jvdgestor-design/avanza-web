@@ -379,6 +379,8 @@ def ficha(boe_id):
         "departamento": busca(datos, ["departamento"]) or "",
         "derogada": (busca(datos, ["estatus_derogacion"]) or "").upper() in ("S", "SI", "TRUE", "1"),
         "agotada": (busca(datos, ["vigencia_agotada"]) or "").upper() in ("S", "SI", "TRUE", "1"),
+        # Repaso de ChatGPT del 24/12, reparo 4: la API consolidada lo llama «estatus_anulacion» (documentación, pág. 9).
+        "anulada": (busca(datos, ["estatus_anulacion"]) or "").upper() in ("S", "SI", "TRUE", "1"),
         "crudo": datos,
     }
 
@@ -457,10 +459,16 @@ def veredicto(clave, ident, por_id):
             propia = next(iter(otras))
             try:
                 fp = por_id[propia]["ficha"] if propia in por_id else ficha(propia)
+            except LookupError as e:
+                if str(e) != "404":
+                    # Repaso de ChatGPT del 24/12, reparo 3: solo el 404 previsto deja vigilar la que modifica.
+                    return "incoherente", f"el BOE da {propia} para {clave}, pero no se puede leer ({e})", None
+                fp = None                 # sin texto en el BOE (DOGV-r-2026-90268): queda la que modifica
+            if fp is not None:
                 if fp.get("titulo") and es_esa_norma(clave, fp["titulo"]):
                     return "propia", propia, None
-            except LookupError:
-                pass                      # sin texto en el BOE (DOGV-r-2026-90268): queda la que modifica
+                return ("incoherente", f"el BOE da {propia} para {clave}, pero su título es "
+                        f"«{(fp.get('titulo') or '')[:90]}»", None)
         return "modificada", ident, frozenset(otras)
     if re.search(r"(?<![\w/])" + re.escape(sin_guion(clave).lower()) + r"(?![\d/])", sin_guion(titulo.lower())):
         return "relacionada", None, None
@@ -475,7 +483,7 @@ def agrupa_por_enlace(clave, paginas, vinculos, por_id):
     - Enlace dentro de la cita que no es de esa norma: motivo de error, nunca búsqueda por número.
     - Enlace de la misma frase: cuenta si es de esa norma; si es de la que ella modifica, solo como apoyo.
     - Dos normas distintas con el mismo número, cada una con su enlace: un grupo para cada una."""
-    cache, fuertes, debiles, sueltas, malos = {}, {}, set(), set(), []
+    cache, fuertes, apoyos, sueltas, malos = {}, {}, {}, set(), []
 
     def ver(ident):
         if ident not in cache:
@@ -497,7 +505,19 @@ def agrupa_por_enlace(clave, paginas, vinculos, por_id):
                 continue
             if modo == "ajena":
                 malos.append(f"{pagina}: enlaza {ident}, que es «{res[:90]}»")
-            elif modo in ("propia", "modificada"):
+            elif modo == "relacionada":
+                # Repaso de ChatGPT del 24/12, reparo 1: el enlace propio de la cita solo la menciona: error. Salvo un
+                # documento de DOCUMENTOS_XML, cuya identidad ya se comprobó a mano y cuyo título nombra la cita (la
+                # convalidación del Real Decreto-ley 29/2026, BOE-A-2026-23755, enlazada como «convalidación del Real
+                # Decreto-ley 29/2026»): no identifica la cita, que se resuelve como si no llevara enlace.
+                if ident in DOCUMENTOS_XML and DOCUMENTOS_XML[ident][1] and sin_guion(clave).lower() in sin_guion(
+                        " ".join(DOCUMENTOS_XML[ident][:2]).lower()):
+                    sueltas.add(pagina)
+                else:
+                    malos.append(f"{pagina}: enlaza {ident}, que solo menciona {clave}")
+            elif modo == "incoherente":
+                malos.append(f"{pagina}: {res}")
+            else:
                 fuertes.setdefault((res, modo == "modificada"), set()).add(pagina)
         for cerca in v["frases"]:
             identificada = False
@@ -510,7 +530,9 @@ def agrupa_por_enlace(clave, paginas, vinculos, por_id):
                     fuertes.setdefault((res, False), set()).add(pagina)
                     identificada = True
                 elif modo == "modificada":
-                    debiles.add((res, otras))
+                    apoyos.setdefault(pagina, set()).add((res, otras))
+                elif modo == "incoherente":
+                    malos.append(f"{pagina}: {res}")
             if not identificada and not (cerca & v["dentro"]):
                 sueltas.add(pagina)
     if malos:
@@ -518,14 +540,15 @@ def agrupa_por_enlace(clave, paginas, vinculos, por_id):
     if any(not m for _, m in fuertes):
         fuertes = {k: p for k, p in fuertes.items() if not k[1]}
     grupos = [(ident, modificada, set(pags), None) for (ident, modificada), pags in sorted(fuertes.items())]
+    # Repaso de ChatGPT del 24/12, reparo 2: la página donde la cita va suelta no hereda el enlace de otra página; se
+    # resuelve como siempre, con el apoyo que venga de sus propias frases (si es uno solo).
     resto = set(sueltas) | (set(paginas) - set().union(set(), *fuertes.values()))
-    if resto:
-        semilla = SEMILLA.get(clave)
-        if len(grupos) == 1 and semilla in (None, grupos[0][0]):
-            grupos[0][2].update(resto)   # una cita es una norma en toda la web, como sin enlace
-        else:
-            apoyo = next(iter(debiles)) if len(debiles) == 1 else None
-            grupos.append((None, False, resto, apoyo))
+    por_apoyo = {}
+    for pagina in sorted(resto):
+        suyos = apoyos.get(pagina, set())
+        por_apoyo.setdefault(next(iter(suyos)) if len(suyos) == 1 else None, set()).add(pagina)
+    for apoyo, pags in sorted(por_apoyo.items(), key=lambda par: str(par[0])):
+        grupos.append((None, False, pags, apoyo))
     return grupos, ""
 
 
