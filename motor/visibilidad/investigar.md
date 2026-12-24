@@ -612,3 +612,7 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-22 · `serrapiera.es` · X43 (es) · https://serrapiera.es/como-darse-de-alta-como-autonomo-en-espana-siendo-extranjero/
 - 2026-12-22 · `fiscalbot.es` · X43 (es) · https://fiscalbot.es/modelos-tributarios/modelo-036/
 - 2026-12-22 · `sundepot.es` · X43 (es) · https://www.sundepot.es/wp-content/uploads/2025/03/Guia_cumplimentacion_modelo_censal_036.pdf
+- 2026-12-24 · `qonto.com` · X44 (en) · https://qonto.com/en/blog/business-creation/freelancer/guide-freelancing-in-spain
+- 2026-12-24 · `sol-4gestion.com` · X44 (en) · https://sol-4gestion.com/blog/becoming-self-employed-autonomo-spain
+- 2026-12-24 · `residenciaespana.com` · X44 (en) · https://www.residenciaespana.com/seguridad-social-espana-extranjero
+- 2026-12-24 · `autonotools.app` · X44 (en) · https://autonotools.app/blog/autonomo-extranjero-en-espana
