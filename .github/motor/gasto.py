@@ -3,8 +3,8 @@
 créditos api, organiza lo que tu veas pero esta vez que no se acabe en unos días»). Rehecho el 14/12/2026 tras el
 NO APTO de ChatGPT (R1-R4): reserva compartida y atómica antes de cada POST, cota de peor caso, contador estricto.
 
-Lo comparten visibilidad.yml, revision-motor.yml, boe-revision.yml y auditoria.yml, con la misma clave (ANTHROPIC_API_KEY):
-- Tope de día (día de Madrid en el momento de reservar): TOPE_DIA US$ entre los cuatro. Desde el AVISO_DIA (80 %) solo
+Lo comparten visibilidad.yml, revision-motor.yml, boe-revision.yml, auditoria.yml y mejora.yml, con la misma clave (ANTHROPIC_API_KEY):
+- Tope de día (día de Madrid en el momento de reservar): TOPE_DIA US$ entre los cinco. Desde el AVISO_DIA (80 %) solo
   se admiten reservas de revisión; al 100 %, nada hasta el día siguiente.
 - Tope de mes: lo gastado y reservado desde el último día 12 (el crédito promocional se concede el 12 de cada mes)
   más la reserva nueva no puede pasar de TOPE_MES US$.
@@ -77,7 +77,7 @@ MARGEN_ENTRADA = 8_192
 MAX_BUSQUEDAS = 10            # max_uses más alto que se acepta en una llamada
 HERRAMIENTAS_BUSQUEDA = ("web_search_20250305",)
 
-TOPE_DIA = 6.00      # US$ por día de Madrid, entre los cuatro flujos (200 US$ / 31 días ≈ 6,45, con margen)
+TOPE_DIA = 6.00      # US$ por día de Madrid, entre los cinco flujos (200 US$ / 31 días ≈ 6,45, con margen)
 AVISO_DIA = 0.80     # desde aquí, solo revisión
 TOPE_MES = 185.00    # US$ desde el día 12
 DIA_CREDITO = 12
@@ -89,7 +89,7 @@ def umbral_revision():
 
 
 CLASES = ("revision", "redaccion", "mecanica")
-FLUJOS = ("visibilidad", "revision-motor", "boe-revision", "auditoria")
+FLUJOS = ("visibilidad", "revision-motor", "boe-revision", "auditoria", "mejora")
 CARPETA = "motor/gasto"
 RESERVAS = "reservas"
 RAMA = "datos-motor"
