@@ -944,6 +944,6 @@ main .band .prose--h2 h2+p:not([class]):not([style*="margin"]){margin-top:0}
 @media(max-width:345px){
 main .tablewrap th,main .tablewrap td{font-size:12px!important;padding-left:4px!important;padding-right:4px!important;letter-spacing:-.01em!important}
 main .tablewrap th{font-size:11.5px!important;white-space:normal!important;hyphens:auto;overflow-wrap:break-word}
-main .fiscal .t4 th:first-child,main .fiscal .t4 td:first-child,main.fiscal .t4 th:first-child,main.fiscal .t4 td:first-child{width:27%!important}
+main .fiscal .tablewrap .t4 th:first-child,main .fiscal .tablewrap .t4 td:first-child,main.fiscal .tablewrap .t4 th:first-child,main.fiscal .tablewrap .t4 td:first-child{width:27%!important}
 main a[href^="mailto:"]{overflow-wrap:anywhere}
 }
