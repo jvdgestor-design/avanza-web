@@ -72,7 +72,9 @@ class Encargos(unittest.TestCase):
 
     def test_calendario_real(self):
         t = auditoria.lee_pagina(str(MOTOR.parents[1]), "calendario-fiscal.html")["texto"]
-        self.assertRegex(t, r"\| Plazo \| Qué se presenta \| A quién le toca\n ?\| 1 – 20 enero \| Retenciones")
+        # La tabla de enero, con las columnas de 2026 (por plazo) o con las de 2027 (por modelo): cabecera y primera fila.
+        self.assertRegex(t, r"\| (?:Plazo \| Qué se presenta \| A quién le toca|Modelo \| Quién \| Último día \| Domiciliar hasta)"
+                            r"\n ?\| (?:1 – 20 enero|\[111\]\([^)\n]*\)) \| Retenciones")
 
     def test_enlaces_recibidos_en_todo_el_html_y_desde_el_contenido(self):
         for h, f in (("b.html", "b.html"), ("/b.html", "b.html"), ("./b.html#x", "b.html"), ("/", "index.html"),
