@@ -667,5 +667,230 @@ class Reparos280(unittest.TestCase):
                 boe.nombres_vigilados({ident: {"p"}}, {})
 
 
+ACT = "https://www.boe.es/buscar/act.php?id="
+
+
+class EnlaceDeLaCita(unittest.TestCase):
+    """Encargo del 24/12/2026 (lector del BOE por enlace): la cita con enlace se identifica por ese enlace, también de
+    otro diario; un enlace equivocado sigue dando error; una derogada citada como historia se puede marcar."""
+
+    # Fichas del BOE leídas el 24/12/2026 (API de legislación consolidada), reducidas a lo que usa el vigilante.
+    FICHAS = {
+        "BOA-d-2005-90006": ("Decreto Legislativo 1/2005, de 26 de septiembre, del Gobierno de Aragón, por el que se aprueba "
+                             "el texto refundido de las disposiciones dictadas por la Comunidad Autónoma de Aragón en "
+                             "materia de tributos cedidos.", "Comunidad Autónoma de Aragón", "N"),
+        "BOC-j-2009-90008": ("Decreto-Legislativo 1/2009, de 21 de abril, por el que se aprueba el Texto Refundido de las "
+                             "disposiciones legales vigentes dictadas por la Comunidad Autónoma de Canarias en materia de "
+                             "tributos cedidos.", "Comunidad Autónoma de Canarias", "N"),
+        "BOCT-c-2008-90028": ("Decreto Legislativo 62/2008, de 19 de junio, por el que se aprueba el texto refundido de la Ley "
+                              "de Medidas Fiscales en materia de Tributos cedidos por el Estado.",
+                              "Comunidad Autónoma de Cantabria", "N"),
+        "BOCL-h-2013-90254": ("Decreto Legislativo 1/2013, de 12 de septiembre, por el que se aprueba el texto refundido de "
+                              "las disposiciones legales de la Comunidad de Castilla y León en materia de tributos propios y "
+                              "cedidos.", "Comunidad de Castilla y León", "N"),
+        "BOE-A-2014-9626": ("Ley 6/2014, de 25 de julio, de Prevención, Calidad y Control ambiental de Actividades en la "
+                            "Comunitat Valenciana.", "Comunitat Valenciana", "N"),
+        "BOE-A-2024-26915": ("Real Decreto-ley 9/2024, de 23 de diciembre, por el que se adoptan medidas urgentes en materia "
+                             "económica, tributaria, de transporte, y de Seguridad Social.", "Jefatura del Estado", "S"),
+        "BOE-A-2025-26458": ("Real Decreto-ley 16/2025, de 23 de diciembre, por el que se prorrogan determinadas medidas.",
+                             "Jefatura del Estado", "S"),
+        # Mismo número, dos normas: las cita la misma página, cada una con su enlace.
+        "BOCM-m-2010-90068": ("Decreto Legislativo 1/2010, de 21 de octubre, del Consejo de Gobierno, por el que se aprueba "
+                              "el Texto Refundido de las Disposiciones Legales de la Comunidad de Madrid en materia de "
+                              "tributos cedidos por el Estado.", "Comunidad de Madrid", "N"),
+        "BOE-A-2011-10542": ("Decreto Legislativo 1/2010, de 5 de noviembre, por el que se aprueba el Texto Refundido de las "
+                             "disposiciones legales vigentes en la Región de Murcia en materia de tributos cedidos.",
+                             "Comunidad Autónoma de la Región de Murcia", "N"),
+        "BOE-A-2009-14964": ("Decreto Legislativo 1/2009, de 1 de septiembre, por el que se aprueba otro texto refundido.",
+                             "Otra comunidad", "N"),
+    }
+    ANALISIS = {"BOE-A-2014-9626": [{
+        "id_norma": "DOGV-r-2026-90268", "relacion": {"codigo": "270", "texto": "SE MODIFICA"},
+        "texto": "los arts. 14, 32, 43, 63, 84.a), 93.3, disposición adicional 6, el anexo II y SE AÑADE el art. 63 bis, "
+                 "por Decreto-ley 9/2026, de 6 de noviembre"}]}
+    PAGINAS = {
+        "donacion-de-padres-a-hijos-por-comunidades.html":
+            f'<p>Normas leídas: <a href="{ACT}BOA-d-2005-90006#a1322">Aragón, Decreto Legislativo 1/2005, artículos 132-2 '
+            f'y 132-6</a>; <a href="{ACT}BOC-j-2009-90008#a26sexies">Canarias, Decreto Legislativo 1/2009, artículo 26 '
+            f'sexies</a>; <a href="{ACT}BOCT-c-2008-90028#a8">Cantabria, Decreto Legislativo 62/2008, artículo 8</a>; '
+            f'<a href="{ACT}BOCL-h-2013-90254#a12">Castilla y León, Decreto Legislativo 1/2013, artículo 12</a>; '
+            f'<a href="{ACT}BOCM-m-2010-90068#a25">Madrid, Decreto Legislativo 1/2010, artículo 25</a>; '
+            f'<a href="{ACT}BOE-A-2011-10542#a4">Murcia, Decreto Legislativo 1/2010, artículo 4</a>.</p>',
+        "licencia-de-actividad-cambio-de-titularidad.html":
+            f'<p>Quien deja la actividad tiene que comunicarlo (<a href="{ACT}BOE-A-2014-9626#a6-2">Ley 6/2014, artículo 63 '
+            f'bis</a>, añadido por el Decreto-ley 9/2026 de la Generalitat). Una licencia que se extingue ya no se traspasa.</p>',
+        "pension-alemana-residente-en-espana.html":
+            "<p>Los trajo el Real Decreto-ley 9/2024 para 2025 y el Congreso lo derogó el 22 de enero de 2025.</p>",
+        "plusvalia-municipal-no-residente.html":
+            f'<p>Real Decreto-ley 16/2025, artículo 18, y su <a href="{ACT}BOE-A-2025-26458">derogación</a>.</p>',
+    }
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="avanza_boe_enlace_")
+        self.addCleanup(self.tmp.cleanup)
+        self.raiz = Path(self.tmp.name) / "web"
+        self.raiz.mkdir()
+        self.estado = str(Path(self.tmp.name) / "estado.json")
+        for pagina, html in self.PAGINAS.items():
+            (self.raiz / pagina).write_text(html, encoding="utf-8")
+        boe.MODIFICADORAS.clear()
+        self.addCleanup(boe.MODIFICADORAS.clear)
+        self.fichas = dict(self.FICHAS)
+
+    def red(self, url, formato="json"):
+        """El BOE de la prueba: fichas y análisis de arriba; la búsqueda por número no encuentra nada; lo demás, 404."""
+        m = boe.re.search(r"/id/([^/]+)/(metadatos|analisis)$", url)
+        if m and m[2] == "metadatos" and m[1] in self.fichas:
+            titulo, departamento, derogada = self.fichas[m[1]]
+            return {"data": [{"identificador": m[1], "titulo": titulo, "fecha_actualizacion": "20260101T000000Z",
+                              "departamento": {"codigo": "1", "texto": departamento},
+                              "estatus_derogacion": derogada, "vigencia_agotada": "N"}]}
+        if m and m[2] == "analisis" and m[1] in self.fichas:
+            return {"data": {"referencias": {"anteriores": [], "posteriores": self.ANALISIS.get(m[1], [])}}}
+        if "?query=" in url:
+            consulta = json.loads(boe.urllib.parse.unquote(url.split("?query=", 1)[1].split("&", 1)[0]))
+            norma = boe.re.search(r'"([^"]+)"', consulta["query"]["query_string"]["query"])[1]
+            return {"data": [{"identificador": i, "titulo": t} for i, (t, _, _) in self.fichas.items()
+                             if boe.RX_ID.fullmatch(i) and boe.es_esa_norma(norma, t)]}
+        raise LookupError("404")
+
+    def ejecutar(self, *extra):
+        salida = io.StringIO()
+        with mock.patch.object(sys, "argv", ["boe.py", "--raiz", str(self.raiz), "--estado", self.estado, *extra]), \
+             mock.patch.object(boe, "pide", side_effect=self.red), \
+             mock.patch.dict(boe.os.environ, {"GITHUB_ACTIONS": "", "GITHUB_STEP_SUMMARY": ""}), \
+             contextlib.redirect_stdout(salida), self.assertRaises(SystemExit) as fin:
+            boe.main()
+        return fin.exception.code, salida.getvalue()
+
+    def vigilada(self, salida, cita, ident):
+        self.assertRegex(salida, r"(?m)^- " + boe.re.escape(cita) + r"[^\n]*\(" + boe.re.escape(ident) + r"\) · ")
+
+    def test_los_siete_avisos_del_24_de_diciembre(self):
+        codigo, salida = self.ejecutar("--inicial")
+        self.assertEqual(codigo, 1)                                    # las dos derogadas, sin marcar: rojo
+        self.assertIn("2 errores", salida)
+        for cita, ident in (("Decreto Legislativo 1/2005", "BOA-d-2005-90006"),
+                            ("Decreto Legislativo 1/2009", "BOC-j-2009-90008"),
+                            ("Decreto Legislativo 62/2008", "BOCT-c-2008-90028"),
+                            ("Decreto Legislativo 1/2013", "BOCL-h-2013-90254"),
+                            ("Decreto-ley 9/2026", "BOE-A-2014-9626")):
+            with self.subTest(cita=cita):
+                self.vigilada(salida, cita, ident)
+        for ident in ("BOE-A-2024-26915", "BOE-A-2025-26458"):
+            self.assertRegex(salida, r"\(" + ident + r"\): el BOE la da por derogada")
+        # Revisadas las dos citas de historia, se marcan; al día siguiente no vuelven a salir.
+        self.assertEqual(self.ejecutar("--revisado", "Real Decreto-ley 9/2024;BOE-A-2025-26458")[0], 0)
+        codigo, salida = self.ejecutar()
+        self.assertEqual(codigo, 0)
+        self.assertIn("revisada como historia", salida)
+
+    def test_derogada_sin_marcar_o_con_todo_sigue_en_rojo(self):
+        self.ejecutar("--inicial")
+        for _ in range(2):
+            self.assertEqual(self.ejecutar()[0], 1)
+        codigo, salida = self.ejecutar("--revisado", "todo")
+        self.assertEqual(codigo, 1)
+        self.assertIn("2 errores", salida)
+
+    def test_derogada_revisada_vuelve_si_cambia_la_pagina_o_su_estado(self):
+        self.ejecutar("--inicial", "--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(self.ejecutar()[0], 0)
+        pagina = self.raiz / "pension-alemana-residente-en-espana.html"
+        pagina.write_text(pagina.read_text(encoding="utf-8").replace("22 de enero", "23 de enero"), encoding="utf-8")
+        codigo, salida = self.ejecutar()
+        self.assertEqual(codigo, 1)
+        self.assertIn("Ha cambiado su estado o una página que la cita", salida)
+        self.assertEqual(self.ejecutar("--revisado", "BOE-A-2024-26915")[0], 0)
+        # Otra página empieza a citarla: también vuelve.
+        (self.raiz / "nueva.html").write_text("<p>Real Decreto-ley 16/2025.</p>", encoding="utf-8")
+        self.assertEqual(self.ejecutar()[0], 1)
+        self.assertEqual(self.ejecutar("--revisado", "BOE-A-2025-26458")[0], 0)
+        # Cambia su estado en el BOE (ahora también con vigencia agotada): vuelve.
+        original = self.red
+
+        def red_agotada(url, formato="json"):
+            datos = original(url, formato)
+            if url.endswith("/BOE-A-2024-26915/metadatos"):
+                datos["data"][0]["vigencia_agotada"] = "S"
+            return datos
+        self.red = red_agotada
+        self.assertEqual(self.ejecutar()[0], 1)
+
+    def test_enlace_equivocado_sigue_dando_error(self):
+        """El número de la cita no casa con el título de la norma enlazada: error, sin buscar otra por número."""
+        (self.raiz / "mal.html").write_text(
+            f'<p>Según el <a href="{ACT}BOCT-c-2008-90028#a8">Decreto Legislativo 1/2009, artículo 8</a>.</p>',
+            encoding="utf-8")
+        codigo, salida = self.ejecutar("--inicial", "--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(codigo, 1)
+        self.assertIn("1 errores", salida)
+        self.assertRegex(salida, r"Decreto Legislativo 1/2009 \([^)]*mal\.html[^)]*\): la cita enlaza una norma que no es "
+                                 r"la suya: mal\.html: enlaza BOCT-c-2008-90028")
+        # Lo mismo con un enlace a una norma que el BOE no tiene: error, no búsqueda.
+        (self.raiz / "mal.html").write_text(
+            f'<p><a href="{ACT}BOA-d-2099-1">Decreto Legislativo 1/2009</a>.</p>', encoding="utf-8")
+        codigo, salida = self.ejecutar("--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(codigo, 1)
+        self.assertIn("BOA-d-2099-1 no se puede leer en el BOE", salida)
+
+    def test_enlace_de_la_frase_que_no_es_de_la_cita_no_la_identifica(self):
+        """Un enlace cercano de otra norma, sin relación registrada en el BOE, no decide: se busca por número (aquí no
+        aparece) y sale en rojo."""
+        (self.raiz / "otra.html").write_text(
+            f'<p>Ver <a href="{ACT}BOE-A-2014-9626">Ley 6/2014</a> y el Decreto-ley 4/2026 de la Generalitat.</p>',
+            encoding="utf-8")
+        codigo, salida = self.ejecutar("--inicial", "--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(codigo, 1)
+        self.assertRegex(salida, r"Decreto-ley 4/2026 \(otra\.html\): no aparece en la legislación consolidada")
+
+    def test_dos_normas_con_el_mismo_numero_se_vigilan_las_dos(self):
+        codigo, salida = self.ejecutar("--inicial", "--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(codigo, 0)
+        self.vigilada(salida, "Decreto Legislativo 1/2010 · BOCM-m-2010-90068", "BOCM-m-2010-90068")
+        self.vigilada(salida, "Decreto Legislativo 1/2010 · BOE-A-2011-10542", "BOE-A-2011-10542")
+        estado = json.loads(Path(self.estado).read_text(encoding="utf-8"))
+        self.assertEqual(estado["Decreto Legislativo 1/2010 · BOCM-m-2010-90068"]["id"], "BOCM-m-2010-90068")
+
+    def test_cita_suelta_no_se_lleva_a_la_norma_de_otra_frase(self):
+        """Ley 5/2025 valenciana (SEMILLA, sin enlace) y Ley 5/2025 gallega (la que modificó el texto refundido gallego
+        enlazado en su frase): cada página con la suya; la suelta no se va con la gallega."""
+        galicia, valencia, refundido = "BOE-A-2026-3385", "BOE-A-2025-99999", "BOE-A-2011-18161"
+        self.fichas.update({
+            galicia: ("Ley 5/2025, de 23 de diciembre, de medidas fiscales y administrativas.", "Comunidad Autónoma de Galicia", "N"),
+            valencia: ("Ley 5/2025, de 30 de mayo, de la Generalitat, de modificación de la Ley 13/1997.", "Comunitat Valenciana", "N"),
+            refundido: ("Decreto Legislativo 1/2011, de 28 de julio, texto refundido de tributos cedidos de Galicia.",
+                        "Comunidad Autónoma de Galicia", "N")})
+        self.ANALISIS = {**self.ANALISIS, refundido: [{"id_norma": galicia, "relacion": {"texto": "SE MODIFICA"},
+                                                       "texto": "el art. 7, por Ley 5/2025, de 23 de diciembre"}]}
+        (self.raiz / "itp.html").write_text("<p>El tipo general, en la redacción de la Ley 5/2025.</p>",
+                                            encoding="utf-8")
+        (self.raiz / "galicia.html").write_text(
+            f'<li>Decreto Legislativo 1/2011 (Galicia): <a href="{ACT}{refundido}">{refundido}</a> y '
+            f'<a href="https://www.xunta.gal/dog/">Ley 5/2025 en el DOG</a>.</li>',
+            encoding="utf-8")
+        with mock.patch.dict(boe.SEMILLA, {"Ley 5/2025": valencia}):
+            codigo, salida = self.ejecutar("--inicial", "--revisado", "BOE-A-2024-26915;BOE-A-2025-26458")
+        self.assertEqual(codigo, 0)
+        self.assertRegex(salida, r"Ley 5/2025 · " + galicia + r"[^\n]*\(" + galicia + r"\)")
+        self.assertRegex(salida, r"Ley 5/2025 · " + valencia + r"[^\n]*\(" + valencia + r"\)")
+        estado = json.loads(Path(self.estado).read_text(encoding="utf-8"))
+        self.assertEqual(estado["Ley 5/2025 · " + valencia]["id"], valencia)
+        self.assertNotIn("itp.html", [x for x in salida.splitlines() if galicia + ")" in x][0])
+
+    def test_lector_de_enlaces(self):
+        html = self.PAGINAS["licencia-de-actividad-cambio-de-titularidad.html"]
+        v = boe.enlaces_de_citas(html)
+        self.assertEqual(v["Ley 6/2014"]["dentro"], {"BOE-A-2014-9626"})
+        self.assertEqual(v["Decreto-ley 9/2026"]["dentro"], set())
+        self.assertEqual(v["Decreto-ley 9/2026"]["frases"], [frozenset({"BOE-A-2014-9626"})])
+        self.assertFalse(v["Decreto-ley 9/2026"]["suelta"])
+        self.assertTrue(boe.enlaces_de_citas("<p>Ley 6/2014.</p>")["Ley 6/2014"]["suelta"])
+        self.assertEqual(boe.ids_de_enlace(ACT + "BOC-j-2009-90008#a26"), {"BOC-j-2009-90008"})
+        self.assertEqual(boe.enlaces_boe(f'<a href="{ACT}BOC-j-2009-90008">x</a>'), set())   # solo BOE-A como cita propia
+        self.assertTrue(boe.es_esa_norma("Decreto Legislativo 1/2009", self.FICHAS["BOC-j-2009-90008"][0]))
+        self.assertFalse(boe.es_esa_norma("Decreto Legislativo 1/2009", self.FICHAS["BOCT-c-2008-90028"][0]))
+
+
 if __name__ == "__main__":
     unittest.main()

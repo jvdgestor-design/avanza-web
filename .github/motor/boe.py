@@ -159,6 +159,9 @@ RX_NORMA = re.compile(r"\b" + TIPOS + r"\s+(\d{1,4})/(\d{4})", re.I)
 RX_INGLES = re.compile(r"\b(Organic Law|Royal Decree-Law|Royal Legislative Decree|Royal Decree|Law)\s+(\d{1,4})/(\d{4})")
 RX_ORDEN = re.compile(r"\bOrden\s+([A-Z]{2,5})/(\d{1,5})/(\d{4})")
 RX_ID = re.compile(r"BOE-A-\d{4}-\d+")
+# Identificador de la legislación consolidada del BOE en un enlace act.php: del BOE o de otro diario que el BOE
+# consolida (BOA-d-2005-90006, BOC-j-2009-90008, BOCT-c-2008-90028, BOCL-h-2013-90254, DOGV-r-2026-90268...).
+RX_ID_ENLACE = re.compile(r"(?:BOE-A|[A-Z]{2,6}-[a-z])-\d{4}-\d+")
 RX_ALIAS = re.compile(r"\b(" + "|".join(re.escape(s) for s in sorted(ALIAS, key=len, reverse=True)) + r")\b")
 
 
@@ -180,6 +183,75 @@ def normaliza_html(s):
     s = htmlmod.unescape(s).replace(" ", " ").replace(" ", " ")
     s = re.sub(r"[‐‑‒–—]", "-", s)
     return re.sub(r"[ \t]+", " ", s) + " " + hrefs
+
+
+BLOQUES = (r"</?(?:p|div|li|ul|ol|h[1-6]|td|th|tr|table|br|dd|dt|dl|section|article|header|footer|nav|aside|figure|"
+           r"figcaption|blockquote|main)\b[^>]*>")
+
+
+def citas_por_numero(texto):
+    """Normas citadas por su número en un texto plano («Ley 35/2006», «Royal Decree 439/2007», «Orden HAC/623/2026»)."""
+    claves = {f"{canon_tipo(m.group(1))} {m.group(2)}/{m.group(3)}" for m in RX_NORMA.finditer(texto)}
+    claves |= {f"{INGLES[m.group(1)]} {m.group(2)}/{m.group(3)}" for m in RX_INGLES.finditer(texto)}
+    claves |= {f"Orden {m.group(1)}/{m.group(2)}/{m.group(3)}" for m in RX_ORDEN.finditer(texto)}
+    return claves
+
+
+def ids_de_enlace(href, rx=None):
+    """Identificadores de un enlace a boe.es (parámetro id o ELI conocido). Por defecto, de cualquier diario consolidado."""
+    url = urllib.parse.urlsplit(htmlmod.unescape(href))
+    if url.hostname not in ("boe.es", "www.boe.es") or url.scheme not in ("http", "https"):
+        return set()
+    ids = {i for i in urllib.parse.parse_qs(url.query).get("id", []) if (rx or RX_ID_ENLACE).fullmatch(i)}
+    ruta = url.path.rstrip("/").removesuffix("/con")
+    if ruta in ELI:
+        ids.add(ELI[ruta])
+    return ids
+
+
+RX_ANCLA = re.compile(r"<a\b([^>]*)>(.*?)</a\s*>", re.S | re.I)
+RX_HREF = re.compile(r"""\bhref\s*=\s*['"]([^'"]+)['"]""", re.I)
+# Fin de frase: punto seguido de espacio y mayúscula, paréntesis o comillas («… 63 bis). Una licencia…»).
+RX_FRASE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡(«\"\x01])")
+
+
+def enlaces_de_citas(html):
+    """Qué enlace a boe.es lleva cada norma citada por número en una página.
+
+    «dentro»: la cita está en el texto del propio enlace («<a href=…act.php?id=BOA-d-2005-90006>Aragón, Decreto
+    Legislativo 1/2005</a>»): ese enlace es el suyo. «frase»: la cita no tiene enlace propio, pero en la misma frase hay
+    enlaces («(<a …BOE-A-2014-9626>Ley 6/2014, artículo 63 bis</a>, añadido por el Decreto-ley 9/2026)»): candidatos que
+    solo valen si el BOE confirma la relación (main los comprueba)."""
+    anclas = []
+
+    def marca(m):
+        href = RX_HREF.search(m[1])
+        ids = ids_de_enlace(href[1]) if href else set()
+        if not ids:
+            return m[0]
+        anclas.append((ids, m[2]))
+        return f" \x01{len(anclas) - 1}\x03 "
+
+    s = RX_ANCLA.sub(marca, re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I))
+    s = re.sub(BLOQUES, "\x04", s, flags=re.I)
+    vinculos = {}
+
+    def de(clave):
+        return vinculos.setdefault(clave, {"dentro": set(), "frases": [], "suelta": False})
+    for ids, texto in anclas:
+        for clave in citas_por_numero(normaliza_html(texto)):
+            de(clave)["dentro"] |= ids
+    for trozo in normaliza_html(s).split("\x04"):
+        for frase in RX_FRASE.split(trozo):
+            cerca = set()
+            for n in re.findall(r"\x01(\d+)\x03", frase):
+                cerca |= anclas[int(n)][0]
+            for clave in citas_por_numero(re.sub(r"\x01\d+\x03", " ", frase)):
+                if cerca:
+                    de(clave)["frases"].append(frozenset(cerca))
+                else:
+                    de(clave)["suelta"] = True      # en esta frase la cita no tiene ningún enlace a boe.es
+    return vinculos
 
 
 class SinRespuesta(Exception):
@@ -246,9 +318,14 @@ def lista_resultados(datos):
     return []
 
 
+def sin_guion(s):
+    """«Decreto-Legislativo 1/2009» (título del BOC en el BOE) = «Decreto Legislativo 1/2009»; el número no se toca."""
+    return re.sub(r"(?<=[^\W\d_])-(?=[^\W\d_])", " ", s)
+
+
 def es_esa_norma(norma, titulo):
-    t = re.sub(r"\s+", " ", titulo).strip().lower()
-    esperado = TITULO_ESPERADO.get(norma, norma).lower()
+    t = sin_guion(re.sub(r"\s+", " ", titulo).strip().lower())
+    esperado = sin_guion(TITULO_ESPERADO.get(norma, norma).lower())
     if not (t.startswith(esperado + ",") or t.startswith(esperado + " ")):
         return False
     return TITULO_CONTIENE.get(norma, "") in t
@@ -327,6 +404,130 @@ def resuelve(norma):
     return None, "no aparece en la legislación consolidada del BOE"
 
 
+MODIFICADORAS = {}
+
+
+def modificadoras(ident, norma):
+    """Identificadores con los que el análisis del BOE de «ident» registra que «norma» la modifica («… SE AÑADE el art.
+    63 bis, por Decreto-ley 9/2026, de 6 de noviembre», id_norma DOGV-r-2026-90268). Vacío si no consta; "" si consta
+    sin identificador. Un documento sin texto consolidado (404) no tiene análisis: no consta que nada lo modifique."""
+    if ident not in MODIFICADORAS:
+        try:
+            datos = pide(f"{API}/id/{ident}/analisis")
+        except LookupError as e:
+            if str(e) != "404":
+                raise
+            datos = {"data": []}
+        refs = []
+
+        def recoge(nodo, dentro=False):
+            if isinstance(nodo, dict):
+                if dentro and isinstance(nodo.get("texto"), str):
+                    refs.append((str(nodo.get("id_norma") or ""), sin_guion(" ".join(nodo["texto"].split())).lower()))
+                for k, v in nodo.items():
+                    if isinstance(v, (dict, list)):
+                        recoge(v, dentro or k == "posteriores")
+            elif isinstance(nodo, list):
+                for v in nodo:
+                    recoge(v, dentro)
+        # Una norma sin modificaciones trae «data» vacío. Sin «data», la respuesta no vale.
+        if not isinstance(datos, dict) or not isinstance(datos.get("data"), (dict, list)):
+            raise LookupError("análisis del BOE sin datos")
+        recoge(datos["data"])
+        MODIFICADORAS[ident] = refs
+    patron = r"\bpor (?:el |la )?" + re.escape(sin_guion(norma).lower()) + r"(?![\d/])"
+    return {i for i, texto in MODIFICADORAS[ident] if re.search(patron, texto)}
+
+
+def veredicto(clave, ident, por_id):
+    """Qué es para la cita «clave» la norma enlazada «ident». Devuelve (modo, id, modificadoras):
+    ("propia", id, None)        su título empieza por la cita; o el BOE dice qué norma la modifica con ese número y su
+                                título es el de la cita (id = esa norma);
+    ("modificada", ident, M)    la cita la modifica y su texto consolidado incorpora el cambio; M, los identificadores que el
+                                BOE da a la cita («» si no da ninguno);
+    ("relacionada", None, None) su título nombra la cita sin serlo (la convalidación de un real decreto-ley);
+    ("ajena", título, None)     el enlace es de otra norma."""
+    fi = por_id[ident]["ficha"] if ident in por_id else ficha(ident)
+    titulo = fi.get("titulo") or ""
+    if titulo and es_esa_norma(clave, titulo):
+        return "propia", ident, None
+    otras = modificadoras(ident, clave)
+    if otras:
+        if len(otras) == 1 and "" not in otras:
+            propia = next(iter(otras))
+            try:
+                fp = por_id[propia]["ficha"] if propia in por_id else ficha(propia)
+                if fp.get("titulo") and es_esa_norma(clave, fp["titulo"]):
+                    return "propia", propia, None
+            except LookupError:
+                pass                      # sin texto en el BOE (DOGV-r-2026-90268): queda la que modifica
+        return "modificada", ident, frozenset(otras)
+    if re.search(r"(?<![\w/])" + re.escape(sin_guion(clave).lower()) + r"(?![\d/])", sin_guion(titulo.lower())):
+        return "relacionada", None, None
+    return "ajena", titulo, None
+
+
+def agrupa_por_enlace(clave, paginas, vinculos, por_id):
+    """Reparte las páginas de una cita por la norma que da su enlace. Devuelve (grupos, motivo); cada grupo es
+    (id, modificada, páginas, None) o, para las páginas sin enlace que la identifique, (None, False, páginas, apoyo):
+    se buscan por número, como siempre, y «apoyo» = (id, modificadoras) es la norma que la cita modifica, enlazada en
+    la misma frase, por si la búsqueda no la encuentra o da otra norma que la que dice el BOE.
+    - Enlace dentro de la cita que no es de esa norma: motivo de error, nunca búsqueda por número.
+    - Enlace de la misma frase: cuenta si es de esa norma; si es de la que ella modifica, solo como apoyo.
+    - Dos normas distintas con el mismo número, cada una con su enlace: un grupo para cada una."""
+    cache, fuertes, debiles, sueltas, malos = {}, {}, set(), set(), []
+
+    def ver(ident):
+        if ident not in cache:
+            cache[ident] = veredicto(clave, ident, por_id)
+        return cache[ident]
+
+    for pagina in sorted(paginas):
+        v = vinculos.get(pagina)
+        if not v:
+            sueltas.add(pagina)
+            continue
+        if v["suelta"]:
+            sueltas.add(pagina)
+        for ident in sorted(v["dentro"]):
+            try:
+                modo, res, _ = ver(ident)
+            except LookupError as e:
+                malos.append(f"{pagina}: {ident} no se puede leer en el BOE ({e})")
+                continue
+            if modo == "ajena":
+                malos.append(f"{pagina}: enlaza {ident}, que es «{res[:90]}»")
+            elif modo in ("propia", "modificada"):
+                fuertes.setdefault((res, modo == "modificada"), set()).add(pagina)
+        for cerca in v["frases"]:
+            identificada = False
+            for ident in sorted(cerca - v["dentro"]):
+                try:
+                    modo, res, otras = ver(ident)
+                except LookupError:
+                    continue              # un enlace cercano que no se puede leer no es el de esta cita
+                if modo == "propia":
+                    fuertes.setdefault((res, False), set()).add(pagina)
+                    identificada = True
+                elif modo == "modificada":
+                    debiles.add((res, otras))
+            if not identificada and not (cerca & v["dentro"]):
+                sueltas.add(pagina)
+    if malos:
+        return [], "la cita enlaza una norma que no es la suya: " + "; ".join(malos)
+    if any(not m for _, m in fuertes):
+        fuertes = {k: p for k, p in fuertes.items() if not k[1]}
+    grupos = [(ident, modificada, set(pags), None) for (ident, modificada), pags in sorted(fuertes.items())]
+    resto = set(sueltas) | (set(paginas) - set().union(set(), *fuertes.values()))
+    if resto:
+        semilla = SEMILLA.get(clave)
+        if len(grupos) == 1 and semilla in (None, grupos[0][0]):
+            grupos[0][2].update(resto)   # una cita es una norma en toda la web, como sin enlace
+        else:
+            apoyo = next(iter(debiles)) if len(debiles) == 1 else None
+            grupos.append((None, False, resto, apoyo))
+    return grupos, ""
+
 
 # Solo cuenta un ID que figure en un enlace oficial de la misma página.
 ELI = {
@@ -336,17 +537,10 @@ ELI = {
 
 
 def enlaces_boe(s):
+    """Los BOE-A enlazados en la página (cada uno se vigila como norma citada)."""
     ids = set()
-    for href in re.findall(r"""\bhref\s*=\s*['"]([^'"]+)['"]""", s, re.I):
-        url = urllib.parse.urlsplit(htmlmod.unescape(href))
-        if url.hostname not in ("boe.es", "www.boe.es") or url.scheme not in ("http", "https"):
-            continue
-        for ident in urllib.parse.parse_qs(url.query).get("id", []):
-            if RX_ID.fullmatch(ident):
-                ids.add(ident)
-        ruta = url.path.rstrip("/").removesuffix("/con")
-        if ruta in ELI:
-            ids.add(ELI[ruta])
+    for href in RX_HREF.findall(s):
+        ids |= ids_de_enlace(href, RX_ID)
     return ids
 
 
@@ -594,7 +788,9 @@ def sumario_fecha(cola, raiz, fecha):
     cola.revisada("sumario:" + fecha)
 
 
-def citas_de(raiz, enlaces=None):
+def citas_de(raiz, enlaces=None, vinculos=None):
+    """Normas citadas -> páginas. Con «enlaces», los BOE-A de cada página; con «vinculos», el enlace de cada cita
+    (enlaces_de_citas), unido en todas las páginas: una cita es una norma en toda la web."""
     citas = {}
     for ruta in sorted(glob.glob(os.path.join(raiz, "*.html"))):
         pagina = os.path.basename(ruta)
@@ -606,14 +802,29 @@ def citas_de(raiz, enlaces=None):
         claves = enlaces_boe(original)
         if enlaces is not None:
             enlaces[pagina] = claves.copy()
-        claves |= {f"{canon_tipo(m.group(1))} {m.group(2)}/{m.group(3)}" for m in RX_NORMA.finditer(texto)}
-        claves |= {f"{INGLES[m.group(1)]} {m.group(2)}/{m.group(3)}" for m in RX_INGLES.finditer(texto)}
-        claves |= {f"Orden {m.group(1)}/{m.group(2)}/{m.group(3)}" for m in RX_ORDEN.finditer(texto)}
+        if vinculos is not None:
+            for clave, v in enlaces_de_citas(original).items():
+                vinculos.setdefault(clave, {})[pagina] = v
+        claves |= citas_por_numero(texto)
         claves |= {ALIAS[m.group(1)] for m in RX_ALIAS.finditer(texto)}
         claves |= {m.group(0) for m in RX_ID.finditer(texto)}
         for c in claves:
             citas.setdefault(c, set()).add(pagina)
     return citas
+
+
+def huella_historia(raiz, fi, paginas):
+    """Huella de lo revisado de una norma derogada que se cita como historia: su estado en el BOE y cada página que la cita,
+    entera. Cualquier cambio de estado, de página o una página nueva que la cite la devuelve al rojo."""
+    contenido = {"derogada": bool(fi.get("derogada")), "agotada": bool(fi.get("agotada")),
+                 "anulada": bool(fi.get("anulada")), "paginas": {}}
+    for pagina in sorted(paginas):
+        try:
+            with open(os.path.join(raiz, pagina), "rb") as f:
+                contenido["paginas"][pagina] = hashlib.sha256(f.read()).hexdigest()
+        except OSError:
+            contenido["paginas"][pagina] = "sin fichero"
+    return hashlib.sha256(json.dumps(contenido, sort_keys=True).encode()).hexdigest()
 
 
 def anota(nivel, texto):
@@ -634,8 +845,8 @@ def main():
                     help="no hay estado anterior a propósito (primera ejecución): se toma como punto de partida")
     a = ap.parse_args()
 
-    enlaces = {}
-    citas = citas_de(a.raiz, enlaces)
+    enlaces, vinculos = {}, {}
+    citas = citas_de(a.raiz, enlaces, vinculos)
     previo = {}
     if os.path.isfile(a.estado):
         with open(a.estado, encoding="utf-8") as f:
@@ -647,8 +858,34 @@ def main():
     por_id = {}  # BOE-A -> {"claves": set, "paginas": set, "ficha": dict}
     previo_por_id = {v.get("id"): v for v in previo.values() if isinstance(v, dict) and v.get("id")}
 
+    tareas = []
     for clave, paginas in sorted(citas.items(), key=lambda par: (not RX_ID.fullmatch(par[0]), par[0])):
-        candidatos = [clave] if RX_ID.fullmatch(clave) else [SEMILLA.get(clave), "BUSCAR"]
+        grupos = [(None, False, paginas, None)]
+        if not RX_ID.fullmatch(clave) and clave in vinculos:
+            # La cita lleva enlace: manda su identificador, también de otro diario (BOA-d-…, BOC-j-…). La búsqueda
+            # por número queda para las citas sin enlace; un enlace que no es de esa norma es error, no se busca otra.
+            try:
+                grupos, motivo = agrupa_por_enlace(clave, paginas, vinculos[clave], por_id)
+            except SinRespuesta as e:
+                sin_red.append(f"{clave}: {e}")
+                continue
+            if motivo:
+                errores.append(f"{clave} ({', '.join(sorted(paginas))}): {motivo}")
+                continue
+        tareas += [(clave, *g) for g in grupos]
+
+    resueltas = []
+    for clave, enlazada, modificada, paginas, apoyo in tareas:
+        if RX_ID.fullmatch(clave):
+            candidatos = [clave]
+        elif enlazada:
+            candidatos = [enlazada]
+        else:
+            candidatos = [SEMILLA.get(clave), "BUSCAR"] + ([apoyo[0]] if apoyo else [])
+            if apoyo:
+                modificada, enlazada = True, apoyo[0]
+        # Con apoyo, el BOE dice qué identificador tiene la cita: la búsqueda no puede dar otro.
+        esperados = set(apoyo[1]) if apoyo and apoyo[1] and "" not in apoyo[1] else None
         guardado = None if RX_ID.fullmatch(clave) else (previo.get(clave) or {}).get("id")
         hallado, motivo = None, ""
         try:
@@ -664,7 +901,10 @@ def main():
                         cand, motivo = guardado, ""
                         avisos.append(f"{clave}: buscador del BOE caído; se usa el identificador guardado {guardado}")
                     if not cand:
-                        break
+                        continue
+                if esperados and cand != enlazada and cand not in esperados:
+                    motivo = f"{cand} no es la norma que el BOE registra como {clave} ({', '.join(sorted(esperados))})"
+                    continue
                 try:
                     fi = por_id[cand]["ficha"] if cand in por_id else ficha(cand)
                 except LookupError as e:
@@ -673,7 +913,7 @@ def main():
                 if not fi["titulo"]:
                     motivo = f"la ficha {cand} no trae título. Muestra: {json.dumps(fi['crudo'])[:300]}"
                     continue
-                if not RX_ID.fullmatch(clave) and not es_esa_norma(clave, fi["titulo"]):
+                if not RX_ID.fullmatch(clave) and not (cand == enlazada and modificada) and not es_esa_norma(clave, fi["titulo"]):
                     motivo = f"{cand} no es esa norma (BOE: «{fi['titulo'][:90]}»)"
                     continue
                 if DEPARTAMENTO_ESPERADO.get(clave, "") not in fi["departamento"].lower():
@@ -691,7 +931,17 @@ def main():
         if not hallado:
             errores.append(f"{clave} ({', '.join(sorted(paginas))}): {motivo or 'sin identificar'}")
             continue
-        por_id[hallado]["claves"].add(clave)
+        resueltas.append((clave, hallado, paginas))
+
+    # Dos normas con el mismo número, cada una con su enlace (Madrid y Murcia, Decreto Legislativo 1/2010): cada una se
+    # vigila aparte, con su propia entrada en el estado («Decreto Legislativo 1/2010 · BOCM-m-2010-90068»).
+    ids_de_cita = {}
+    for clave, hallado, _ in resueltas:
+        ids_de_cita.setdefault(clave, set()).add(hallado)
+    for clave, hallado, paginas in resueltas:
+        etiqueta = clave if len(ids_de_cita[clave]) == 1 else f"{clave} · {hallado}"
+        por_id[hallado]["claves"].add(etiqueta)
+        por_id[hallado].setdefault("citas", set()).add(clave)
         por_id[hallado]["paginas"] |= paginas
 
     nuevo, vigiladas = {}, []
@@ -704,7 +954,7 @@ def main():
         guardar = fi["actualizacion"]
         guardar_huella = fi.get("huella")
         if guardar_huella and not anterior.get("huella"):
-            if boe_id in DOCUMENTOS_XML or a.inicial or "todo" in revisado or boe_id in revisado or info["claves"] & revisado:
+            if boe_id in DOCUMENTOS_XML or a.inicial or "todo" in revisado or boe_id in revisado or (info["claves"] | info.get("citas", set())) & revisado:
                 avisos.append(f"{nombres} ({boe_id}): comienza la vigilancia del XML oficial; se guarda su primera huella")
             else:
                 # Sin texto consolidado y sin apuntar en DOCUMENTOS_XML: el identificador es el del enlace de la página, pero
@@ -717,14 +967,28 @@ def main():
                 guardar_huella = None
         if fi.get("anulada"):
             errores.append(f"{nombres} ({boe_id}): el BOE la da por judicialmente anulada. Revisar: {paginas}")
+        historia = next((v["historia"] for k, v in previo.items() if k in info["claves"] and isinstance(v, dict)
+                         and v.get("id") == boe_id and v.get("historia")), None)
         if fi["derogada"] or fi["agotada"]:
-            errores.append(f"{nombres} ({boe_id}): el BOE la da por {'derogada' if fi['derogada'] else 'con vigencia agotada'}. Revisar: {paginas}")
+            # Una página puede citarla como historia («derogado por…»). Revisada esa cita, se marca con su nombre o su BOE-A
+            # (nunca con «todo») y deja de salir mientras no cambien su estado en el BOE ni ninguna página que la cita.
+            estado_txt = "derogada" if fi["derogada"] else "con vigencia agotada"
+            sello = huella_historia(a.raiz, fi, info["paginas"])
+            if boe_id in revisado or (info["claves"] | info.get("citas", set())) & revisado:
+                historia = sello
+                avisos.append(f"{nombres} ({boe_id}): {estado_txt}; marcada como revisada (citada como historia) en {paginas}")
+            elif historia == sello:
+                avisos.append(f"{nombres} ({boe_id}): {estado_txt}, revisada como historia; ni su estado ni {paginas} han cambiado")
+            else:
+                errores.append(f"{nombres} ({boe_id}): el BOE la da por {estado_txt}. Revisar: {paginas}"
+                               + (". Ha cambiado su estado o una página que la cita desde que se revisó" if historia else "")
+                               + f". Si la página solo la cita como historia, marcarla: -f revisado=\"{boe_id}\"")
         if a.pendientes_desde and fi["actualizacion"][:8] >= a.pendientes_desde and not (
-                "todo" in revisado or boe_id in revisado or info["claves"] & revisado):
+                "todo" in revisado or boe_id in revisado or (info["claves"] | info.get("citas", set())) & revisado):
             antes = "pendiente de revisión"
         contenido_cambiado = bool(guardar_huella and anterior.get("huella") and guardar_huella != anterior["huella"])
         if antes and (fi["actualizacion"] != antes or contenido_cambiado):
-            if "todo" in revisado or boe_id in revisado or info["claves"] & revisado:
+            if "todo" in revisado or boe_id in revisado or (info["claves"] | info.get("citas", set())) & revisado:
                 avisos.append(f"{nombres} ({boe_id}): actualizada ({fi['actualizacion']}), marcada como revisada")
             else:
                 guardar_huella = anterior.get("huella", guardar_huella)
@@ -744,6 +1008,8 @@ def main():
             nuevo[c] = {"id": boe_id, "actualizacion": guardar, "titulo": fi["titulo"][:160]}
             if guardar_huella:
                 nuevo[c].update(huella=guardar_huella, fuente=fi["fuente"])
+            if historia and (fi["derogada"] or fi["agotada"]):
+                nuevo[c]["historia"] = historia
         vigiladas.append(f"{nombres} ({boe_id}) · {fi['actualizacion'][:8]} · {fi['departamento'][:40]} · «{fi['titulo'][:80]}»")
 
     # BOE caído (errores 5xx o de red): no es un cambio de norma. Se avisa sin poner en rojo mientras la última
