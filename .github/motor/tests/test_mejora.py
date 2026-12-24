@@ -2,6 +2,7 @@
 import datetime
 import io
 import json
+import re
 from contextlib import redirect_stdout
 from decimal import Decimal
 from pathlib import Path
@@ -196,6 +197,33 @@ class Comprobaciones(Paginas):
             self.assertEqual(m.idioma_de(en(idioma)), idioma)
             self.assertTrue([x for x in con(en(idioma), cita + ".", cita, texto) if x.startswith("número con letras que no está igual")], (texto, con(en(idioma), cita + ".", cita, texto)))
         self.assertEqual(con(PAGINA, dos + ".", dos, "El límite es de 2.000.000&nbsp;€."), [])
+
+    def test_en_ingles_tanto_al_mes_no_es_un_plazo_de_un_mes(self):
+        """Fallo de la noche del 23/12/2026: «£1,000 a month» daba un «un mes» sin origen y la propuesta se perdía."""
+        for texto, vale in (("a pension of £1,000 a month", [(Decimal(1000), "£")]), ("€10,350.50 a year", [(Decimal("10350.50"), "€")]), ("more than 183 days a year", [(Decimal(183), "día")]),
+                            ("2.5% a month", [(Decimal("2.5"), "%")]), ("it is filed twice a year", []), ("about 900 euros a week", [(Decimal(900), "€")]), ("$58,750\u00a0a year", [(Decimal(58750), "$")])):
+            self.assertEqual([(v, u) for v, u, _ in m.menciones(texto, "en")], vale, texto)
+
+    def test_en_ingles_un_plazo_de_un_mes_sigue_contando_detras_de_una_cifra(self):
+        """Los contraejemplos de la primera revisión del 409: un modelo, una fecha con su coma o su punto y «a month after»."""
+        for texto, unidad in (("within a month", "mes"), ("you have a month to reply", "mes"), ("a year after the sale", "año"), ("no more than one month", "mes"),
+                              ("Submit form 210 a month after the sale", "mes"), ("Submit form 210 a month at most", "mes"), ("from 1 March 2026, a month is enough", "mes"), ("It ended in 2026. A month is enough", "mes"),
+                              ("from 1 March 2026 a month is enough", "mes"), ("you pay £1,000 a month after the sale", "mes"), ("article 27 a year at most", "año")):
+            self.assertIn((Decimal(1), unidad), [(v, u) for v, u, _ in m.menciones(texto, "en")], texto)
+
+    def test_en_ingles_la_cantidad_y_su_frecuencia_tienen_que_estar_escritas_igual(self):
+        """Lo que pidieron la segunda y la tercera revisión del 409: la frecuencia de otro importe, de un plazo o de una declaración no vale."""
+        falta = lambda x: [f"cantidad con su frecuencia que no está escrita igual en la página ni en la cita: {x}"]   # noqa: E731
+        for original, otra, sale in (("A pension of £1,000 a month is taxed here", "£1,000 a month", []), ("A pension of £1,000 a\u00a0month is taxed here", "£1,000 a month", []),
+                                     ("A pension of £1,000 a month is taxed here", "£1,000 a day", falta("£1,000 a day")), ("A pension of £21,000 a month is taxed here", "£1,000 a month", ["número sin origen: 1000 £", *falta("£1,000 a month")]),
+                                     ("A pension of £1,000 a month is taxed here. A fee of £20 a day also applies", "£1,000 a day", falta("£1,000 a day")),
+                                     ("A pension of £1,000 a month is taxed here. You have a day to reply", "£1,000 a day", falta("£1,000 a day")),
+                                     ("A pension of £1,000 is taxed here and a return is filed every month", "£1,000 a month", falta("£1,000 a month")),
+                                     ("You file the form twice a year in this case", "the form twice a year", []), ("You file the form twice a year in this case", "the form twice a month", falta("twice a month"))):
+            pag = PAGINA.replace('lang="es"', 'lang="en"').replace("Otro párrafo.", original + ".")
+            mal = m.valida({"tipo": "insertar", "n": 2, "html": f"<p>You receive {otra}.</p>", "fuentes": [["prueba.html", re.sub(r"\s+", " ", original)]], "cuentas": []}, m.trozos(pag), self.tmp.name, pag, {}, {},
+                           "prueba.html")[1]
+            self.assertEqual(mal, sale, (original, otra))
 
     def test_lo_que_no_es_un_numero_no_se_cuenta(self):
         for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier")):
