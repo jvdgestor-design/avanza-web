@@ -35,11 +35,18 @@
 .fiscal .tablewrap{margin:22px 0}
 .fiscal table{min-width:0;table-layout:fixed}
 .fiscal th{color:var(--ink-soft);letter-spacing:.08em}
-.fiscal td{overflow-wrap:break-word;hyphens:auto}
+.fiscal td{overflow-wrap:break-word;hyphens:auto;vertical-align:top}
 .fiscal td:first-child{width:auto;white-space:normal}
 .fiscal .tabla-ip th,.fiscal .tabla-ip td{text-align:right}
 .fiscal .tabla-ip td+td{white-space:nowrap}
 .fiscal .tabla-ip th:first-child,.fiscal .tabla-ip td:first-child{text-align:left}
+.fiscal .t2 th:first-child{width:38%}
+.fiscal .t3 th:first-child{width:27%}
+.fiscal .t3 th:nth-child(2){width:43%}
+.fiscal .t4 th,.fiscal .t4 td{text-align:right}
+.fiscal .t4 th+th,.fiscal .t4 td+td{white-space:nowrap}
+.fiscal .t4 th:first-child,.fiscal .t4 td:first-child{text-align:left;width:40%}
+@media(max-width:640px){.fiscal .t4 th,.fiscal .t4 td{padding-left:5px;padding-right:5px}.fiscal .t4 th:first-child,.fiscal .t4 td:first-child{width:34%}.fiscal .t4 th{overflow-wrap:normal}}
 .fiscal .tnote{margin:14px 0 22px;color:var(--ink-soft);max-width:78ch}
 .fiscal .prose ul+p{margin-top:18px}
 .fiscal .prose p+h2,.fiscal .prose ul+h2{margin-top:38px}
@@ -111,18 +118,57 @@
     <ul><li><strong>Проверим, дарение ли это.</strong> К займу и к переводу собственных сбережений применяются другие правила.</li><li><strong>Определим регион.</strong> Деньги декларируют там, где вы провели больше всего дней за последние пять лет. Если вы переезжали, это не всегда тот регион, где вы живёте сейчас.</li><li><strong>Проверим договор до подписания.</strong> Кто дарит, откуда деньги и как их передают: от этого зависит льгота. Если дарят оба родителя, это два дарения, и льготу считают по каждому.</li><li><strong>Посчитаем налог и заполним modelo&nbsp;651.</strong> Форма на испанском, а свой случай можно описать по-русски.</li></ul>
   </div>
 </section>
-<section class="band" id="srok">
+<section class="band" id="skolko">
   <div class="wrap--narrow prose">
     <hr class="rule">
-    <h2>Сколько времени на декларацию</h2>
+    <h2>Сколько платят с денег от одного из родителей</h2>
+    <p>С договором, который требует ваш регион, и с декларацией, поданной в срок:</p>
+    <div class="tablewrap" role="region" aria-label="Налог на дарение в Испании с денег от одного из родителей, по регионам" tabindex="0">
+      <table class="t4">
+        <caption class="skip">Налог на дарение в Испании с денег от одного из родителей, по регионам</caption>
+        <thead><tr><th scope="col">Где вы живёте</th><th scope="col">50&nbsp;000&nbsp;€</th><th scope="col">100&nbsp;000&nbsp;€</th><th scope="col">200&nbsp;000&nbsp;€</th></tr></thead>
+        <tbody>
+          <tr><td>Валенсийское сообщество (Аликанте, Коста-Бланка)</td><td>0&nbsp;€</td><td>0&nbsp;€</td><td>125&nbsp;€</td></tr>
+          <tr><td>Балеарские острова (Майорка, Ибица)</td><td>0&nbsp;€</td><td>0&nbsp;€</td><td>0&nbsp;€</td></tr>
+          <tr><td>Канарские острова (Тенерифе)</td><td>5&nbsp;€</td><td>12&nbsp;€</td><td>32&nbsp;€</td></tr>
+          <tr><td>Мадрид</td><td>49&nbsp;€</td><td>124&nbsp;€</td><td>316&nbsp;€</td></tr>
+          <tr><td>Мурсия</td><td>49&nbsp;€</td><td>124&nbsp;€</td><td>316&nbsp;€</td></tr>
+          <tr><td>Андалусия (Малага, Марбелья)</td><td>50&nbsp;€</td><td>126&nbsp;€</td><td>316&nbsp;€</td></tr>
+          <tr><td>Каталония (Барселона)</td><td>2&nbsp;500&nbsp;€</td><td>5&nbsp;000&nbsp;€</td><td>10&nbsp;000&nbsp;€</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Суммы округлены до евро. Для сына или дочери от 21 года, у которых собственное имущество не дороже 390&nbsp;000&nbsp;€ и раньше подарков не было. Нормы (на испанском): закон Валенсийского сообщества 13/1997, статьи <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202#a10bis">10 bis</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202#a11">11</a> и <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202#a12bis">12 bis</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925#a5-6">Балеарские острова, 54</a>; <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a26sexies">Канарские острова, 26 sexies</a>; <a href="https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a25">Мадрид, 25</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542#a4">Мурсия, 4</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-2">Андалусия, 40</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-77">Каталония, 633-2</a>.</p>
+    <p>Если дарят оба родителя, это два дарения, и льготу считают по каждому. От других людей налог обычно выше: со 125&nbsp;000&nbsp;€ в Валенсийском сообществе вы заплатите 19&nbsp;914&nbsp;€, если дарит брат или сестра (13&nbsp;276&nbsp;€ с 1&nbsp;июня 2027 года), и 33&nbsp;437&nbsp;€, если дарит друг. Остальные регионы&nbsp;— <a href="ru-darenie-deneg-iz-za-rubezha.html#regiony">в руководстве</a>.</p>
+  </div>
+</section>
+<section class="band band--surface" id="srok">
+  <div class="wrap--narrow prose">
+    <hr class="rule">
+    <h2>Договор и срок в каждом регионе</h2>
     <p>Срок считают со дня дарения, даже если деньги дойдут до вашего счёта позже.</p>
-    <ul><li><strong>Месяц</strong>&nbsp;— в Валенсийском сообществе, Каталонии, на Балеарских и Канарских островах. На Балеарских&nbsp;— месяц и десять дней, если подать и заплатить онлайн.</li><li><strong>Два месяца</strong>&nbsp;— в Андалусии, но договор у нотариуса нужно подписать в течение месяца после передачи денег.</li><li><strong>Тридцать рабочих дней</strong>&nbsp;— в Мадриде, Мурсии и в государственной налоговой (AEAT). Туда декларируют жильё в другой стране, которое подарили жителю Испании, и деньги или жильё в Испании, если получатель живёт за границей.</li></ul>
-    <p>В Стране Басков и Наварре свои правила.</p>
+    <div class="tablewrap" role="region" aria-label="Что требует каждый регион и сколько времени на декларацию" tabindex="0">
+      <table class="t3">
+        <caption class="skip">Что требует каждый регион и сколько времени на декларацию</caption>
+        <thead><tr><th scope="col">Где вы живёте</th><th scope="col">Договор у нотариуса</th><th scope="col">Срок для modelo 651</th></tr></thead>
+        <tbody>
+          <tr><td>Валенсийское сообщество</td><td>Нужен, подписать до конца срока подачи. До 4&nbsp;000&nbsp;€ достаточно документа с квалифицированной электронной подписью</td><td>Один месяц</td></tr>
+          <tr><td>Балеарские острова</td><td>Нужен</td><td>Один месяц и ещё десять дней, если подать и заплатить онлайн</td></tr>
+          <tr><td>Канарские острова</td><td>Нужен</td><td>Один месяц</td></tr>
+          <tr><td>Мадрид</td><td>Нужен, если больше 10&nbsp;000&nbsp;€, подписать до конца срока подачи</td><td>Тридцать рабочих дней</td></tr>
+          <tr><td>Мурсия</td><td>Нужен, подписать до конца срока подачи</td><td>Тридцать рабочих дней</td></tr>
+          <tr><td>Андалусия</td><td>Нужен, если больше 5&nbsp;000&nbsp;€, подписать в течение месяца после передачи денег</td><td>Два месяца</td></tr>
+          <tr><td>Каталония</td><td>Нужен, подписать в течение месяца после передачи денег</td><td>Один месяц</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Для небольших сумм складывают всё, что тот же человек подарил вам за три года. Сроки (на испанском): <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202#a12ter">Валенсийское сообщество</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925#a9-2">Балеарские острова</a>, <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a27">Канарские острова</a>, <a href="https://www.comunidad.madrid/atencion-contribuyente/donaciones">Мадрид</a>, <a href="https://sede.carm.es/web/pagina?IDCONTENIDO=2185&amp;IDTIPO=240&amp;RASTRO=c%24m40288">Мурсия</a>, <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a6-10">Андалусия</a> и <a href="https://atc.gencat.cat/es/tributs/isd/donacions/termini/">Каталония</a>.</p>
+    <p>Если вы живёте в Испании и вам дарят жильё в другой стране или вы живёте за границей и вам дарят деньги или жильё в Испании, декларацию подают в государственную налоговую (AEAT), и на неё даётся <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1991-27678#a6-9">тридцать рабочих дней</a>. В Стране Басков и Наварре свои правила.</p>
     <h3>Если срок прошёл</h3>
     <p>Мы готовим и просроченную декларацию, а размер надбавки называем до начала работы: 1&nbsp;% от налога и ещё 1&nbsp;% за каждый полный месяц опоздания, а после двенадцати месяцев&nbsp;— 15&nbsp;% и проценты. Так будет, если подать её до того, как налоговая официально уведомит вас о действиях, указанных в статье 27.1 Общего налогового закона Испании. В Валенсийском сообществе тогда сохраняется и льгота 99&nbsp;%, если договор у нотариуса подписан вовремя. Если письмо из налоговой уже пришло, напишите, когда вы его получили.</p>
   </div>
 </section>
-<section class="band band--surface" id="lgoty">
+<section class="band" id="lgoty">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>Что нужно, чтобы не потерять льготу</h2>
@@ -130,7 +176,7 @@
     <p>Если дарит брат, сестра, дядя, тётя или племянник, налог выше: <a href="ru-darenie-deneg-iz-za-rubezha.html#valensiya">какие льготы есть у родственников в Валенсийском сообществе</a>. Как подписать договор, если родители живут в России,&nbsp;— <a href="ru-darenie-deneg-iz-za-rubezha.html#dogovor">в руководстве</a>.</p>
   </div>
 </section>
-<section class="band" id="zhilyo">
+<section class="band band--surface" id="zhilyo">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>Если вам дарят жильё в Испании</h2>
@@ -139,14 +185,14 @@
     <p>Если вы живёте за границей, тоже можно применить правила региона, где находится жильё,&nbsp;— подробнее в статье о наследстве и <a href="ru-nasledstvo-v-ispanii-nerezident.html">дарении нерезидентам</a>. Тем, кто живёт за пределами ЕС, может понадобиться представитель&nbsp;— резидент Испании.</p>
   </div>
 </section>
-<section class="band band--surface" id="how">
+<section class="band" id="how">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>Как мы работаем</h2>
     <ol><li>Вы коротко описываете ситуацию, и мы согласуем, что делаем и сколько это стоит.</li><li>Проверяем договор и документы. Сумму налога и расчёт вы видите до подачи.</li><li>Подаём декларацию с вашего разрешения. Для государственной налоговой присылаем форму о представительстве: вы подписываете её и возвращаете по электронной почте, нотариус для этого не нужен. В налоговую Валенсийского сообщества подаём от вашего имени, если можем подтвердить полномочия одним из способов, которые там принимают. Порядок подачи в вашем регионе называем вместе со стоимостью.</li><li>Вы получаете копию декларации и подтверждение подачи.</li></ol>
   </div>
 </section>
-<section class="band" id="documents">
+<section class="band band--surface" id="documents">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>С чего начать</h2>
@@ -155,21 +201,21 @@
     <p>NIE, проект договора и документы о деньгах понадобятся позже, когда мы согласуем работу. Если чего-то не знаете, всё равно напишите.</p>
   </div>
 </section>
-<section class="band band--surface" id="kto">
+<section class="band" id="kto">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>Кто ведёт дело</h2>
     <p>Дело ведёт Хосе Висенте Диас Мадрид (Jose Vicente Díaz Madrid), руководитель Grupo Avanza Consultores. У него испанский университетский диплом в области управления бизнесом (Diplomado en Ciencias Empresariales), более 20 лет опыта в бухгалтерии и администрировании и собственная практика с 2011 года. По-русски с вами общается Анна.</p>
   </div>
 </section>
-<section class="band" id="faq">
+<section class="band band--surface" id="faq">
   <div class="wrap--narrow">
     <hr class="rule">
     <h2>Частые вопросы</h2>
     <div class="faq"><details><summary>Сколько стоит ваша помощь?</summary><p>Зависит от региона, суммы, числа дарителей и от того, есть ли уже договор. Стоимость называем до начала работы, когда вы опишете свой случай.</p></details><details><summary>Родители в России. Можно всё оформить без их приезда?</summary><p>Обычно да. Родители могут оформить доверенность в консульстве Испании в Москве или Санкт-Петербурге, и тогда договор у испанского нотариуса подпишет их доверенное лицо. Другой путь&nbsp;— подписать сам договор у российского нотариуса, поставить апостиль и сделать перевод у присяжного переводчика. Подойдёт ли такой договор в вашем регионе, мы проверяем до подписания. Родителям понадобится и испанский номер, NIE или NIF: поможем его получить.</p></details><details><summary>Вы работаете только с Валенсией?</summary><p>Нет, с клиентами по всей Испании, дистанционно. В Патерне (Валенсия) можно и встретиться, по записи.</p></details><details><summary>Есть ли сумма, до которой ничего не нужно декларировать?</summary><p>Общего порога для всей Испании нет. В Мадриде денежные подарки не требуют декларации, если с учётом дарений от того же человека за предыдущие три года сумма не превышает 1&nbsp;000&nbsp;€. В остальных случаях декларация обычно нужна, даже если после льгот платить нечего.</p></details><details><summary>Родители дают мне деньги в долг. Это дарение?</summary><p>К настоящему займу, который нужно вернуть, применяются другие правила. Важны реальная договорённость и документы, одного назначения платежа мало. Проверим их до подачи декларации.</p></details><details><summary>Можно ли подписать договор дарения у нотариуса в другой стране?</summary><p>Можно, но подойдёт ли он для льготы, зависит от вашего региона. Мадрид допускает российский нотариальный договор с апостилем, если он отвечает испанским требованиям к нотариальному акту и в нём указано происхождение денег. Пришлите нам проект до подписания.</p></details><details><summary>Родители продали квартиру и дарят мне эти деньги. Чем подтвердить их происхождение?</summary><p>Договором продажи, выпиской о том, что деньги пришли родителям, и подтверждением перевода вам. В договоре дарения указывают, что деньги от этой продажи.</p></details><details><summary>Может ли банк спросить, откуда деньги?</summary><p>Да. Банк может попросить выписки, справки о зарплате или договор продажи. Можно ли провести перевод, он проверяет отдельно, с учётом санкций ЕС.</p></details></div>
   </div>
 </section>
-<section class="band band--surface" id="contact">
+<section class="band" id="contact">
   <div class="wrap--narrow prose">
     <hr class="rule">
     <h2>Обсудить ваш случай</h2>
