@@ -1,0 +1,220 @@
+{
+ "pagina": "form-721-spain-crypto-abroad.html",
+ "fecha": "2026-12-24",
+ "huella": "d78ff49b979e12c1535eb0fe516882922d8dc467c4ca4c9aa899751cc6cdb710",
+ "cambios": [
+  {
+   "tipo": "sustituir",
+   "n": 3,
+   "html": "Grupo Avanza Consultores, <a href=\"who-handles-your-case.html\">tax and accounting adviser</a> in Paterna (Valencia), checks custody, balances and earlier returns, prepares the form and files it with your authorisation. We advise online across Spain and reply in written English by email. In the Basque Country and Navarre, the rules and deadlines of their own regional tax authority (Hacienda foral) apply.",
+   "pregunta": "",
+   "por_que": "La regla estatal debe decir desde el principio que País Vasco y Navarra tienen su propia Hacienda, como ya hace la versión española.",
+   "fuentes": [
+    [
+     "modelo-721-criptomonedas-extranjero.html",
+     "En el País Vasco y en Navarra rigen las normas y los plazos de su Hacienda foral."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p class=\"lead\">Grupo Avanza Consultores, <a href=\"who-handles-your-case.html\">tax and accounting adviser</a> in Paterna (Valencia), checks custody, balances and earlier returns, prepares the form and files it with your authorisation. We advise online across Spain and reply in written English by email.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "insertar",
+   "n": 3,
+   "html": "<table class=\"tabla-plazos\"><caption>Form 721 by case (state rules, individuals resident in Spain)</caption><thead><tr><th>Your situation</th><th>Form 721</th></tr></thead><tbody><tr><td>Custodian subject to the Spanish reporting obligation (additional provision thirteen.6, Personal Income Tax Act)</td><td>Not held abroad: outside form 721</td></tr><tr><td>Foreign custody, combined value above €50,000 at 31 December, no earlier return</td><td>File, reporting all currencies within the obligation</td></tr><tr><td>Foreign custody, combined value of €50,000 or less at 31 December, no earlier return</td><td>No form 721 for that year</td></tr><tr><td>Wallet with private keys under your control, hot or cold</td><td>Not counted</td></tr><tr><td>Earlier return filed; combined balance at 31 December more than €20,000 above the balance that triggered it</td><td>File again</td></tr><tr><td>Earlier return filed; increase of €20,000 or less and no reportable status ended</td><td>No new return that year</td></tr><tr><td>A status that required you to report a currency ended during the year</td><td>As a rule, file: units and euro value on the date it ended</td></tr><tr><td>Currency first bought and sold in the same year, before 31 December, with no previous obligation to report it</td><td>Do not report that disposal</td></tr></tbody></table>",
+   "pregunta": "",
+   "por_que": "Tabla que decide por casos, con las situaciones que busca la gente: primera vez, umbral, monedero propio, años siguientes y ventas.",
+   "fuentes": [
+    [
+     "BOE-A-2007-15984#a4-3",
+     "Las monedas virtuales se entenderán situadas en el extranjero cuando la persona o entidad o establecimiento permanente que las custodie"
+    ],
+    [
+     "BOE-A-2007-15984#a4-3",
+     "No existirá obligación de informar sobre ninguna moneda virtual cuando los saldos a 31 de diciembre a los que se refiere el apartado 3.c) valorados en euros no superen, conjuntamente, los 50.000 euros."
+    ],
+    [
+     "BOE-A-2007-15984#a4-3",
+     "En caso de superarse dicho límite conjunto deberá informarse sobre todas las monedas virtuales."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "Coins in a non-custodial wallet, with private keys under your control, are excluded from the form 721 calculation."
+    ],
+    [
+     "BOE-A-2007-15984#a4-3",
+     "solo será obligatoria cuando el saldo conjunto a que se refiere el apartado 5.d) hubiese experimentado un incremento superior a 20.000 euros respecto del que determinó la presentación de la última declaración"
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "if a status that previously required you to report a currency ends before 31 December, you generally report that change on form 721 for that year."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "If you first buy a currency during the year and sell it before 31 December, with no previous obligation to report it, you do not report the disposal"
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p class=\"lead\">Grupo Avanza Consultores, <a href=\"who-handles-your-case.html\">tax and accounting adviser</a> in Paterna (Valencia), checks custody, balances and earlier returns, prepares the form and files it with your authorisation. We advise online across Spain and reply in written English by email.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "sustituir",
+   "n": 42,
+   "html": "Do coins in my own wallet or a hardware wallet count?",
+   "pregunta": "",
+   "por_que": "Recoge la búsqueda «hardware wallet modelo 721» con las palabras de la gente.",
+   "fuentes": [
+    [
+     "form-721-spain-crypto-abroad.html",
+     "The Tax Agency says actual custody determines this, whether the wallet is hot or cold."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<summary>Do coins in my own wallet count?</summary>",
+    0
+   ]
+  },
+  {
+   "tipo": "sustituir",
+   "n": 43,
+   "html": "No, if you control the private keys and no third party holds them in custody for you. The Tax Agency says actual custody matters, whether the wallet is hot or cold, so a hardware wallet where only you hold the keys is outside form 721.",
+   "pregunta": "",
+   "por_que": "Contesta de forma directa la duda sobre el monedero físico (hardware wallet).",
+   "fuentes": [
+    [
+     "form-721-spain-crypto-abroad.html",
+     "No, if you control the private keys and no third party holds them in custody for you."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "Coins in a non-custodial wallet, with private keys under your control, are excluded from the form 721 calculation."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>No, if you control the private keys and no third party holds them in custody for you. The Tax Agency says actual custody matters, whether the wallet is hot or cold.</p>",
+    0
+   ]
+  },
+  {
+   "tipo": "pregunta",
+   "n": 0,
+   "html": "It depends on the legal entity that holds your coins in custody, not on the app’s brand or website country. If that entity is not subject to the Spanish reporting obligation in additional provision thirteen.6 of the Personal Income Tax Act, your coins there count as held abroad; the Tax Agency describes this as a non-resident provider without a permanent establishment in Spain. Those balances then go into the €50,000 combined total with your other foreign-held coins.",
+   "pregunta": "Do I declare crypto on Binance, Coinbase or another exchange in form 721?",
+   "por_que": "Es una pregunta frecuente de la gente que la página no contesta directamente.",
+   "fuentes": [
+    [
+     "form-721-spain-crypto-abroad.html",
+     "The app’s brand, website country or trading currency is not enough: identify the legal entity providing custody."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "The Tax Agency describes this as a non-resident provider without a permanent establishment in Spain."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "The threshold applies to the total, not separately to each platform or cryptocurrency."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": null
+  },
+  {
+   "tipo": "pregunta",
+   "n": 0,
+   "html": "No. Form 721 is an information return: it reports each custodian, each currency and its balances in units and in euros. It is filed from 1 January to 31 March of the following year and does not replace a review of your other tax obligations.",
+   "pregunta": "Is form 721 part of my income tax return?",
+   "por_que": "Contesta la búsqueda «modelo 721 or income tax return».",
+   "fuentes": [
+    [
+     "form-721-spain-crypto-abroad.html",
+     "Form 721 is an information return, separate from"
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "it does not replace a review of your other tax obligations."
+    ],
+    [
+     "BOE-A-2007-15984#a4-3",
+     "Los saldos de cada tipo de moneda virtual a 31 de diciembre expresados en unidades de moneda virtual y su valoración en euros."
+    ],
+    [
+     "form-721-spain-crypto-abroad.html",
+     "The ordinary filing window is 1 January to 31 March of the following year."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": null
+  },
+  {
+   "tipo": "sustituir",
+   "n": 25,
+   "html": "We check whether a return is due, reconcile the records you supply from custodians and wallets, review earlier years and <a href=\"modelo-720-filing-service-spain.html\">prepare the return and its authorised filing</a>. Form 721 is an information return, separate from <a href=\"form-720-spain-assets-abroad.html\">form 720 for other assets abroad</a>; it does not replace a review of your other tax obligations.",
+   "pregunta": "",
+   "por_que": "Quita «We reply in written English by email», que ya aparece en los trozos 3 y 53.",
+   "fuentes": [
+    [
+     "form-721-spain-crypto-abroad.html",
+     "We check whether a return is due, reconcile the records you supply from custodians and wallets, review earlier years and"
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>We check whether a return is due, reconcile the records you supply from custodians and wallets, review earlier years and <a href=\"modelo-720-filing-service-spain.html\">prepare the return and its authorised filing</a>. Form 721 is an information return, separate from <a href=\"form-720-spain-assets-abroad.html\">form 720 for other assets abroad</a>; it does not replace a review of your other tax obligations. We reply in written English by email.</p>",
+    0
+   ]
+  }
+ ],
+ "pendientes": [],
+ "fuera": [
+  {
+   "cambio": {
+    "tipo": "insertar",
+    "n": 17,
+    "html": "<h3>Example with round numbers</h3><p>At 31 December of your first year you hold €30,000 with one foreign custodian and €25,000 with another: €55,000 in total. That is above €50,000, so you file form 721 and report both. Coins in a hardware wallet where you hold the private keys are not added. At 31 December of the next year the two custodians hold €70,000. The increase is €15,000, not more than €20,000, so no new return is due unless a reportable status ended. If a year later the total is €80,000, the increase over the €55,000 that triggered your last return is €25,000, so you file again.</p>",
+    "por_que": "Un ejemplo con cifras redondas que muestra cómo se suman los custodios y cómo funciona el aumento de más de 20.000 € en los años siguientes.",
+    "fuentes": [
+     [
+      "BOE-A-2007-15984#a4-3",
+      "No existirá obligación de informar sobre ninguna moneda virtual cuando los saldos a 31 de diciembre a los que se refiere el apartado 3.c) valorados en euros no superen, conjuntamente, los 50.000 euros."
+     ],
+     [
+      "BOE-A-2007-15984#a4-3",
+      "En caso de superarse dicho límite conjunto deberá informarse sobre todas las monedas virtuales."
+     ],
+     [
+      "BOE-A-2007-15984#a4-3",
+      "solo será obligatoria cuando el saldo conjunto a que se refiere el apartado 5.d) hubiese experimentado un incremento superior a 20.000 euros respecto del que determinó la presentación de la última declaración"
+     ],
+     [
+      "form-721-spain-crypto-abroad.html",
+      "Coins in a non-custodial wallet, with private keys under your control, are excluded from the form 721 calculation."
+     ]
+    ],
+    "cuentas": [
+     "30000 + 25000 = 55000",
+     "70000 - 55000 = 15000",
+     "80000 - 55000 = 25000"
+    ]
+   },
+   "motivos": [
+    "número con letras que no está igual en la página ni en la cita: one",
+    "número con letras que no está igual en la página ni en la cita: a (año)"
+   ]
+  }
+ ],
+ "faltan": [
+  "Texto del artículo 4 de la Orden HFP/886/2023 (BOE-A-2023-17429), que la página cita para el plazo; el plazo se sostiene hoy con el artículo 42 quater.6.",
+  "Normativa del IRPF sobre las ganancias por venta de criptomonedas, para contestar del todo «modelo 721 or income tax return»; sin ella no se dice qué se tributa en la renta.",
+  "Confirmación de que el régimen sancionador del artículo 198 de la LGT se aplica al modelo 721, para contestar qué pasa si se presenta fuera de plazo."
+ ],
+ "titulo": "Modelo 721 Spain 2026: crypto abroad, €50,000 and deadline",
+ "general": ""
+}
