@@ -939,3 +939,11 @@ main p.firma+p:not([class]):not([style*="margin"]){margin-top:14px}
 /* 372 · tres fichas en las que el título saltaba de h1 a h3: ahora son h2 y se ven igual que antes. */
 main .band .prose--h2 h2{font-size:22px;font-weight:600!important;line-height:inherit;letter-spacing:-.015em;margin:38px 0 10px;color:var(--ink)}
 main .band .prose--h2 h2+p:not([class]):not([style*="margin"]){margin-top:0}
+
+/* 435 · pantallas muy estrechas (menos de 360 px): las tablas aprietan letra y márgenes para que nada se salga de su celda. */
+@media(max-width:359px){
+main .tablewrap th,main .tablewrap td{font-size:12px!important;padding-left:4px!important;padding-right:4px!important;letter-spacing:-.01em!important}
+main .tablewrap th{font-size:11.5px!important;white-space:normal!important;hyphens:auto;overflow-wrap:break-word}
+main .fiscal .tablewrap .t4 th:first-child,main .fiscal .tablewrap .t4 td:first-child,main.fiscal .tablewrap .t4 th:first-child,main.fiscal .tablewrap .t4 td:first-child{width:27%!important}
+main a[href^="mailto:"]{overflow-wrap:anywhere}
+}
