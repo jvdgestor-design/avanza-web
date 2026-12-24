@@ -3,23 +3,40 @@
 # rama que cambia páginas acaba en un sello que cita ese REPASO con dictamen favorable, 0 NO y la huella de los
 # ficheros que la rama cambia (.github/motor/repaso_sello.py). Sin REPASO, con dictamen NO o con la huella de otro
 # contenido, queda en rojo. Una rama que no cambia páginas sale bien sin pedir nada.
-# Corre al subir el sello (que no cambia ficheros: por eso no hay filtro de rutas), al abrir el PR y en cada subida a
-# un PR abierto. Una subida sin sello y sin PR es un borrador: el trabajo se salta (gris) y GitHub no manda el correo
-# de «Run failed» (24/12/2026, 388). El sello se reconoce por su línea «Revisado: <commit>», obligatoria en fusion.py;
-# quien suba algo sin ella a un PR abierto sigue saliendo en rojo, ahora por «synchronize».
+# Corre en cada subida a una rama (también la del sello, que no cambia ficheros: por eso no hay filtro de rutas)
+# y al abrir el PR. Una subida sin sello y sin petición abierta es un borrador: «mira» lo comprueba y «revision» se
+# salta, en gris y sin correo de «Run failed» (24/12/2026, 388). Ante cualquier duda, o si «mira» falla, se comprueba.
 # El revisor por API (.github/motor/revisor.py) sigue en el repositorio, sin uso.
 name: Revisión puerta 5
 on:
   push:
     branches-ignore: [main, "motor/**"]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  mira:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # solo para saber si la rama tiene una petición abierta
+    outputs:
+      comprobar: ${{ steps.mira.outputs.comprobar }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sello o petición abierta
+        id: mira
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/motor/puerta5_hace_falta.py
   revision:
-    if: "github.event_name != 'push' || contains(github.event.head_commit.message, 'Revisado: ')"
+    needs: mira
+    # Solo se salta con un «no» expreso: si «mira» no corre (PR, a mano), falla o no contesta, la comprobación corre.
+    if: ${{ !cancelled() && needs.mira.outputs.comprobar != 'no' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
