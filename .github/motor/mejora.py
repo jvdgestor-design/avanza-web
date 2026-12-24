@@ -397,6 +397,7 @@ LEXICO = {
                             "восемьсот|восьмисот девятьсот|девятисот", 100, 100)},
                   {**dict.fromkeys("тысяча тысячи тысяч тысячу тысячам".split(), 1000), **dict.fromkeys("миллион миллиона миллионов".split(), 10**6),
                    **dict.fromkeys("миллиард миллиарда миллиардов".split(), 10**9)}, "и")}
+ENLACE = {"es": "y", "en": "and", "de": "und", "fr": "et", "ru": "и"}
 _DE = {"null": 0, **_tabla("ein|eins zwei|zwo drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn", 1),
        **_tabla("zwanzig dreißig|dreissig vierzig fünfzig sechzig siebzig achtzig neunzig", 20, 10)}
 
@@ -436,7 +437,7 @@ def letras(texto, idioma):
         if not palabras_[k][2]:
             k += 1
             continue
-        ini, fin, total, parcial, escala, solo_uno = palabras_[k][0], palabras_[k][1], 0, 0, 0, True
+        ini, fin, total, parcial, escalas, solo_uno = palabras_[k][0], palabras_[k][1], 0, 0, 0, True
         ultimo = None
         while k < len(palabras_):
             a, z, p_, w = palabras_[k]
@@ -452,20 +453,26 @@ def letras(texto, idioma):
             if not p_:
                 break
             clase, n = p_
-            if clase == "por":
-                if n >= 1000 and escala and n > escala:
-                    total, parcial, escala = (total + parcial) * n, 0, n
-                elif n >= 1000:
-                    total, parcial, escala = total + (parcial or 1) * n, 0, n
-                else:
-                    parcial = (parcial or 1) * n
+            if clase == "por" and n >= 1000:
+                total, parcial, escalas = (parcial or 1) * n, 0, escalas + 1
+            elif clase == "por":
+                parcial = (parcial or 1) * n
             elif ultimo is not None and not _cabe(parcial, n, idioma):
                 break
             else:
                 parcial += 76 if _ochenta(parcial, n, idioma) else n
             solo_uno, ultimo, fin, k = solo_uno and clase == "uno" and w not in CARDINAL, n, z, k + 1
-        salida.append((ini, fin, Decimal(total + parcial), solo_uno))
+        # Con dos escalas («dos mil millones», «un millón doscientos mil») no se calcula: tiene que estar escrito igual en la fuente.
+        salida.append((ini, fin, Decimal(total + parcial) if escalas < 2 else None, solo_uno))
     return salida
+
+
+def _sigue(t, z, idioma):
+    """Hasta dónde sigue un número que ya lleva cifras y escala: «2 millones [quinientos mil]». La misma z si no sigue."""
+    m = re.match(rf"(?:\s+{ENLACE.get(idioma, 'y')})?\s+([^\W\d_]+|\d[\d.,]*)", t[z:], re.I)
+    w = m[1].lower() if m else "-"
+    p_ = _palabra(w, idioma)
+    return _sigue(t, z + m.end(), idioma) if w[0].isdigit() or p_ and (p_[0] != "uno" or w in CARDINAL) else z
 
 
 def _ochenta(parcial, n, idioma):
@@ -484,8 +491,10 @@ def menciones(texto, idioma):
     t, halladas = re.sub(r"[\u00a0\u202f\u2009]", " ", texto), []
     for m in RX_NUM.finditer(t):
         v, z = valor(m[0], idioma), m.end()
-        while isinstance(v, Decimal) and (g := re.match(r"\s+([^\W\d_]+)", t[z:])) and (p_ := _palabra(g[1].lower(), idioma)) and p_[0] == "por" and p_[1] >= 1000:
+        if isinstance(v, Decimal) and (g := re.match(r"\s+([^\W\d_]+)", t[z:])) and (p_ := _palabra(g[1].lower(), idioma)) and p_[0] == "por":
             v, z = v * p_[1], z + g.end()        # «2 millones», «2,5 Millionen»
+            if (y := _sigue(t, z, idioma)) > z:  # «2 millones mil»: no se calcula; vale si está escrito igual en la fuente
+                v, z = None, y
         halladas.append((m.start(), z, v, False))
     halladas += [x for x in letras(t, idioma) if not any(a <= x[0] < z for a, z, _, _ in halladas)
                  and (x[2] not in (100, 1000) or not re.search(r"\b(?:por|pour|von)\s+$", t[:x[0]], re.I))]

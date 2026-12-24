@@ -142,14 +142,14 @@ class Comprobaciones(Paginas):
     def test_los_numeros_escritos_con_letras_tambien_necesitan_origen(self):
         for texto, falla in (("El plazo es de setenta y siete días.", ["número sin origen: 77 día"]), ("El plazo es de un día.", ["número sin origen: 1 día"]),
                              ("El plazo es de un solo día.", ["número sin origen: 1 día"]), ("El plazo es de cero días.", ["número sin origen: 0 día"]),
-                             ("El límite es de dos mil millones de euros.", ["número sin origen: 2000000000 €"]), ("Hay un par de días.", ["cantidad escrita que no está en la página ni en la cita: par"]),
+                             ("El límite es de dos mil millones de euros.", ["número que no se sabe leer en este idioma: dos mil millones"]), ("Hay un par de días.", ["cantidad escrita que no está en la página ni en la cita: par"]),
                              ("El plazo es de ciento veinte días.", ["número sin origen: 120 día"]), ("El plazo es de veinte días.", []),
                              ("Se paga la mitad.", ["cantidad escrita que no está en la página ni en la cita: mitad"]), ("Lo firma un heredero.", [])):
             self.assertEqual(self.valida(tipo="insertar", n=self.n("Otro párrafo"), html=f"<p>{texto}</p>", fuentes=[CITA])[1], falla, texto)
         for idioma, texto, vale, unidad in (
                 ("es", "doscientos cincuenta mil euros", 250000, "€"), ("es", "ciento ochenta y tres días", 183, "día"), ("es", "ciento un días", 101, "día"),
                 ("es", "veintiún días", 21, "día"), ("es", "un mes", 1, "mes"), ("es", "el 19 por ciento", 19, "%"), ("es", "dos millones de euros", 2000000, "€"),
-                ("es", "dos mil millones de euros", 2 * 10**9, "€"), ("es", "dos mil quinientos millones de euros", 2500 * 10**6, "€"), ("es", "un millón doscientos mil euros", 1200000, "€"),
+                ("es", "300 mil euros", 300000, "€"), ("es", "2 millones y una vivienda", 2000000, ""),
                 ("es", "2 millones de euros", 2000000, "€"), ("es", "un único mes", 1, "mes"), ("en", "zero days", 0, "día"), ("en", "one single day", 1, "día"), ("en", "1.5 million euros", 1500000, "€"),
                 ("de", "zwei Milliarden Euro", 2 * 10**9, "€"), ("de", "ein einziger Tag", 1, "día"), ("fr", "deux milliards d’euros", 2 * 10**9, "€"), ("fr", "un seul jour", 1, "día"),
                 ("ru", "два миллиарда евро", 2 * 10**9, "€"), ("ru", "ноль дней", 0, "día"), ("ru", "одного наследника", 1, ""),
@@ -160,6 +160,21 @@ class Comprobaciones(Paginas):
                 ("ru", "двадцати пяти дней", 25, "día"), ("ru", "двести тысяч евро", 200000, "€"), ("ru", "шестимесячный срок", 6, "mes"), ("ru", "в течение месяца", 1, "mes")):
             self.assertEqual([(v, u) for v, u, _ in m.menciones(texto, idioma)], [(Decimal(vale), unidad)], texto)
         self.assertEqual([v for v, _, _ in m.menciones("de veinte días y treinta euros", "es")], [20, 30])
+
+    def test_un_numero_con_dos_escalas_no_se_calcula_y_vale_solo_si_esta_escrito_igual(self):
+        for idioma, texto in (("es", "dos mil millones de euros"), ("es", "un millón doscientos mil euros"), ("es", "dos billones tres mil millones de euros"), ("es", "2 mil millones de euros"),
+                              ("es", "2 millones mil euros"), ("es", "2 millones quinientos mil euros"), ("es", "2 millones y 300.000 euros"), ("en", "2 million and 500 pounds"),
+                              ("de", "2 Milliarden 300 Millionen Euro"), ("fr", "2 milliards 300 millions"), ("ru", "два миллиона пятьсот тысяч евро")):
+            self.assertIsNone(m.menciones(texto, idioma)[0][0], texto)
+        con = lambda norma, cita, texto: m.valida({"tipo": "insertar", "n": self.n("Otro párrafo"), "html": f"<p>{texto}</p>", "fuentes": [["BOE-A-2000-2#a1", cita]], "cuentas": []},      # noqa: E731
+                                                  m.trozos(PAGINA), self.tmp.name, PAGINA, {**NORMA, "BOE-A-2000-2#a1": norma}, {}, "prueba.html")[1]
+        for norma, cita, texto in (("El límite será de 1.002.000 euros en todo caso.", "El límite será de 1.002.000 euros", "dos mil millones de euros"),
+                                   ("El límite será de 2.000.000.000 euros en todo caso.", "El límite será de 2.000.000.000 euros", "2 millones mil euros"),
+                                   ("El límite será de 2.000.000.003.000.000.000 euros en todo caso.", "El límite será de 2.000.000.003.000.000.000 euros", "dos billones tres mil millones de euros")):
+            self.assertIn("número que no se sabe leer en este idioma", con(norma, cita, f"El límite es de {texto}.")[0], texto)
+        self.assertEqual(con("El límite será de dos mil millones de euros en todo caso.", "El límite será de dos mil millones de euros", "El límite es de dos mil millones de euros."), [])
+
+    def test_lo_que_no_es_un_numero_no_se_cuenta(self):
         for idioma, texto in (("es", "un heredero"), ("en", "a tax return"), ("de", "eine Erklärung"), ("fr", "un héritier")):
             self.assertEqual(m.menciones(texto, idioma), [], texto)
 
