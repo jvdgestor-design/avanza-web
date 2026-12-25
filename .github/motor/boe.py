@@ -271,7 +271,7 @@ DIAS_SIN_BOE = 3
 def pide(url, formato="json"):
     if FALLOS_RED[0] >= 3:
         raise SinRespuesta("el BOE no contesta (tres fallos de red seguidos)")
-    req = urllib.request.Request(url, headers={"Accept": "application/json" if formato == "json" else "application/xml", "User-Agent": "AvanzaVigilanciaBOE/1.0"})
+    req = urllib.request.Request(url, headers={"Accept": {"json": "application/json", "html": "text/html"}.get(formato, "application/xml"), "User-Agent": "AvanzaVigilanciaBOE/1.0"})
     for i in range(3):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -694,7 +694,9 @@ def sumario(cola, raiz):
         if cola.hoy.isoweekday() != 7:
             dias.add(hoy)
         # Se recuperan todos los días que el flujo no llegó a mirar, domingos incluidos (números extraordinarios).
+        # El último día leído se repite siempre: después de leerlo pudo salir un extraordinario (el 14/03/2020 hubo dos BOE).
         if completo:
+            dias.add(completo)
             dia = date.fromisoformat(completo[:4] + "-" + completo[4:6] + "-" + completo[6:]) + timedelta(days=1)
             while dia < cola.hoy:
                 dias.add(dia.strftime("%Y%m%d"))
@@ -732,6 +734,46 @@ def nombres_vigilados(citas, previo):
             propios = {propio}
         nombres |= propios
     return nombres
+
+
+def dia_boe(aaaammdd):
+    """Fecha de verdad: «00000000» o «20261399» fallan."""
+    if not re.fullmatch(r"\d{8}", aaaammdd or ""):
+        raise LookupError(f"fecha no válida: {aaaammdd!r}")
+    return date.fromisoformat(aaaammdd[:4] + "-" + aaaammdd[4:6] + "-" + aaaammdd[6:])
+
+
+def ficha_diario(ident):
+    """(fecha, sección) de una disposición según su XML; si el BOE devuelve otra, falla."""
+    xml = ET.fromstring(pide("https://www.boe.es/diario_boe/xml.php?id=" + ident, formato="xml"))
+    if xml.findtext("metadatos/identificador") != ident:
+        raise LookupError(f"el BOE devuelve otra disposición: {ident}")
+    return dia_boe(xml.findtext("metadatos/fecha_publicacion")), xml.findtext("metadatos/seccion") or ""
+
+
+def dia_sin_seccion_i(datos, fecha):
+    """Hay días sin sección I (el 25/12/2026 empezaba por la II). Para no confundirlos con un sumario incompleto se mira la
+    numeración, que es seguida: la primera disposición del día tiene que ser de esa fecha y de otra sección, y la del
+    número anterior, de una fecha anterior. Si es del mismo día, falta algo por delante en el sumario. Lo que no se pueda
+    comprobar, falla. Un extraordinario que salga después lo recoge la relectura del día siguiente (sumario)."""
+    propios = {i["identificador"] for diario in datos["diario"] for seccion in diario["seccion"] for i in items(seccion)
+               if RX_ID.fullmatch(str(i.get("identificador", "")))}
+    if not propios:
+        raise LookupError("sumario sin disposiciones")
+    if len({i.rsplit("-", 1)[0] for i in propios}) != 1:
+        raise LookupError("sumario con disposiciones de años distintos")
+    prefijo, primero = min(propios, key=lambda i: int(i.rsplit("-", 1)[1])).rsplit("-", 1)
+    # El sumario de la API tiene que traer el último diario de ese día que anuncia la web del BOE (ordinario o extraordinario).
+    web = pide(f"https://www.boe.es/boe/dias/{fecha[:4]}/{fecha[4:6]}/{fecha[6:]}/", formato="html").decode("utf-8", "replace")
+    anunciados = set(re.findall(rf"BOE-S-{fecha[:4]}-(\d+)", web))
+    if not anunciados or not anunciados <= {str(d.get("numero")) for d in datos["diario"]}:
+        raise LookupError(f"los diarios del sumario no cuadran con la web del BOE: {sorted(anunciados)}")
+    dia, seccion = ficha_diario(f"{prefijo}-{primero}")
+    if dia != dia_boe(fecha) or seccion in ("", "1"):
+        raise LookupError(f"la primera disposición no cuadra con el sumario: {prefijo}-{primero}")
+    if int(primero) == 1:
+        return True  # el primer BOE del año no tiene número anterior
+    return ficha_diario(f"{prefijo}-{int(primero) - 1}")[0] < dia
 
 
 def sumario_fecha(cola, raiz, fecha):
@@ -815,7 +857,9 @@ def sumario_fecha(cola, raiz, fecha):
                                "https://www.boe.es/diario_boe/txt.php?id=" + ident,
                                fuente="sumario:" + fecha, clave="SUMARIO|" + ident)
     if not vistos:
-        raise LookupError("falta la sección I del sumario")
+        if not dia_sin_seccion_i(datos, fecha):
+            raise LookupError("falta la sección I del sumario")
+        anota("notice", f"El BOE del {fecha} no tiene sección I: comprobado por la numeración.")
     cola.revisada("sumario:" + fecha)
 
 
