@@ -616,3 +616,6 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-24 · `sol-4gestion.com` · X44 (en) · https://sol-4gestion.com/blog/becoming-self-employed-autonomo-spain
 - 2026-12-24 · `residenciaespana.com` · X44 (en) · https://www.residenciaespana.com/seguridad-social-espana-extranjero
 - 2026-12-24 · `autonotools.app` · X44 (en) · https://autonotools.app/blog/autonomo-extranjero-en-espana
+- 2026-12-25 · `finlai.es` · X45 (de) · https://www.finlai.es/autonomos/alta-autonomo-extranjero
+- 2026-12-25 · `move2mallorca.de` · X45 (de) · https://www.move2mallorca.de/blog/selbstaendig-spanien-autonomo-freelancer-guide
+- 2026-12-25 · `kanaren-nachrichten.com` · X45 (de) · https://kanaren-nachrichten.com/autonomo-kanaren/
