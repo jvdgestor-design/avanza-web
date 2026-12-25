@@ -630,6 +630,13 @@
    "que": "mención nueva en www.comercioscomunitatvalenciana.com — datos sin fallos; enlaza a la web",
    "visto": "2026-12-05"
   },
+  "MOTOR|sumario": {
+   "avisado": "2026-12-25",
+   "fuente": "pieza:sumario",
+   "primera": "2026-12-25",
+   "que": "la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección",
+   "visto": "2026-12-25"
+  },
   "PRESENCIA-ILEGIBLE|https://www.guiagestoria.com/mejores-gestorias/paterna-valencia": {
    "avisado": "2026-12-25",
    "fuente": "ilegible:https://www.guiagestoria.com/mejores-gestorias/paterna-valencia",
@@ -1027,7 +1034,8 @@
    "- RESUELTO · ya no aparece (NORMA): BOE-A-2003-2098: cambio pendiente de revisar contra el BOE · boe · 2026-12-25",
    "- RESUELTO · ya no aparece (NORMA): BOE-A-2026-16557: cambio pendiente de revisar contra el BOE · boe · 2026-12-25",
    "- RESUELTO · ya no aparece (NORMA): BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · boe · 2026-12-25",
-   "- RESUELTO · ya no aparece (NORMA): BOE-A-1964-1: cambio pendiente de revisar contra el BOE · boe · 2026-12-25"
+   "- RESUELTO · ya no aparece (NORMA): BOE-A-1964-1: cambio pendiente de revisar contra el BOE · boe · 2026-12-25",
+   "- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección I del sumario')] · vigia.py · 2026-12-25"
   ]
  },
  "piezas": {
@@ -6227,7 +6235,9 @@
   },
   "sumario": {
    "completo": "20261224",
-   "pendientes": []
+   "pendientes": [
+    "20261225"
+   ]
   },
   "titulos": {
    "404.html": {

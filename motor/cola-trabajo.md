@@ -31,6 +31,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (NORMA): BOE-A-2026-16557: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
 - RESUELTO · ya no aparece (NORMA): BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
 - RESUELTO · ya no aparece (NORMA): BOE-A-1964-1: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección I del sumario')] · vigia.py · 2026-12-25
 
 ## 2026-12-24
 
