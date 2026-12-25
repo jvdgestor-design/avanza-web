@@ -2,28 +2,16 @@
 
 1 cambios propuestos por Opus y repasados por Sonnet; 0 fuera. Sin publicar: falta leerlos, ChatGPT y la publicación de siempre.
 
-## 1 · sustituir · Stating that the NIE is always the foreigner's NIF is too absolute; per house rule it is normally the NIE, as the same paragraph's M-number exception already shows.
+## 1 · sustituir · Por regla de la casa, el NIF de un extranjero es «normalmente» su NIE; la página lo afirmaba sin matiz.
 - Antes: For tax purposes, a foreigner’s tax identification number is the NIE. Someone without a NIE who is going to carry out transactions with tax consequences requests from the Tax Agency a tax number beginning with M (article 20 of the Tax Management and Inspection Regulation).
-- Después: For tax purposes, a foreigner’s tax identification number is normally the NIE. Someone without a NIE who is going to carry out transactions with tax consequences requests from the Tax Agency a tax number beginning with M (article 20 of the Tax Management and Inspection Regulation).
-- Fuente: arraigo-residence-spain.html «For tax purposes, a foreigner’s tax identification number is the NIE. Someone without a NIE who is going to carry out transactions with tax consequences requests from the Tax Agency a tax number beginning with M»
+- Después: For tax purposes, a foreigner’s tax identification number (NIF) is normally the NIE, the foreigner identity number. Someone without a NIE who is going to carry out transactions with tax consequences requests from the Tax Agency a tax number beginning with M (article 20 of the Tax Management and Inspection Regulation).
+- Fuente: [BOE-A-2007-15984#a20](https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984#a20) «el número de identificación fiscal será el número de identidad de extranjero que se les asigne o se les facilite»
+- Fuente: [BOE-A-2007-15984#a20](https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984#a20) «una letra inicial, que será la M, destinada a indicar la naturaleza de este número»
+
+El repaso avisa de algo que ya estaba: En la sección «Arraigo in Brief», el párrafo [5] dice «The general rule requires two years of continuous presence before applying», pero la página no recoge que la presencia debe ser inmediatamente anterior a la solicitud ni que el tiempo como solicitante de protección internacional no cuenta (art. 126.b). Además, el párrafo [6] dice «New applications under the 2026 extraordinary routes closed on 30 June 2026», aunque la DA 20 solo se refiere a la vía para solicitantes de protección internacional con solicitud anterior al 1 de enero de 2026; la frase está formulada de manera demasiado amplia («routes», en plural). Por último, el párrafo [6] dice «formal admission for processing ... provisionally authorises residence and employed work»; el art. 130.5 lo limita al arraigo del art. 127.b) (sociolaboral), y la frase lo dice («For socio-labour»), por lo que esta parte es correcta. También hay una incoherencia en [29] y [40]: afirman que quien lleva dos años «normalmente habrá sido residente en alguno de esos períodos», lo cual es una inferencia razonable, pero el art. 93.1 exige además que no haya sido residente en los cinco períodos anteriores, y la frase [20] lo matiza con «normally»/«often»; no hay contradicción.
 
 Le falta:
-- Literal text of IRPF Act art. 96 in force for 2025 and 2026, to confirm the 22,000 and 15,876 euro limits and the 1,500 euro second-payer threshold in trozos 25 and 36. Those limits change from year to year, so they should be given with their year.
-- Literal text of art. 96 on the compulsory filing for anyone registered as self-employed and for anyone claiming the international double taxation deduction, to confirm trozos 26 and 38.
-- Text of the IRPF Act or of the regional rules showing that the Basque Country and Navarre have their own tax authority. With it, a sentence could say that articles 9, 96 and 93 are state rules. The page does not mention this now.
-- Text of RD 316/2026 (BOE-A-2026-8284) and of its final transitional provision, to check that the extraordinary 2026 routes closed on 30 June 2026 (trozo 6).
-- Articles 125 to 127 and 130.5 of RD 1155/2024 as amended by RD 316/2026. They are needed to confirm three points: the two years of continuous presence, that the family route has no minimum stay, and the initial validity of 1 year, or 5 years for the family route (trozos 5 and 6).
-- Text of art. 93.1 of the IRPF Act, to confirm the requirement of not having been resident in the 5 previous tax periods and the list of qualifying moves (trozos 29 and 40).
-- Text of Additional Provision 18 of the General Tax Act and of the rule on Form 721, to confirm trozo 23.
-- norma sin leer: BOE-A-2024-24099#a1-38 (SinRespuesta)
-- norma sin leer: BOE-A-2024-24099#a1-39 (SinRespuesta)
-- norma sin leer: BOE-A-2024-24099#a1-42 (SinRespuesta)
-- norma sin leer: BOE-A-2024-24099#a1-37 (SinRespuesta)
-- norma sin leer: BOE-A-2024-24099#da-20 (SinRespuesta)
-- norma sin leer: BOE-A-2006-20764#a2 (SinRespuesta)
-- norma sin leer: BOE-A-2006-20764#a9 (SinRespuesta)
-- norma sin leer: BOE-A-2006-20764#a93 (SinRespuesta)
-- norma sin leer: BOE-A-2006-20764#a96 (SinRespuesta)
-- norma sin leer: BOE-A-2003-23186#dadecimoctava (SinRespuesta)
-- norma sin leer: BOE-A-2007-15984#a20 (SinRespuesta)
+- Una fuente que diga que el País Vasco y Navarra tienen su propia Hacienda y sus propios límites para estar obligado a declarar. Haría falta para matizar los trozos 25, 26, 36 y 38, que aplican el artículo 96 de la Ley del IRPF (regla estatal) sin decir que no rige en esos territorios.
+- Una norma o página de apoyo que respalde que la renovación de la autorización por arraigo «no es automática» (trozo 6). Los artículos 125 a 130 aportados no regulan la renovación.
+- Confirmar si, además de la disposición adicional 20, hubo otras vías extraordinarias en 2026 cerradas el 30/06/2026. El trozo 6 habla de «routes» en plural y solo consta la DA 20.
 
