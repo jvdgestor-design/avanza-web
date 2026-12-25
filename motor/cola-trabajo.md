@@ -1,7 +1,36 @@
-<!-- dia 2026-12-24 -->
+<!-- dia 2026-12-25 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-25
+
+- FICHA-CAIDA · la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-25
+- PRESENCIA-ILEGIBLE · no se pudo leer desde GitHub (HTTP 403): comprobar a mano si se repite · https://www.guiagestoria.com/mejores-gestorias/paterna-valencia · 2026-12-25 (sigue desde 2026-10-30)
+- CADUCADO · VENCIDO (20/01/2026): «Un ejemplo: una liquidación de 5.000 € cuyo plazo de pago acababa el 20 de enero de 2026, pagada en diez plazos de 500 €, del 20 de febrero al 20 de noviembre.» · aplazar-una-deuda-con-hacienda.html · 2026-12-25
+- CADUCADO · VENCIDO (10/12/2026): «Bei Schenkungen bis 10. Dezember 2026 muss die öffentliche Urkunde Herkunft und Belegenheitsort des Geldes angeben.» · de-erbschaft-schenkung-steuer-regionen-spanien.html · 2026-12-25 (sigue desde 2026-12-18)
+- CADUCADO · vence en 26 días (20/01/2027): «bis 20. Januar 2027 Nicht vermietete Tage 1.» · de-immobilie-spanien-vermieten-nichtansaessig.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «spanischen Mindestlohn unangetastet: 1.286 € netto im Monat für 2027 ( 1.221 € bis zum 31. Dezember 2026 ).» · de-kontopfaendung-spanien-steuerschulden.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «Januar bis 31. Dezember 2026 2026 1,1 % oder 2 %, je nach Gemeinde 1.» · de-modelo-210-prozentsatz-nach-gemeinde.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «jusqu’au salaire minimum espagnol : 1 286 € nets par mois en 2027 ( 1 221 € jusqu’au 31 décembre 2026 ).» · fr-saisie-compte-bancaire-espagne-dette-fiscale.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «la de 2025, hasta el 31 de diciembre de 2026.» · impuestos-todo-el-ano-online.html · 2026-12-25
+- CADUCADO · VENCIDO (20/10/2026): «there is tax due, the deadlines for the first three quarters were 20 April, 20 July and 20 October 2026.» · modelo-210-non-resident-tax-spain.html · 2026-12-25 (sigue desde 2026-12-11)
+- CADUCADO · vence en 6 días (31/12/2026): «renta Renta de Porcentaje Plazo 2025 1,1 % o 2 %, según el municipio Del 1 de enero al 31 de diciembre de 2026 2026 1,1 % o 2 %, según el municipio Del 1 de abril al 31 de diciembre de 2027 » · modelo-210-porcentaje-por-municipio.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «минимальной зарплаты не трогают: 1286 € чистыми в месяц в 2027 году ( 1221 € до 31 декабря 2026 года ).» · ru-arest-scheta-dolg-nalogovoj-ispanii.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «Ставка Срок подачи 2025 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 января по 31 декабря 2026 года 2026 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 апреля по 31 д» · ru-model-210-stavka-po-munitsipalitetam.html · 2026-12-25
+- CADUCADO · vence en 26 días (20/01/2027): «счёта — до 15 апреля Аренду, если платить нечего С 1 по 20 января следующего года С 1 по 20 января 2027 года Дни, когда жильё не сдавалось С 1 апреля по 31 декабря следующего года С 1» · ru-sdacha-nedvizhimosti-nerezident.html · 2026-12-25
+- CADUCADO · vence en 6 días (31/12/2026): «is taken up to the Spanish minimum wage: €1,286 net a month in 2027 ( €1,221 until 31 December 2026 ).» · spanish-bank-account-seized-tax-debt.html · 2026-12-25
+- CONGELADO · se cumple la condición para levantar el congelado de páginas nuevas (dominios enlazantes 0, en índice 188 de 330): decide Jose · Bing Webmaster · 2026-12-25 (sigue desde 2026-12-11)
+- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 101 pendientes · Yandex Webmaster · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2025-1136: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2022-3715: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2026-27040: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2026-3712: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2019-15166: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2003-2098: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2026-16557: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
+- RESUELTO · ya no aparece (NORMA): BOE-A-1964-1: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
 
 ## 2026-12-24
 
@@ -156,39 +185,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23
 - MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incompleta: BOE-A-2026-26921')] · vigia.py · 2026-12-23
 - RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incom · sumario · 2026-12-23
-
-## 2026-12-22
-
-- FICHA-ILEGIBLE · robots.txt no deja leerla: comprobar a mano · https://accountanty.com/spain/paterna/grupo-avanza-consultores/ · 2026-12-22
-- FICHA-CAIDA · la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-22
-- FICHA-ILEGIBLE · robots.txt no deja leerla: comprobar a mano · https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna · 2026-12-22
-- PRESENCIA · DEJAMOS DE SALIR del listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-22
-- CADUCADO · vence en 9 días (31/12/2026): «the imputed income for 2025 is declared by 31 December 2026, under the previous rules.» (y 1 frase(s) más con la misma fecha) · buying-property-spain-foreigner.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «la renta imputada de 2025 se declara hasta el 31 de diciembre de 2026, por el régimen anterior.» (y 1 frase(s) más con la misma fecha) · comprar-vivienda-en-espana-extranjero.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «Für die fiktiven Einkünfte 2025 gilt noch die bisherige Frist bis 31. Dezember 2026 .» (y 1 frase(s) más con la misma fecha) · de-immobilie-spanien-kaufen.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «fiktive Einkünfte anzusetzen sind, endet die Frist für Abgabe und Zahlung für 2025 am 31. Dezember 2026.» · de-modelo-210-service-spanien.html · 2026-12-22 (sigue desde 2026-12-08)
-- CADUCADO · vence en 1 días (23/12/2026): «endet die Frist für die Lastschrift früher als die Abgabefrist: für 2025 bereits am 23. Dezember 2026.» · de-modelo-210-service-spanien.html · 2026-12-22
-- CADUCADO · vence en 9 días (31/12/2026): «Tätigkeit zugeordnet war, ist die Erklärung für dieses Jahr spätestens am 31. Dezember 2026 abzugeben, bei Zahlung per Lastschrift bis zum 23.» · de.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «let nor used in an economic activity in 2025, the return for that year is filed by 31 December 2026 at the latest, or by 23 December if the tax is paid by direct debit (articles 5» · en.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «le Modelo 210 pour le revenu imputé correspondant et payer l’impôt au plus tard le 31 décembre 2026.» (y 2 frase(s) más con la misma fecha) · fr-modele-210-non-residents.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «à une activité économique, la déclaration de cette année se dépose au plus tard le 31 décembre 2026 (article 5.b de l’Orden EHA/3316/2010, dans sa rédaction antérieure à l’Orden H» · fr.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «Hasta el cierre del ejercicio que se inicie en 2026 (el 31 de diciembre de 2026, si el ejercicio coincide con el año natural), para ver si existe esta causa de» · gestion-de-sociedades-valencia.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income applies to your Spanish property.» · modelo-210-filing-service-spain.html · 2026-12-22 (sigue desde 2026-12-08)
-- CADUCADO · vence en 9 días (31/12/2026): «For 2025 imputed income, the deadline is 31 December 2026.» (y 1 frase(s) más con la misma fecha) · modelo-210-non-resident-tax-spain.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «к доходам, возникшим начиная с 2026 года, а доходы 2025 года декларируются не позднее 31 декабря 2026 года.» · ru-impuestos-todo-el-ano-online.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «За 2025 год крайний срок подачи — 31 декабря 2026 года .» (y 2 frase(s) más con la misma fecha) · ru-model-210-nerezidenty.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «использовалась в экономической деятельности, декларация за этот год подаётся не позднее 31 декабря 2026 года (ст.» · ru.html · 2026-12-22 (sigue desde 2026-12-01)
-- CADUCADO · vence en 9 días (31/12/2026): «de esta causa de disolución, hasta el cierre del ejercicio que se inicie en 2026: el 31 de diciembre de 2026 si el ejercicio coincide con el año natural (artículo 30 del Real Decreto-ley 7» · sl-con-perdidas-causa-de-disolucion.html · 2026-12-22 (sigue desde 2026-12-01)
-- YANDEX-ENVIO · 61 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-22
-- RESUELTO · ya no aparece (FICHA): falta el nombre «Grupo Avanza» · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-22
-- RESUELTO · ya no aparece (FICHA): falta el teléfono bueno 614 365 547 · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-22
-- RESUELTO · ya no aparece (FICHA): no enlaza a grupoavanzaconsultores.es · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-valencia · 2026-12-22
-- RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Contacto | Asesoría online y en Paterna con cita», sin cambios d · gsc-titulo · 2026-12-22
-- RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Tax certificate in Spain: tax residence and foreign forms», sin  · gsc-titulo · 2026-12-22
-- NORMA · BOE-A-2020-14368: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
-- NORMA · BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
-- NORMA · BOE-A-2025-1560: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
-- NORMA · BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51052857099 · 2026-12-22
-- MOTOR · gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · indexa.py · 2026-12-22
-- RESUELTO · ya no aparece (MOTOR): gsc ha fallado: Search Console inspect: HTTP 500 INTERNAL · gsc · 2026-12-22

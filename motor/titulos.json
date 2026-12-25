@@ -10,9 +10,9 @@
   "titulo": "Accountant in Valencia for foreign autónomos | Grupo Avanza"
  },
  "accounting-tax-service-spain.html": {
-  "desde": "2026-11-13",
-  "huella": "e9a2b7732017",
-  "titulo": "Accounting and tax services in Spain | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "67835eb413de",
+  "titulo": "Accounting and tax returns in Spain, in English | Grupo Avanza"
  },
  "alicante-costa-blanca-property-tax-service.html": {
   "desde": "2026-12-23",
@@ -20,9 +20,9 @@
   "titulo": "Alicante and Costa Blanca property tax for non-residents"
  },
  "alquiler-vivienda-espana-no-residente.html": {
-  "desde": "2026-11-04",
-  "huella": "77ea0a22e2fa",
-  "titulo": "Alquilar en España siendo no residente: modelo 210"
+  "desde": "2026-12-25",
+  "huella": "56721382cba5",
+  "titulo": "Alquilar una casa en España si vives fuera: 19 % o 24 %"
  },
  "alta-de-autonomo-en-valencia.html": {
   "desde": "2026-12-24",
@@ -35,8 +35,8 @@
   "titulo": "Amazon KDP en España: fiscalidad, Renta, IVA y autónomo"
  },
  "aplazar-una-deuda-con-hacienda.html": {
-  "desde": "2026-10-30",
-  "huella": "74be7b2e51b5",
+  "desde": "2026-12-25",
+  "huella": "5b57206d6266",
   "titulo": "Aplazar o fraccionar una deuda con Hacienda | Grupo Avanza"
  },
  "ar-buy-property-spain.html": {
@@ -250,9 +250,9 @@
   "titulo": "Capitalizar el paro: pago único al emprender | Grupo Avanza"
  },
  "carta-de-hacienda-requerimiento.html": {
-  "desde": "2026-10-30",
-  "huella": "721310c0a71f",
-  "titulo": "Carta de Hacienda y requerimientos | Asesoría fiscal"
+  "desde": "2026-12-25",
+  "huella": "919a2b38f492",
+  "titulo": "Carta de Hacienda: qué significa y qué plazo tienes | Avanza"
  },
  "certificado-residencia-fiscal-espana.html": {
   "desde": "2026-12-24",
@@ -325,9 +325,9 @@
   "titulo": "Buchhaltung und Steuern für Autónomos in Valencia | Avanza"
  },
  "de-buchhaltung-steuern-unternehmen-spanien.html": {
-  "desde": "2026-11-13",
-  "huella": "bcf223314e27",
-  "titulo": "Buchhaltung und Steuern in Spanien | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "3dd4abd35aeb",
+  "titulo": "Buchhaltung und Steuererklärungen in Spanien, auf Deutsch"
  },
  "de-cookies.html": {
   "desde": "2026-11-25",
@@ -365,9 +365,9 @@
   "titulo": "Erbschaftsteuer Spanien für Residenten: Erbe aus Deutschland"
  },
  "de-erbschaftsteuer-service-spanien.html": {
-  "desde": "2026-12-23",
-  "huella": "4d4e977c6384",
-  "titulo": "Spanische Erbschaftsteuer erklären lassen | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "549b344bce73",
+  "titulo": "Spanische Erbschaftsteuererklärung für Erben im Ausland"
  },
  "de-erste-steuererklaerung-spanien.html": {
   "desde": "2026-11-05",
@@ -405,14 +405,14 @@
   "titulo": "Immobilie in Spanien kaufen: Steuern und Pflichten danach"
  },
  "de-immobilie-spanien-verkaufen-ausland.html": {
-  "desde": "2026-10-30",
-  "huella": "2f1122d9e29c",
-  "titulo": "Immobilie in Spanien verkaufen bei Wohnsitz im Ausland"
+  "desde": "2026-12-25",
+  "huella": "158752c412ce",
+  "titulo": "Immobilie in Spanien verkaufen: Steuer für Nichtansässige"
  },
  "de-immobilie-spanien-vermieten-nichtansaessig.html": {
-  "desde": "2026-11-05",
-  "huella": "c031d62dae7b",
-  "titulo": "Spanien vermieten als Nichtansässiger: Modelo 210"
+  "desde": "2026-12-25",
+  "huella": "b18c027ef338",
+  "titulo": "Mieteinnahmen in Spanien versteuern: 19 % oder 24 %"
  },
  "de-impressum.html": {
   "desde": "2026-10-30",
@@ -434,6 +434,11 @@
   "huella": "0b4d789ae89f",
   "titulo": "Kontakt | Grupo Avanza Consultores"
  },
+ "de-kontopfaendung-spanien-steuerschulden.html": {
+  "desde": "2026-12-24",
+  "huella": "38f4d15a4229",
+  "titulo": "Kontopfändung in Spanien wegen Steuerschulden | Avanza"
+ },
  "de-modelo-210-nachtraeglich-fruehere-jahre.html": {
   "desde": "2026-12-23",
   "huella": "d7847f17247b",
@@ -443,6 +448,11 @@
   "desde": "2026-12-12",
   "huella": "49518784d136",
   "titulo": "Modelo 210 in Spanien: Fristen 2027"
+ },
+ "de-modelo-210-prozentsatz-nach-gemeinde.html": {
+  "desde": "2026-12-24",
+  "huella": "c936da6948f8",
+  "titulo": "Modelo 210: 1,1 % oder 2 %? Die Liste nach Gemeinden"
  },
  "de-modelo-210-rechner-nichtansaessige.html": {
   "desde": "2026-12-06",
@@ -475,9 +485,9 @@
   "titulo": "Plusvalía in Spanien für Nichtansässige: Verkauf, Erbe"
  },
  "de-schreiben-spanisches-finanzamt.html": {
-  "desde": "2026-10-30",
-  "huella": "8c12369167ad",
-  "titulo": "Schreiben vom spanischen Finanzamt: Frist und Antwort prüfen"
+  "desde": "2026-12-25",
+  "huella": "ae56a60f6331",
+  "titulo": "Schreiben vom spanischen Finanzamt: Bedeutung und Fristen"
  },
  "de-schweizer-rente-spanien-ahv.html": {
   "desde": "2026-12-23",
@@ -515,9 +525,9 @@
   "titulo": "Homeoffice in Spanien: Steuern und Sozialversicherung"
  },
  "de-service-immobilienverkauf-nichtansaessige-spanien.html": {
-  "desde": "2026-12-23",
-  "huella": "094171c209a1",
-  "titulo": "Steuer beim Immobilienverkauf in Spanien aus dem Ausland"
+  "desde": "2026-12-25",
+  "huella": "ac308b7ce0c5",
+  "titulo": "Immobilie in Spanien verkaufen: Steuern vom Ausland aus"
  },
  "de-service-lohnabrechnung-arbeitgeber-spanien.html": {
   "desde": "2026-12-23",
@@ -530,19 +540,19 @@
   "titulo": "Modelo 720 in Spanien abgeben lassen | Grupo Avanza"
  },
  "de-service-schenkungsteuer-spanien.html": {
-  "desde": "2026-12-06",
-  "huella": "c3133ce5aaf0",
-  "titulo": "Schenkungsteuererklärung in Spanien auf Deutsch | Avanza"
+  "desde": "2026-12-25",
+  "huella": "5a9d32477912",
+  "titulo": "Schenkungsteuererklärung in Spanien (Modelo 651) auf Deutsch"
  },
  "de-service-sl-gruendung-spanien.html": {
-  "desde": "2026-12-15",
-  "huella": "9a2ea129cc1a",
-  "titulo": "SL in Spanien gründen lassen | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "fac1824617c6",
+  "titulo": "S.L. in Spanien gründen: Ablauf, Steuern und Fristen"
  },
  "de-service-steueransaessigkeit-spanien.html": {
-  "desde": "2026-12-23",
-  "huella": "48321824cbc0",
-  "titulo": "Steuerliche Ansässigkeit in Spanien: Zu- und Wegzug | Avanza"
+  "desde": "2026-12-25",
+  "huella": "e3161ea9913d",
+  "titulo": "Steuerlich ansässig in Spanien? Tage, Fristen, Bescheinigung"
  },
  "de-sl-gruenden-spanien-auslaender.html": {
   "desde": "2026-11-07",
@@ -720,9 +730,9 @@
   "titulo": "Changer de comptable en Espagne, SL ou autónomo | Avanza"
  },
  "fr-comptabilite-fiscalite-entreprise-espagne.html": {
-  "desde": "2026-11-13",
-  "huella": "1dd942ffd214",
-  "titulo": "Comptabilité et fiscalité en Espagne | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "afb97ae414f4",
+  "titulo": "Comptabilité et déclarations fiscales en Espagne, en français"
  },
  "fr-comptabilite-impots-autonomo-valence.html": {
   "desde": "2026-12-23",
@@ -745,9 +755,9 @@
   "titulo": "Cookies | Grupo Avanza Consultores"
  },
  "fr-courrier-agence-fiscale.html": {
-  "desde": "2026-10-30",
-  "huella": "eea8bd307d2f",
-  "titulo": "Courrier de l’AEAT : comprendre et répondre"
+  "desde": "2026-12-25",
+  "huella": "86e487f1d27f",
+  "titulo": "Courrier du fisc espagnol (Hacienda) : sens et délais"
  },
  "fr-creer-sl-espagne-etranger.html": {
   "desde": "2026-11-07",
@@ -780,9 +790,9 @@
   "titulo": "Indépendant en Espagne : statut d’autónomo | Avanza"
  },
  "fr-louer-bien-espagne-non-resident.html": {
-  "desde": "2026-11-05",
-  "huella": "2c6a94fb5535",
-  "titulo": "Louer en Espagne comme non-résident : modèle 210"
+  "desde": "2026-12-25",
+  "huella": "ed084e9b42eb",
+  "titulo": "Louer en Espagne quand on vit à l’étranger : 19 % ou 24 %"
  },
  "fr-mentions-legales.html": {
   "desde": "2026-10-30",
@@ -803,6 +813,11 @@
   "desde": "2026-10-30",
   "huella": "2bf2f6800b42",
   "titulo": "Modelo 210 : revenus des non-résidents en Espagne"
+ },
+ "fr-modele-210-taux-par-commune.html": {
+  "desde": "2026-12-24",
+  "huella": "08ed4d015518",
+  "titulo": "Modelo 210 : 1,1 % ou 2 % ? La liste par commune"
  },
  "fr-modele-720-avoirs-etranger.html": {
   "desde": "2026-12-24",
@@ -879,15 +894,20 @@
   "huella": "33b9166b870f",
   "titulo": "Retraite italienne et résidence en Espagne"
  },
+ "fr-saisie-compte-bancaire-espagne-dette-fiscale.html": {
+  "desde": "2026-12-24",
+  "huella": "951ce129ec4d",
+  "titulo": "Saisie sur compte en Espagne, dette fiscale | Grupo Avanza"
+ },
  "fr-service-creation-sl-espagne.html": {
-  "desde": "2026-12-23",
-  "huella": "e8aa550aad6a",
-  "titulo": "Constitution d’une SL en Espagne | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "8ae3794a3e57",
+  "titulo": "Créer une SL en Espagne depuis l’étranger : étapes et impôts"
  },
  "fr-service-declaration-donation-espagne.html": {
-  "desde": "2026-12-06",
-  "huella": "04039b02dbe1",
-  "titulo": "Déclaration de donation en Espagne en français | Avanza"
+  "desde": "2026-12-25",
+  "huella": "3cdb0ceabad0",
+  "titulo": "Déclaration de donation en Espagne (Modelo 651), en français"
  },
  "fr-service-declaration-pension-etrangere-espagne.html": {
   "desde": "2026-12-04",
@@ -900,9 +920,9 @@
   "titulo": "Déclaration de revenus en Espagne pour résidents | Avanza"
  },
  "fr-service-declaration-succession-espagne.html": {
-  "desde": "2026-12-23",
-  "huella": "e9ce8436a7e7",
-  "titulo": "Confier sa déclaration de succession en Espagne | Avanza"
+  "desde": "2026-12-25",
+  "huella": "85030dafb45e",
+  "titulo": "Déclaration de succession en Espagne depuis l’étranger"
  },
  "fr-service-inscription-autonomo-espagne.html": {
   "desde": "2026-12-23",
@@ -930,9 +950,9 @@
   "titulo": "Loi Beckham : demande du régime des impatriés | Grupo Avanza"
  },
  "fr-service-residence-fiscale-espagne.html": {
-  "desde": "2026-12-23",
-  "huella": "68c7ed2f4f8b",
-  "titulo": "Résidence fiscale en Espagne : arrivée et départ"
+  "desde": "2026-12-25",
+  "huella": "b368c54b4faa",
+  "titulo": "Résident fiscal en Espagne ? Jours, délais et certificat"
  },
  "fr-service-teletravail-espagne-impots.html": {
   "desde": "2026-12-23",
@@ -945,9 +965,9 @@
   "titulo": "Titre de séjour en Espagne : demande et renouvellement"
  },
  "fr-service-vente-immobiliere-non-resident-espagne.html": {
-  "desde": "2026-12-23",
-  "huella": "e98ad2575967",
-  "titulo": "Vente d’un bien en Espagne par un non-résident : fiscalité"
+  "desde": "2026-12-25",
+  "huella": "5474b5e2731c",
+  "titulo": "Vendre un bien en Espagne en vivant à l’étranger : l’impôt"
  },
  "fr-succession-heritier-non-resident.html": {
   "desde": "2026-10-30",
@@ -970,9 +990,9 @@
   "titulo": "TVA sur la location touristique en Espagne : 10 % et 303"
  },
  "fr-vendre-bien-immobilier-non-resident.html": {
-  "desde": "2026-10-30",
-  "huella": "710a301acc07",
-  "titulo": "Vendre un bien en Espagne en tant que non-résident"
+  "desde": "2026-12-25",
+  "huella": "f64c590b0696",
+  "titulo": "Vendre un bien en Espagne : impôt du non-résident et 3 %"
  },
  "fr.html": {
   "desde": "2026-12-09",
@@ -1030,8 +1050,8 @@
   "titulo": "Herencias de no residentes en España por comunidad"
  },
  "impuestos-todo-el-ano-online.html": {
-  "desde": "2026-12-23",
-  "huella": "f838b0bde631",
+  "desde": "2026-12-25",
+  "huella": "5fa3354cfe74",
   "titulo": "Gestoría online con asesor fijo | Grupo Avanza Consultores"
  },
  "index.html": {
@@ -1090,9 +1110,9 @@
   "titulo": "Leaving Spain: taxes when you stop being tax resident"
  },
  "letter-from-spanish-tax-agency.html": {
-  "desde": "2026-10-30",
-  "huella": "e5950b4b81d7",
-  "titulo": "Spanish Tax Agency letter: help replying | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "a2cfe6d8ce5d",
+  "titulo": "Letter from Hacienda in Spain: what it means and deadlines"
  },
  "licencia-de-actividad-cambio-de-titularidad.html": {
   "desde": "2026-12-24",
@@ -1128,6 +1148,16 @@
   "desde": "2026-12-11",
   "huella": "02f84d952d65",
   "titulo": "Modelo 210 in Spain | 2027 deadlines for non-residents"
+ },
+ "modelo-210-porcentaje-por-municipio.html": {
+  "desde": "2026-12-24",
+  "huella": "c37016abde4e",
+  "titulo": "Modelo 210: ¿1,1 % o 2 %? La lista por municipios"
+ },
+ "modelo-210-rate-by-town-spain.html": {
+  "desde": "2026-12-24",
+  "huella": "e356663b40be",
+  "titulo": "Modelo 210: 1.1% or 2%? The rate in each Spanish town"
  },
  "modelo-210-woning-spanje-documenten.html": {
   "desde": "2026-11-13",
@@ -1240,9 +1270,9 @@
   "titulo": "Política de privacidad | Grupo Avanza Consultores"
  },
  "property-sale-tax-service-non-residents-spain.html": {
-  "desde": "2026-12-23",
-  "huella": "e96911d40cbe",
-  "titulo": "Tax service for non-residents selling property in Spain"
+  "desde": "2026-12-25",
+  "huella": "0170a8b2a618",
+  "titulo": "Tax service for selling property in Spain as a non-resident"
  },
  "quien-lleva-su-caso.html": {
   "desde": "2026-12-22",
@@ -1295,9 +1325,9 @@
   "titulo": "Renovar residencia por cuenta ajena: la Renta | Grupo Avanza"
  },
  "renting-out-property-spain-non-resident.html": {
-  "desde": "2026-11-04",
-  "huella": "1487d73d0086",
-  "titulo": "Renting out property in Spain: non-resident tax"
+  "desde": "2026-12-25",
+  "huella": "d488565cc0aa",
+  "titulo": "Rental income tax in Spain for non-residents: 19% or 24%"
  },
  "representante-fiscal-no-residentes-espana.html": {
   "desde": "2026-12-12",
@@ -1328,6 +1358,11 @@
   "desde": "2026-12-24",
   "huella": "0c5e33736d2c",
   "titulo": "Administrador de SL: cómo cobrar, nómina, IRPF y autónomos"
+ },
+ "ru-arest-scheta-dolg-nalogovoj-ispanii.html": {
+  "desde": "2026-12-24",
+  "huella": "317e8e9ac3ee",
+  "titulo": "Арест счёта в Испании за налоговый долг | Grupo Avanza"
  },
  "ru-arraigo-ispaniya.html": {
   "desde": "2026-10-27",
@@ -1370,14 +1405,19 @@
   "titulo": "Страница перенесена | Grupo Avanza"
  },
  "ru-impuestos-todo-el-ano-online.html": {
-  "desde": "2026-10-30",
-  "huella": "d70ac6d90127",
-  "titulo": "Ведём ваши налоги круглый год, онлайн | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "69d8f87b1040",
+  "titulo": "Бухгалтерия и налоги в Испании для ИП и SL, на русском языке"
  },
  "ru-model-210-nerezidenty.html": {
   "desde": "2026-10-30",
   "huella": "84af0ca22fa7",
   "titulo": "Форма 210 для нерезидентов: подача из-за границы"
+ },
+ "ru-model-210-stavka-po-munitsipalitetam.html": {
+  "desde": "2026-12-24",
+  "huella": "01e14ca56501",
+  "titulo": "Modelo 210: 1,1 % или 2 %? Список по муниципалитетам"
  },
  "ru-model-210-za-proshlye-gody.html": {
   "desde": "2026-12-23",
@@ -1430,9 +1470,9 @@
   "titulo": "Отъезд из Испании: налоги при утрате резидентства"
  },
  "ru-pismo-iz-nalogovoj-ispanii.html": {
-  "desde": "2026-10-30",
-  "huella": "42c588494d9d",
-  "titulo": "Письмо из налоговой Испании: помощь с ответом"
+  "desde": "2026-12-25",
+  "huella": "f697920ed519",
+  "titulo": "Письмо из налоговой Испании: что это и какой срок"
  },
  "ru-plusvalia-municipal-nerezident.html": {
   "desde": "2026-11-16",
@@ -1445,9 +1485,9 @@
   "titulo": "Покупка жилья в Испании иностранцем: налоги"
  },
  "ru-prodazha-nedvizhimosti-nerezident.html": {
-  "desde": "2026-10-30",
-  "huella": "5756f16d239a",
-  "titulo": "Продажа квартиры в Испании нерезидентом: 3 % и форма 210"
+  "desde": "2026-12-25",
+  "huella": "a074d8552588",
+  "titulo": "Продажа недвижимости в Испании нерезидентом: налог и 3 %"
  },
  "ru-prodlenie-vnzh-rabota-po-naymu.html": {
   "desde": "2026-10-27",
@@ -1463,6 +1503,11 @@
   "desde": "2026-10-30",
   "huella": "769681e80971",
   "titulo": "Закон Бекхэма в Испании: особый режим и форма 149"
+ },
+ "ru-sdacha-nedvizhimosti-nerezident.html": {
+  "desde": "2026-12-24",
+  "huella": "9c0d2ddd83ab",
+  "titulo": "Сдача жилья в Испании нерезидентом: налог 19 % или 24 %"
  },
  "ru-smenit-buhgaltera-ispaniya.html": {
   "desde": "2026-12-24",
@@ -1510,14 +1555,14 @@
   "titulo": "Оформить дарение денег в Испании на русском: modelo 651"
  },
  "ru-usluga-nalog-na-nasledstvo-ispaniya.html": {
-  "desde": "2026-12-23",
-  "huella": "d3514a7020d0",
-  "titulo": "Декларация по налогу на наследство в Испании | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "c3094baa5622",
+  "titulo": "Налог на наследство в Испании: декларация из-за границы"
  },
  "ru-usluga-nalogovoe-rezidentstvo-ispaniya.html": {
-  "desde": "2026-12-23",
-  "huella": "555f35c0ddbb",
-  "titulo": "Налоговое резидентство при переезде в Испанию | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "69ed593be3b3",
+  "titulo": "Налоговый резидент Испании? Дни, сроки и справка"
  },
  "ru-usluga-podohodnyy-nalog-rezident-ispanii.html": {
   "desde": "2026-12-23",
@@ -1525,9 +1570,9 @@
   "titulo": "Декларация о доходах в Испании для резидентов | Avanza"
  },
  "ru-usluga-prodazha-nedvizhimosti-nerezident.html": {
-  "desde": "2026-12-23",
-  "huella": "bf03cd7388ef",
-  "titulo": "Налог при продаже недвижимости в Испании нерезидентом"
+  "desde": "2026-12-25",
+  "huella": "37b613e266c8",
+  "titulo": "Продажа квартиры в Испании из-за границы: налог и 3 %"
  },
  "ru-usluga-registraciya-autonomo-ispaniya.html": {
   "desde": "2026-12-14",
@@ -1540,9 +1585,9 @@
   "titulo": "Закон Бекхэма в Испании: помощь с Modelo 149 | Grupo Avanza"
  },
  "ru-usluga-sozdanie-sl-ispaniya.html": {
-  "desde": "2026-12-15",
-  "huella": "bf08c414011f",
-  "titulo": "Открытие S.L. в Испании для иностранцев | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "b779f75c9aad",
+  "titulo": "Открыть S.L. в Испании из-за границы: шаги, налоги, сроки"
  },
  "ru-usluga-tsifrovoy-kochevnik-ispaniya.html": {
   "desde": "2026-12-12",
@@ -1575,13 +1620,13 @@
   "titulo": "Autónomo in Spain as a UK or EU freelancer | Grupo Avanza"
  },
  "selling-property-spain-non-resident.html": {
-  "desde": "2026-11-05",
-  "huella": "200efb7d1711",
-  "titulo": "Selling Property in Spain as a Non-Resident: Tax & 3%"
+  "desde": "2026-12-25",
+  "huella": "d1f11f910e8f",
+  "titulo": "Selling Property in Spain as a Non-Resident: Tax & the 3%"
  },
  "servicio-herencia-heredero-extranjero.html": {
-  "desde": "2026-12-23",
-  "huella": "39bb533da7fe",
+  "desde": "2026-12-25",
+  "huella": "ec9e597fef4d",
   "titulo": "Herencia en España si vive fuera: presentamos el impuesto"
  },
  "servicio-modelo-210-no-residentes.html": {
@@ -1610,19 +1655,19 @@
   "titulo": "Declaración de la Renta con pensión extranjera en España"
  },
  "servicio-residencia-fiscal-certificado.html": {
-  "desde": "2026-12-23",
-  "huella": "c03fd21fc771",
-  "titulo": "Residencia fiscal en España y certificado: lo tramitamos"
+  "desde": "2026-12-25",
+  "huella": "1b5a363b8eaf",
+  "titulo": "¿Es residente fiscal en España? Días, plazos y certificado"
  },
  "servicio-sucesiones-donaciones-comunitat-valenciana.html": {
-  "desde": "2026-12-15",
-  "huella": "290d417ff56f",
-  "titulo": "Gestión de sucesiones y donaciones en Valencia"
+  "desde": "2026-12-25",
+  "huella": "e2dbe9e94f62",
+  "titulo": "Herencias y donaciones en Valencia: tramitamos el impuesto"
  },
  "servicio-venta-vivienda-no-residente.html": {
-  "desde": "2026-12-23",
-  "huella": "f3f456ed3f9f",
-  "titulo": "Venta de vivienda de no residentes: presentamos su 210"
+  "desde": "2026-12-25",
+  "huella": "3252768b1135",
+  "titulo": "Vender una vivienda en España si vive fuera: los impuestos"
  },
  "setting-up-limited-company-spain-foreigner.html": {
   "desde": "2026-11-04",
@@ -1634,10 +1679,15 @@
   "huella": "a5fab4fb512c",
   "titulo": "Causa de disolución de una SL por pérdidas: patrimonio neto"
  },
+ "spanish-bank-account-seized-tax-debt.html": {
+  "desde": "2026-12-24",
+  "huella": "afdf985af8bd",
+  "titulo": "Bank account seized in Spain for a tax debt | Grupo Avanza"
+ },
  "spanish-gift-tax-return-service.html": {
-  "desde": "2026-11-20",
-  "huella": "08a2fbdef56e",
-  "titulo": "Spanish gift tax return service in English | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "932e0b073e56",
+  "titulo": "Spanish gift tax return (form 651) prepared in English"
  },
  "spanish-income-tax-return-service-foreign-residents.html": {
   "desde": "2026-12-23",
@@ -1650,9 +1700,9 @@
   "titulo": "Spanish inheritance tax by region for non-residents"
  },
  "spanish-inheritance-tax-service-non-resident-heirs.html": {
-  "desde": "2026-12-06",
-  "huella": "3611c0fcfb57",
-  "titulo": "File Spanish inheritance tax from abroad | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "2f0b6b6b145c",
+  "titulo": "Spanish inheritance tax return for heirs abroad (Modelo 650)"
  },
  "spanish-inheritance-tax-uk-heirs.html": {
   "desde": "2026-12-23",
@@ -1675,9 +1725,9 @@
   "titulo": "Spanish residence permit renewal service | Grupo Avanza"
  },
  "spanish-sl-setup-service-for-foreigners.html": {
-  "desde": "2026-12-23",
-  "huella": "db55688fb837",
-  "titulo": "Spanish SL setup for foreign founders | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "cd895d1e3d08",
+  "titulo": "Set up a Spanish SL from abroad: steps, tax and deadlines"
  },
  "spanish-tax-residence-certificate.html": {
   "desde": "2026-12-24",
@@ -1685,9 +1735,9 @@
   "titulo": "Spanish tax residence certificate: which one you need"
  },
  "spanish-tax-residence-service.html": {
-  "desde": "2026-12-23",
-  "huella": "3eeffb9a720d",
-  "titulo": "Spanish tax residence: help when you move | Grupo Avanza"
+  "desde": "2026-12-25",
+  "huella": "5e9823fdf1d8",
+  "titulo": "Are you tax resident in Spain, and what must you file?"
  },
  "swedish-pension-tax-spain-resident.html": {
   "desde": "2026-12-23",
@@ -1740,9 +1790,9 @@
   "titulo": "VAT on holiday lets in Spain: 10% and Modelo 303 returns"
  },
  "vender-inmueble-en-espana-no-residente.html": {
-  "desde": "2026-10-30",
-  "huella": "6903cf2a1656",
-  "titulo": "Vender un piso en España si vives fuera: el 3 % y el 210"
+  "desde": "2026-12-25",
+  "huella": "ffdb8871c460",
+  "titulo": "Vender una casa en España si vives fuera: 19 %, 3 % y 210"
  },
  "wealth-solidarity-tax-valencia-spain.html": {
   "desde": "2026-11-04",
