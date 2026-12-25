@@ -200,6 +200,8 @@ def normas_de(propios, ajenos, hoy, lee=boe_revisor.texto_bloque):
             texto = gasto.recorta_bytes(lee(ident, bloque, hoy)[0], TOPE_ARTICULO, "\n[RECORTADO]")[0]
         except (boe.SinRespuesta, ValueError, LookupError, SyntaxError) as e:   # ParseError es SyntaxError
             falla = type(e).__name__
+            if re.search(r"HTTP Error 4(04|10)\b", str(e)):     # el BOE ha contestado, y dice que no existe: no es una caída
+                falla, boe_revisor.FALLOS_XML[0] = "no existe", 0
         else:
             if tam + len(texto.encode("utf-8")) <= TOPE_NORMAS:
                 leidas[clave] = texto
@@ -869,6 +871,9 @@ def propone_una(raiz, ficha_, clave, escribe, repasa, hoy, llama=auditoria.llama
         crudo = f.read()
     ts = trozos(crudo)
     normas, apoyo, sin_leer = fuentes_de(raiz, ficha_, crudo, hoy.strftime("%Y%m%d"), lee)   # el BOE fecha en AAAAMMDD
+    mudas = sum("(SinRespuesta)" in x for x in sin_leer)
+    if mudas > len(normas):      # sin la ley delante no se propone nada: la página sigue pendiente para la pasada siguiente
+        raise SinNormas(f"el BOE no contesta: {mudas} artículos sin leer y {len(normas)} leídos")
     usuario, dia = usuario_de(ficha_, crudo, normas, apoyo), hoy.strftime("%d/%m/%Y")
     r = llama(clave, cuerpo(ESCRIBE, ENCARGO.format(hoy=dia, max_cambios=MAX_CAMBIOS, max_nuevas=MAX_NUEVAS, pagina=ficha_["pagina"]), usuario),
               escribe)
@@ -984,6 +989,10 @@ def aplica(raiz, d):
     return len(pon), no + [c for c, _ in malos]
 
 
+class SinNormas(RuntimeError):
+    """El BOE no ha contestado: la página no se lee sin la ley delante."""
+
+
 def pendientes(raiz, lista, hechas, pedidas):
     por = {x["pagina"]: x for x in lista}
     if pedidas:
@@ -1051,6 +1060,9 @@ def main(argv=None):
         except gasto.SinPresupuesto as e:
             print(f"::warning::Parada por gasto ({e}). Sin hacer: {', '.join(x['pagina'] for x in trabajo[hechas + fallos:a.max])}")
             break
+        except SinNormas as e:            # no es un fallo del programa: no se pone en rojo
+            print(f"::warning::{ficha_['pagina']}: {e}. Se deja para la pasada siguiente")
+            continue
         except (RuntimeError, ValueError, OSError) as e:
             fallos += 1
             print(f"::warning::{ficha_['pagina']}: {str(e)[:300]}")

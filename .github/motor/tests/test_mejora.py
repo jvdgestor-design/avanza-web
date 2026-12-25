@@ -342,6 +342,27 @@ class Entera(Paginas):
         return m.propone_una(self.tmp.name, {"pagina": "prueba.html", "preguntas": ["¿qué plazo hay?"]}, "k", None, None,
                              datetime.date(2026, 12, 24), llama=llama, lee=lee)
 
+    def test_si_el_boe_no_contesta_no_se_llama_al_modelo_y_la_pagina_sigue_pendiente(self):
+        def mudo(i, b, h):
+            raise m.boe.SinRespuesta("el BOE no contesta (tres fallos seguidos)")
+
+        def llama(*a):
+            self.fail("se ha llamado al modelo sin la ley delante")
+        with self.assertRaisesRegex(m.SinNormas, "el BOE no contesta"):
+            m.propone_una(self.tmp.name, {"pagina": "prueba.html", "preguntas": ["¿qué plazo hay?"]}, "k", None, None,
+                          datetime.date(2026, 12, 24), llama=llama, lee=mudo)
+
+    def test_un_articulo_que_no_existe_no_cuenta_como_caida_del_boe(self):
+        def lee(i, b, h):
+            boe_revisor.FALLOS_XML[0] += 1
+            raise m.boe.SinRespuesta(f"https://www.boe.es/{i}/{b}: HTTP Error 404: Not Found")
+
+        def llama(*a):
+            return {"stop_reason": "end_turn", "content": [{"type": "text", "text": '{"cambios": [], "faltan": [], "titulo": ""}'}], "usage": {}}
+        d = m.propone_una(self.tmp.name, {"pagina": "prueba.html"}, "k", None, None, datetime.date(2026, 12, 24), llama=llama, lee=lee)
+        self.assertEqual((d["cambios"], boe_revisor.FALLOS_XML[0]), ([], 0))
+        self.assertTrue(d["faltan"] and all("(no existe)" in x for x in d["faltan"]), d["faltan"])
+
     def test_de_principio_a_fin_solo_queda_lo_que_pasa_los_dos_filtros(self):
         buena = {"tipo": "sustituir", "n": self.n("El tipo es"), "html": "El tipo es del 19&nbsp;% y el plazo, de 20 días hábiles.", "por_que": "plazo", "fuentes": [CITA]}
         mala = {"tipo": "insertar", "n": self.n("Otro párrafo"), "html": "<p>Son 77 días.</p>", "por_que": "cifra", "fuentes": [CITA]}
@@ -440,6 +461,22 @@ class Lista(Paginas):
                 self.assertTrue(all((raiz / a).exists() for a in x.get("apoyo", [])), x)
                 self.assertTrue(set(x) <= {"pagina", "preguntas", "nota", "apoyo", "normas"}, x)
                 self.assertTrue(all(m.RX_BOE.fullmatch("https://www.boe.es/buscar/act.php?id=" + n) for n in x.get("normas", [])), x)
+
+
+class SinElBoe(Paginas):
+    def test_main_para_sin_ponerse_en_rojo_ni_guardar_nada(self):
+        lista, salida = Path(self.tmp.name) / "lista.json", Path(self.tmp.name) / "salida"
+        lista.write_text(json.dumps([{"pagina": "prueba.html"}, {"pagina": "prueba.html"}]), encoding="utf-8")
+        llamadas = []
+
+        def calla(*a, **k):
+            llamadas.append(a)
+            raise m.SinNormas("el BOE no contesta: 3 artículos sin leer y 0 leídos")
+        plazas = [{"id": f"p{i}", "flujo": "mejora", "clase": "redaccion", "dia": "2026-12-25", "usd": 1.0, "creada": "", "estado": "abierta", "motivo": ""} for i in (1, 2)]
+        entorno = {"ANTHROPIC_API_KEY": "k", "AVANZA_GASTO_SALIDA": self.tmp.name, "AVANZA_GASTO_PLAZAS": json.dumps(plazas), "GITHUB_RUN_ATTEMPT": "1"}
+        with mock.patch.dict(m.os.environ, entorno), mock.patch.object(m, "LISTA", str(lista)), mock.patch.object(m, "propone_una", calla):
+            self.assertEqual(m.main(["propone", "--raiz", self.tmp.name, "--salida", str(salida)]), 0)
+        self.assertEqual((len(llamadas), list(salida.iterdir())), (2, []))
 
 
 if __name__ == "__main__":
