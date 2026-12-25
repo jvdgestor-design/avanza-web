@@ -10,8 +10,8 @@
 
 ## Servicios
 
-- [Accounting and tax services in Spain](https://grupoavanzaconsultores.es/accounting-tax-service-spain.html): ongoing bookkeeping, tax returns and payroll for autónomos and small companies; changing advisers, online service and written English. Scope and quote agreed before starting.
-- [Comptabilité et fiscalité en Espagne](https://grupoavanzaconsultores.es/fr-comptabilite-fiscalite-entreprise-espagne.html): comptabilité, déclarations fiscales et paie pour les indépendants et les petites sociétés en Espagne. Suivi annuel à distance, changement de cabinet et échanges par écrit en français. Les prestations et les honoraires sont convenus avant de commencer.
+- [Accounting and tax services in Spain](https://grupoavanzaconsultores.es/english-speaking-accountant-spain-sl-autonomo.html): ongoing bookkeeping, tax returns and payroll for autónomos and small companies; changing advisers, online service and written English. Scope and quote agreed before starting.
+- [Comptabilité et fiscalité en Espagne](https://grupoavanzaconsultores.es/fr-comptable-francophone-espagne-sl-autonomo.html): comptabilité, déclarations fiscales et paie pour les indépendants et les petites sociétés en Espagne. Suivi annuel à distance, changement de cabinet et échanges par écrit en français. Les prestations et les honoraires sont convenus avant de commencer.
 - [Buchhaltung und Steuern in Spanien](https://grupoavanzaconsultores.es/de-buchhaltung-steuern-unternehmen-spanien.html): laufende Buchhaltung, Steuererklärungen und Lohnabrechnung für Selbständige und kleine Unternehmen in Spanien. Onlinebetreuung, Beraterwechsel und schriftliche Kommunikation auf Deutsch. Leistungsumfang und Honorar werden vor Beginn vereinbart.
 
 - [Asesoría y gestoría en Valencia](https://grupoavanzaconsultores.es/asesoria-y-gestoria-en-valencia.html): asesoría fiscal, contable y laboral y gestoría para autónomos y pymes de Valencia ciudad, Paterna, La Cañada, Burjassot y el área metropolitana; online para toda España y en persona con cita.
