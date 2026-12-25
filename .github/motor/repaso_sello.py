@@ -35,6 +35,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fusion  # noqa: E402
 
 PAGINAS = (".html", ".txt", ".xml")
+# Excepciones de Jose Vicente Díaz (25/12/2026), mientras ChatGPT no tiene cupo: cada una vale para un contenido exacto (su
+# huella) y un revisor. Con cualquier otro contenido o revisor sigue haciendo falta ChatGPT, que los mira después, ya publicados.
+EXCEPCIONES = {
+    "eb499862625b039606e15f971e937b50a1c52b5575efdff8ecc963386ae72000": "sonnet",   # 447, las cinco portadas
+    "902ecc465641e404483565f949ee86a67a42065378289779a5337c7702b353f5": "sonnet",   # 453, Ley Beckham y arraigo, nueve páginas
+    "6a9ec24809df5ea037520ecbad4a76a5b75c29f780acc4c1ca69fd7ce350ecab": "sonnet",   # 455, botón de WhatsApp, nueve fichas
+}
 NOMBRE_REPASO = re.compile(r"^REPASO\s+([\w .()+-]+_REPASO\.md)$")
 
 
@@ -101,6 +108,11 @@ def evaluar_dictamen(mensaje, huella_real):
         return False, (f"la huella del REPASO ({h.group(1)[:12]}…) no es la de los ficheros que cambia la rama "
                        f"({huella_real[:12]}…): el repaso es de otro contenido")
     rev = re.match(r"(?i)^revisor\s+(\S+)$", tramos[4])
+    if rev and EXCEPCIONES.get(huella_real) == rev.group(1).lower():
+        ok, motivo = fusion.evaluar_mensaje(mensaje)       # el redactor y el revisor siguen siendo modelos distintos
+        if not ok or f"repaso limpio de {rev.group(1).lower()} " not in motivo:
+            return False, f"la excepción pide el repaso limpio de {rev.group(1)}: {motivo}"
+        return True, f"REPASO de {rev.group(1)} por excepción de Jose para la huella {huella_real[:12]}…"
     if not rev or rev.group(1).lower() not in fusion.ALIAS_OPENAI | fusion.MODELOS_OPENAI:
         return False, f"el revisor del dictamen tiene que ser ChatGPT: {tramos[4]!r}"
     red = [l for l in lineas if re.match(r"(?i)^redactor\s*:", l)]

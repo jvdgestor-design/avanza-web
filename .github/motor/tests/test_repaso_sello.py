@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import repaso_sello  # noqa: E402
@@ -53,6 +54,22 @@ class Dictamen(unittest.TestCase):
     def test_revisor_que_no_es_chatgpt_no(self):
         for r in ["Sonnet", "Opus", "Fable", "chatgptx", "ChatGPT y Sonnet"]:
             self.no(mensaje(dictamen(revisor=r)))
+
+    def test_excepcion_solo_con_su_huella_y_su_revisor(self):
+        def m(revisor="Sonnet", redactor="Opus", repasa=None, **k):
+            return mensaje(dictamen(revisor=revisor, **k), redactor=redactor, revisor=repasa or revisor)
+        self.no(m())                                                        # sin excepción escrita, no
+        with mock.patch.object(repaso_sello, "EXCEPCIONES", {H: "sonnet"}):
+            self.ok(m())
+            self.ok(mensaje(dictamen()))                                    # ChatGPT sigue valiendo
+            for malo in (m(revisor="Opus", redactor="Sonnet"), m(redactor="Sonnet"), m(repasa="Opus", redactor="Fable"),
+                         m(d="NO"), m(nos="1 NO"), m(huella="c" * 64)):
+                self.no(malo)
+        with mock.patch.object(repaso_sello, "EXCEPCIONES", {"c" * 64: "sonnet"}):
+            self.no(m())                                                    # la de otro contenido no sirve
+        for h, quien in repaso_sello.EXCEPCIONES.items():
+            self.assertRegex(h, r"^[0-9a-f]{64}$")
+            self.assertIn(quien, {"sonnet", "opus", "fable"})
 
     def test_redactor_chatgpt_no(self):
         self.no(mensaje(dictamen(), redactor="ChatGPT"))
