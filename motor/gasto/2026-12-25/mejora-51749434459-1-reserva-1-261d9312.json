@@ -1,0 +1,14 @@
+{
+ "flujo": "mejora",
+ "dia": "2026-12-25",
+ "usd": 0.11446,
+ "reserva": "mejora-51749434459-1-reserva-1-261d9312",
+ "reservado": 1.3,
+ "modelo": "claude-sonnet-5-5",
+ "clase": "redaccion",
+ "entrada": 49190,
+ "salida": 1608,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
