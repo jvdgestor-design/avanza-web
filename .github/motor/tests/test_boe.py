@@ -385,14 +385,88 @@ class Reparos279(unittest.TestCase):
             self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261221", "20261222"])
             self.assertEqual(cola.pieza.return_value["pendientes"], [])
 
+    @staticmethod
+    def _xml(ident, fecha, seccion="3"):
+        return (f"<documento><metadatos><identificador>{ident}</identificador><fecha_publicacion>{fecha}</fecha_publicacion>"
+                f"<seccion>{seccion}</seccion><titulo>Una orden</titulo></metadatos><texto>Texto</texto></documento>")
+
+    @staticmethod
+    def _sumario(fecha, *ids, codigo="2A"):
+        return {"data": {"sumario": {"metadatos": {"fecha_publicacion": fecha}, "diario": [{"numero": "319", "seccion": [
+            {"codigo": codigo, "departamento": [{"item": [{"identificador": i, "titulo": "Una orden"} for i in ids]}]}]}]}}}
+
+    def test_dia_sin_seccion_i_solo_si_la_numeracion_lo_confirma(self):
+        from datetime import date
+        x, dia25 = self._xml, "20261225"
+        antes, primero = "BOE-A-2026-27150", "BOE-A-2026-27151"
+        s25 = self._sumario(dia25, "BOE-A-2026-27152", primero, "BOE-B-2026-100")
+        ok, web = x(primero, dia25, "2"), b'<a href="/boe/dias/2026/12/25/pdfs/BOE-S-2026-319.pdf">'
+        uno = "BOE-A-2026-1"
+        for caso, fecha, respuestas, cierra in [
+            ("el anterior es de la víspera: ese día no hubo sección I", dia25, [s25, web, ok, x(antes, "20261224")], True),
+            ("el anterior es del mismo día: el sumario viene incompleto", dia25, [s25, web, ok, x(antes, dia25)], False),
+            ("el anterior sale con fecha posterior", dia25, [s25, web, ok, x(antes, "20261226")], False),
+            ("el BOE devuelve otra disposición", dia25, [s25, web, ok, x(uno, "20261224")], False),
+            ("el anterior no trae fecha", dia25, [s25, web, ok, x(antes, "")], False),
+            ("el anterior trae una fecha imposible", dia25, [s25, web, ok, x(antes, "00000000")], False),
+            ("el anterior no contesta", dia25, [s25, web, ok, LookupError("404")], False),
+            ("el primero del día es de otra fecha", dia25, [s25, web, x(primero, "20261224", "2")], False),
+            ("el primero del día es de la sección I", dia25, [s25, web, x(primero, dia25, "1")], False),
+            ("el primero del día no dice su sección", dia25, [s25, web, x(primero, dia25, "")], False),
+            ("la web anuncia otro diario que el sumario no trae", dia25, [s25, web.replace(b"319", b"320")], False),
+            ("la web no dice qué diarios hubo", dia25, [s25, b"<html></html>"], False),
+            ("la web no contesta", dia25, [s25, LookupError("404")], False),
+            ("solo anuncios, sin ninguna disposición", dia25, [self._sumario(dia25, "BOE-B-2026-100")], False),
+            ("sección I presente y vacía", dia25, [self._sumario(dia25, codigo="1")], False),
+            ("un número 1 que no es de ese día ni de esa sección", dia25, [self._sumario(dia25, uno), web, x(uno, "20260101", "1")], False),
+            ("primer BOE del año sin sección I", "20260101", [self._sumario("20260101", uno), web, x(uno, "20260101", "2")], True),
+        ]:
+            with self.subTest(caso=caso):
+                cola = mock.Mock(hoy=boe.dia_boe(fecha))
+                cola.pieza.return_value = {}
+                with mock.patch.object(boe, "citas_de", return_value={}), \
+                        mock.patch.object(boe, "pide", side_effect=respuestas) as pide:
+                    if cierra:
+                        boe.sumario(cola, ".")
+                    else:
+                        with self.assertRaises(LookupError):
+                            boe.sumario(cola, ".")
+                self.assertEqual(pide.call_count, len(respuestas))
+                self.assertEqual(cola.pieza.return_value["pendientes"], [] if cierra else [fecha])
+                self.assertEqual(cola.revisada.called, cierra)
+
+    def test_extraordinario_que_sale_despues_de_leer_el_dia(self):
+        from datetime import date
+        x, primero, antes, extra = self._xml, "BOE-A-2026-27151", "BOE-A-2026-27150", "BOE-A-2026-27200"
+        cola = mock.Mock(hoy=date(2026, 12, 25))
+        cola.pieza.return_value = {}
+        ordinario = self._sumario("20261225", primero)
+        with mock.patch.object(boe, "citas_de", return_value={}), mock.patch.object(
+                boe, "pide", side_effect=[ordinario, b"BOE-S-2026-319", x(primero, "20261225", "2"), x(antes, "20261224")]):
+            boe.sumario(cola, ".")
+        self.assertEqual(cola.pieza.return_value["completo"], "20261225")
+        cola.aviso.assert_not_called()
+        # Al día siguiente se vuelve a leer el 25, que ya trae el extraordinario con sección I y una norma de IRPF.
+        cola.hoy = date(2026, 12, 26)
+        con_extra = self._sumario("20261225", primero)
+        con_extra["data"]["sumario"]["diario"].append({"seccion": [{"codigo": "1", "departamento": [
+            {"item": [{"identificador": extra, "titulo": "Real Decreto-ley del IRPF"}]}]}]})
+        xml_extra = x(extra, "20261225", "1").replace("Una orden", "Real Decreto-ley del IRPF")
+        hoy = self._sumario("20261226", "BOE-A-2026-27300", codigo="1")
+        with mock.patch.object(boe, "citas_de", return_value={}), mock.patch.object(
+                boe, "pide", side_effect=[con_extra, xml_extra, hoy, x("BOE-A-2026-27300", "20261226", "1")]):
+            boe.sumario(cola, ".")
+        self.assertEqual([c.kwargs["clave"] for c in cola.aviso.call_args_list], ["SUMARIO|" + extra])
+        self.assertEqual(cola.pieza.return_value, {"pendientes": [], "completo": "20261226"})
+
     def test_recupera_los_dias_sin_ejecucion_domingos_incluidos(self):
         from datetime import date
         for completo, hoy, esperado in [
-            ("20261218", date(2026, 12, 21), ["20261219", "20261220", "20261221"]),  # faltó el sábado; el domingo se mira por si hay extraordinario
-            ("20261224", date(2026, 12, 28), ["20261225", "20261226", "20261227", "20261228"]),  # el 25 de diciembre sí sale
-            ("20261221", date(2026, 12, 22), ["20261220", "20261222"]),  # martes y miércoles repiten el domingo, por si su
-            ("20261222", date(2026, 12, 23), ["20261220", "20261223"]),  # 404 fue un fallo del BOE y sí hubo extraordinario
-            ("20261223", date(2026, 12, 24), ["20261224"]),
+            ("20261218", date(2026, 12, 21), ["20261218", "20261219", "20261220", "20261221"]),  # faltó el sábado; el domingo se mira por si hay extraordinario
+            ("20261224", date(2026, 12, 28), ["20261224", "20261225", "20261226", "20261227", "20261228"]),  # el 25 de diciembre sí sale
+            ("20261221", date(2026, 12, 22), ["20261220", "20261221", "20261222"]),  # martes y miércoles repiten el domingo, por si su
+            ("20261222", date(2026, 12, 23), ["20261220", "20261222", "20261223"]),  # 404 fue un fallo del BOE y sí hubo extraordinario
+            ("20261223", date(2026, 12, 24), ["20261223", "20261224"]),
             ("20261223", date(2026, 12, 23), []),
             (None, date(2026, 12, 23), ["20261223"]),
         ]:
@@ -407,10 +481,10 @@ class Reparos279(unittest.TestCase):
         from datetime import date
         cola = mock.Mock(hoy=date(2026, 12, 23))
         cola.pieza.return_value = {"completo": "20261221"}
-        with mock.patch.object(boe, "sumario_fecha", side_effect=[None, RuntimeError("inesperado"), None]) as diario:
+        with mock.patch.object(boe, "sumario_fecha", side_effect=[None, None, RuntimeError("inesperado"), None]) as diario:
             with self.assertRaises(LookupError):
                 boe.sumario(cola, ".")
-        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261220", "20261222", "20261223"])
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261220", "20261221", "20261222", "20261223"])
         self.assertEqual(cola.pieza.return_value, {"completo": "20261223", "pendientes": ["20261222"]})
         with mock.patch.object(boe, "sumario_fecha") as diario:
             boe.sumario(cola, ".")
@@ -586,13 +660,13 @@ class Reparos280(unittest.TestCase):
         cola.pieza.return_value = {"completo": "20261225"}
         with mock.patch.object(boe, "sumario_fecha") as diario:
             boe.sumario(cola, ".")
-        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261226"])
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20261225", "20261226"])
         self.assertEqual(cola.pieza.return_value, {"completo": "20261226", "pendientes": []})
         cola = mock.Mock(hoy=date(2020, 10, 26))  # confirmación de ChatGPT: domingo 25/10/2020 con BOE-S-2020-282
         cola.pieza.return_value = {"completo": "20201024"}
         with mock.patch.object(boe, "sumario_fecha") as diario:
             boe.sumario(cola, ".")
-        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20201025", "20201026"])
+        self.assertEqual([x.args[-1] for x in diario.call_args_list], ["20201024", "20201025", "20201026"])
 
     def test_domingo_sin_edicion_queda_mirado_y_otro_fallo_pendiente(self):
         cola = mock.Mock()
