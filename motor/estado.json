@@ -637,13 +637,6 @@
    "que": "mención nueva en www.comercioscomunitatvalenciana.com — datos sin fallos; enlaza a la web",
    "visto": "2026-12-05"
   },
-  "MOTOR|sumario": {
-   "avisado": "2026-12-25",
-   "fuente": "pieza:sumario",
-   "primera": "2026-12-25",
-   "que": "la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección",
-   "visto": "2026-12-25"
-  },
   "PRESENCIA-ILEGIBLE|https://www.guiagestoria.com/mejores-gestorias/paterna-valencia": {
    "avisado": "2026-12-25",
    "fuente": "ilegible:https://www.guiagestoria.com/mejores-gestorias/paterna-valencia",
@@ -740,14 +733,14 @@
    "fuente": "sumario:20261224",
    "primera": "2026-12-24",
    "que": "BOE-A-2026-27038 - seguridad social - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que s",
-   "visto": "2026-12-24"
+   "visto": "2026-12-26"
   },
   "SUMARIO|BOE-A-2026-27040": {
    "avisado": "2026-12-24",
    "fuente": "sumario:20261224",
    "primera": "2026-12-24",
    "que": "BOE-A-2026-27040 - autónomos - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se orden",
-   "visto": "2026-12-24"
+   "visto": "2026-12-26"
   },
   "YANDEX-ENVIO|2026-12-08": {
    "avisado": "2026-12-08",
@@ -942,7 +935,8 @@
   "2026-12-26": [
    "- PRESENCIA · DEJAMOS DE SALIR del listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-26",
    "- CADUCADO · vence en 6 días (01/01/2027): «y del cierre anual de 2026 Los plazos generales en territorio común empiezan el 1 de enero de 2027.» · trimestrales-enero-2027.html · 2026-12-26 (sigue desde 2026-12-12)",
-   "- INDEXA-ESPERA · yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · indexa.py · 2026-12-26"
+   "- INDEXA-ESPERA · yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · indexa.py · 2026-12-26",
+   "- RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección · sumario · 2026-12-26"
   ]
  },
  "piezas": {
@@ -6379,10 +6373,8 @@
    }
   },
   "sumario": {
-   "completo": "20261224",
-   "pendientes": [
-    "20261225"
-   ]
+   "completo": "20261226",
+   "pendientes": []
   },
   "titulos": {
    "404.html": {
