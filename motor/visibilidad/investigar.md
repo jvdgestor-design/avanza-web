@@ -619,3 +619,7 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-25 · `finlai.es` · X45 (de) · https://www.finlai.es/autonomos/alta-autonomo-extranjero
 - 2026-12-25 · `move2mallorca.de` · X45 (de) · https://www.move2mallorca.de/blog/selbstaendig-spanien-autonomo-freelancer-guide
 - 2026-12-25 · `kanaren-nachrichten.com` · X45 (de) · https://kanaren-nachrichten.com/autonomo-kanaren/
+- 2026-12-26 · `asesoriahidalgo.es` · X46 (fr) · https://asesoriahidalgo.es/requisitos-para-ser-autonomo-siendo-extranjero/
+- 2026-12-26 · `maatbarcelona.es` · X46 (fr) · https://maatbarcelona.es/requisitos-para-trabajar-como-autonomo-siendo-extranjero-en-espana/
+- 2026-12-26 · `b-kaind.com` · X46 (fr) · https://b-kaind.com/noticias/como-darse-de-alta-como-autonomo-en-espana-siendo-extranjero/
+- 2026-12-26 · `calcuota.es` · X46 (fr) · https://calcuota.es/guias/tarifa-plana-autonomos-2026/
