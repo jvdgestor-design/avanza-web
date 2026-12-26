@@ -1,7 +1,13 @@
-<!-- dia 2026-12-25 -->
+<!-- dia 2026-12-26 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-26
+
+- PRESENCIA · DEJAMOS DE SALIR del listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-26
+- CADUCADO · vence en 6 días (01/01/2027): «y del cierre anual de 2026 Los plazos generales en territorio común empiezan el 1 de enero de 2027.» · trimestrales-enero-2027.html · 2026-12-26 (sigue desde 2026-12-12)
+- INDEXA-ESPERA · yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · indexa.py · 2026-12-26
 
 ## 2026-12-25
 
@@ -73,116 +79,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2026-3712: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51579858133 · 2026-12-24
 - NORMA · BOE-A-2026-27038 - seguridad social - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 46/2026, de 15 de diciembre, para la revalorización de las pensiones públicas y otras medidas urgentes en  · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038 · 2026-12-24
 - NORMA · BOE-A-2026-27040 - autónomos - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 43/2026, de 24 de noviembre, por el que se prorroga para 2027 la aplicación del Impuesto sobre el margen de inter · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27040 · 2026-12-24
-
-## 2026-12-23
-
-- PRESENCIA · PASAMOS A SALIR en el listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-23
-- CADUCADO · vence en 18 días (10/01/2027): «Wer ihn schon für die Vermietungen vom Dezember nutzen möchte, muss sich bis zum 10. Januar 2027 registrieren und die Erklärung für dieses Quartal im Januar abgeben.» · de-umsatzsteuer-ferienvermietung-spanien.html · 2026-12-23
-- CADUCADO · vence en 8 días (31/12/2026): «bien en Espagne, la déclaration et le paiement pour 2025 sont à faire au plus tard le 31 décembre 2026.» · fr-service-modele-210-espagne.html · 2026-12-23
-- CADUCADO · VENCIDO (01/12/2026): «directement à vos locataires, sans services hôteliers, ce qu’ils vous ont versé avant le 1er décembre 2026 n’est pas soumis à la TVA, même si le séjour a lieu plus tard, et il n’y a rien» · fr-tva-location-touristique-espagne.html · 2026-12-23
-- CADUCADO · vence en 18 días (10/01/2027): «Pour l’utiliser dès les locations de décembre, il faut s’inscrire au plus tard le 10 janvier 2027 et déposer la déclaration de ce trimestre en janvier.» · fr-tva-location-touristique-espagne.html · 2026-12-23
-- CADUCADO · VENCIDO (01/12/2026): «directamente a sus huéspedes y sin servicios de hotel, lo que le pagaron antes del 1 de diciembre de 2026 no lleva IVA, aunque el huésped venga más tarde, y después no hay que rectifica» · iva-alquiler-turistico-modelo-303.html · 2026-12-23
-- CADUCADO · vence en 18 días (10/01/2027): «quiere usarla ya para los alquileres de diciembre, la inscripción se presenta hasta el 10 de enero de 2027, y la declaración de ese trimestre, durante enero.» · iva-alquiler-turistico-modelo-303.html · 2026-12-23
-- CADUCADO · vence en 8 días (31/12/2026): «Hasta el 31 de diciembre de 2026.» · modelo-210-no-residentes.html · 2026-12-23 (sigue desde 2026-12-09)
-- CADUCADO · VENCIDO (01/12/2026): «гостям напрямую и не оказываете гостиничных услуг, с денег, которые гость заплатил до 1 декабря 2026 года, НДС не берётся, даже если он приедет позже, и исправлять потом ничего не » · ru-nds-turisticheskaya-arenda-ispaniya.html · 2026-12-23
-- CADUCADO · vence en 18 días (10/01/2027): «Чтобы пользоваться им уже для декабрьской аренды, нужно зарегистрироваться не позднее 10 января 2027 года и подать декларацию за этот квартал в течение января.» · ru-nds-turisticheskaya-arenda-ispaniya.html · 2026-12-23
-- CADUCADO · vence en 8 días (31/12/2026): «вменённый доход, подать декларацию и заплатить налог за 2025 год нужно не позднее 31 декабря 2026 года.» · ru-usluga-model-210-nerezidenty.html · 2026-12-23
-- CADUCADO · VENCIDO (01/12/2026): «you let straight to guests and provide no hotel services, what a guest paid you before 1 December 2026 carries no VAT, even if the stay comes later, and nothing has to be corrected.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-23
-- CADUCADO · vence en 18 días (10/01/2027): «To use it from your December lets, you have to register by 10 January 2027, and the return for that quarter is due during January.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-23
-- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 100 pendientes · Yandex Webmaster · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 1 días (23/12/2026): «endet die Frist für die Lastschrift früher als die Abgabefrist: für 2025 bereits am 23. D · de-modelo-210-service-spanien.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «Tätigkeit zugeordnet war, ist die Erklärung für dieses Jahr spätestens am 31. Dezember 20 · de.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «let nor used in an economic activity in 2025, the return for that year is filed by 31 Dec · en.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «à une activité économique, la déclaration de cette année se dépose au plus tard le 31 déc · fr.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «Hasta el cierre del ejercicio que se inicie en 2026 (el 31 de diciembre de 2026, si el ej · gestion-de-sociedades-valencia.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «использовалась в экономической деятельности, декларация за этот год подаётся не позднее 3 · ru.html · 2026-12-23
-- RESUELTO · ya no aparece (CADUCADO): vence en 9 días (31/12/2026): «de esta causa de disolución, hasta el cierre del ejercicio que se inicie en 2026: el 31 d · sl-con-perdidas-causa-de-disolucion.html · 2026-12-23
-- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://accountanty.com/spain/paterna/grupo-avanza-consultores/ · 2026-12-23
-- RESUELTO · ya no aparece (FICHA-ILEGIBLE): robots.txt no deja leerla: comprobar a mano · https://negocioscerca.es/empresa/grupo-avanza-consultores-paterna · 2026-12-23
-- RESUELTO · ya no aparece (GSC-TITULO): candidata a título/descripción (regla F; título actual «Herencia de no residentes: Valencia y España | Grupo Avanza», si · gsc-titulo · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2025-1560: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261119 (antes: 20260925T080815Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261126 (antes: 20261009T082721Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261218 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261201 (antes: 20261009T082721Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261118 (antes: 20261111T094003Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2020-4859: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261116 (antes: 20260623T112940Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Rev · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261123 (antes: 20261009T082721Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 6/2014 = BOE-A-2014-9626 (BOE-A-2014-9626): fecha actualizada, 20261116 (antes: 20261113T093224Z). Revisar contra el · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2004 = BOE-A-2004-4214 (BOE-A-2004-4214): fecha actualizada, 20261201 (antes: 20261007T094129 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261126 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261203 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261204 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 1624/1992 = BOE-A-1992-28925 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Rev · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 10/2010 = BOE-A-2010-6737 (BOE-A-2010-6737): fecha actualizada, 20261126 (antes: 20261022T114937Z). Revisar contra e · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261116 (antes: 20260623T112940Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2022-22128: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 22/2009 = BOE-A-2009-20375 (BOE-A-2009-20375): fecha actualizada, 20261118 (antes: 20260626T073729Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 2064/1995 (BOE-A-1996-1579): fecha actualizada, 20261120 (antes: 20260715T081134Z). Revisar contra el BOE:  · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2004 = BOE-A-2004-4214 (BOE-A-2004-4214): fecha actualizada, 20261218 (antes: 20261201T075607 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2014-1368 (BOE-A-2014-1368): fecha actualizada, 20261210 (antes: 20261110T133710Z). Revisar contra el BOE: de-erbs · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2010-6737: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261201 (antes: 20260323T123132Z). Revisar contr · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261221 (antes: 20260925T080815Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261203 (antes: 20261005T100626Z). Revisar contra el · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261209 (antes: 20261005T100626Z). Revisar contra el · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Orden EHA/3316/2010 = BOE-A-2010-19707 (BOE-A-2010-19707): fecha actualizada, 20261204 (antes: 20260623T112940Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2020-4859: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261221 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261126 (antes: 20260323T123132Z). Revisar contr · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 35/2006 = BOE-A-2006-20764 (BOE-A-2006-20764): fecha actualizada, 20261125 (antes: 20261111T094003Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 1624/1992 (BOE-A-1992-28925): fecha actualizada, 20261125 (antes: 20261105T101238Z). Revisar contra el BOE: · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2022-22128: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 27/2014 = BOE-A-2014-12328 (BOE-A-2014-12328): fecha actualizada, 20261123 (antes: 20260903T092741Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261209 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 10/2010 = BOE-A-2010-6737 (BOE-A-2010-6737): fecha actualizada, 20261126 (antes: 20261022T114937Z). Revisar contra e · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2020-14368: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 1/1993 (BOE-A-1993-25359): fecha actualizada, 20261125 (antes: 20260323T123132Z). Revisar contr · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11724: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261201 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2023-15549: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 39/2015 = BOE-A-2015-10565 (BOE-A-2015-10565): fecha actualizada, 20261119 (antes: 20260925T080815Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2015-11430: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2024-24099: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261125 (antes: 20261009T082721Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto 439/2007 = BOE-A-2007-6820 (BOE-A-2007-6820): fecha actualizada, 20261118 (antes: 20261105T101238Z). Revisa · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-6544: cambio pendiente de revisar contra el BOE · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 37/1992 = BOE-A-1992-28740 (BOE-A-1992-28740): fecha actualizada, 20261125 (antes: 20261007T092353Z). Revisar contra · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261204 (antes: 20261110T0825 · boe · 2026-12-23
-- RESUELTO · ya no aparece (NORMA): Ley 22/2009 = BOE-A-2009-20375 (BOE-A-2009-20375): fecha actualizada, 20261118 (antes: 20260626T073729Z). Revisar contra · boe · 2026-12-23
-- CADUCADO · vence en 10 días (02/01/2027): «Zuschlag je Jahr Jahr Ende der Frist Offen bis Zuschlag bei Abgabe 2027 2021 02.01.2023 02.01.2027 Verjährt ab 03.01.2027 2022 02.01.2024 02.01.2028 15 % plus Zinsen 2023 31.12.2» · de-modelo-210-nachtraeglich-fruehere-jahre.html · 2026-12-23
-- CADUCADO · vence en 8 días (31/12/2026): «Für 2026 Leer oder selbst genutzt, ganzjährig oder zeitweise (fiktive Einkünfte) Bis 31. Dezember 2026 1.» · de-modelo-210-nichtansaessige.html · 2026-12-23
-- CADUCADO · vence en 10 días (02/01/2027): «année Année Fin du délai Réclamable jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31» · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-23
-- CADUCADO · vence en 11 días (03/01/2027): «jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31/12/2024 31/12/2028 15 % et » · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-23
-- CADUCADO · vence en 28 días (20/01/2027): «Les loyers du quatrième trimestre 2026 se déclarent-ils avant le 20 janvier 2027 ?» · fr-modele-210-non-residents.html · 2026-12-23
-- CADUCADO · vence en 10 días (02/01/2027): «de Fin del plazo Se puede reclamar hasta Recargo si se presenta en 2027 2021 02/01/2023 02/01/2027 Prescrita desde el 03/01/2027 2022 02/01/2024 02/01/2028 15 % e intereses 2023 » · modelo-210-atrasado-anos-anteriores.html · 2026-12-23
-- CADUCADO · vence en 28 días (20/01/2027): «апреля 2027 года Сдавалось, с нулевым результатом Срок истёк 20 января 2026 года С 1 по 20 января 2027 года Продано, с прибылью или с убытком В течение трёх месяцев, которые начинают» · ru-model-210-nerezidenty.html · 2026-12-23
-- CADUCADO · vence en 10 días (02/01/2027): «за Конец срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 202» · ru-model-210-za-proshlye-gody.html · 2026-12-23
-- CADUCADO · vence en 11 días (03/01/2027): «срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 2023 31.12.2024 » · ru-model-210-za-proshlye-gody.html · 2026-12-23
-- CADUCADO · VENCIDO (24/07/2025): «Балеарская скидка 100 % существует с июля 2023 года, но по 24 июля 2025 года её текст касался только наследников, которые живут в Испании.» · ru-nalog-na-nasledstvo-po-regionam-ispanii.html · 2026-12-23
-- CADUCADO · VENCIDO (24/07/2025): «The Balearic 100% dates from July 2023, but until 24 July 2025 its text only covered heirs who live in Spain.» · spanish-inheritance-tax-by-region-non-residents.html · 2026-12-23
-- MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 51329219824 en rojo sin normas pendientes identificadas · vigia.py · 2026-12-23
-- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incompleta: BOE-A-2026-26921')] · vigia.py · 2026-12-23
-- RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261223', 'LookupError: referencia incom · sumario · 2026-12-23
