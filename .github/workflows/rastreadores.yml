@@ -1,19 +1,22 @@
-# Comprobación de rastreadores (buscadores e IA): 200 y mismo HTML que un navegador.
-# Sin programación horaria: se lanza a mano o al cambiar estos dos ficheros. Resultado en las anotaciones del run.
 name: Rastreadores
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/motor/rastreadores.py"
-      - ".github/workflows/rastreadores.yml"
 permissions:
   contents: read
 jobs:
-  rastreadores:
+  prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 .github/motor/rastreadores.py
+      - uses: actions/checkout@v5
+      - name: Prueba 458 contra el BOE real, sin escribir nada
+        run: |
+          cd .github/motor && python3 - <<'P'
+          import boe
+          for f in ("20261225", "20200314", "20261224"):
+              d = boe.pide("https://www.boe.es/datosabiertos/api/boe/sumario/" + f)["data"]["sumario"]
+              try:
+                  r = boe.dia_sin_seccion_i(d, f)
+              except Exception as e:
+                  r = f"{type(e).__name__}: {e}"
+              print("PRUEBA", f, "diarios", [x["numero"] for x in d["diario"]], "->", r)
+          P
