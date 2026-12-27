@@ -33,6 +33,19 @@
       });
       return;
     }
+    // Enlace de Compare Expat Money: la marca pasa de un formulario de contacto a otro al cambiar de idioma
+    // o volver a pulsar «contacto». Solo entre los cuatro formularios y solo en la dirección: no se guarda nada.
+    if (!marcado && !bing && /^\/(?:contacto|en-contact|fr-contact|de-kontakt)(?:\.html)?$/.test(window.location.pathname) &&
+        q.getAll('utm_source').length === 1 && q.get('utm_source') === 'compareexpatmoney') {
+      Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+        var h = a.getAttribute('href');
+        if (!/^(?:contacto|en-contact|fr-contact|de-kontakt)\.html(?:[?#]|$)/.test(h)) return;
+        var enlace = new URL(h, window.location.href);
+        enlace.searchParams.set('utm_source', 'compareexpatmoney');
+        a.setAttribute('href', enlace.pathname.split('/').pop() + enlace.search + enlace.hash);
+      });
+      return;
+    }
     if (!marcado && !bing && !pasoGuiaVenta) return;
     var utm = [];
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) {
