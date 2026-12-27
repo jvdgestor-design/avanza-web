@@ -352,6 +352,10 @@ class Claude:
         msg = ""
         for intento in range(3):
             (plaza,) = self.presupuesto.reserva(clase, gasto.cota(modelo, cuerpo))
+            if plaza["dia"] != gasto.hoy_madrid().isoformat():   # medianoche entre la reserva y la llamada: otra plaza
+                msg = "cambio de día entre la reserva y la llamada"
+                self.presupuesto.libera(plaza, msg)
+                continue
             req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=datos, method="POST",
                                          headers={"x-api-key": self.clave, "anthropic-version": "2023-06-01",
                                                   "content-type": "application/json"})
@@ -481,7 +485,7 @@ def radar(claude, estado, consultas, carpeta):
     for _ in range(min(RADAR_N, n)):
         c = consultas[estado.d["radar_idx"] % n]
         if claude.plan and (estado.d["tokens"] >= TOPE_TOKENS * 0.5 or not estado.queda(60000, 4)) or \
-                claude.presupuesto is not None and claude.presupuesto.dia() >= gasto.TOPE_DIA * RADAR_HASTA:
+                claude.presupuesto is not None and claude.presupuesto.dia() >= gasto.tope_dia(gasto.hoy_madrid()) * RADAR_HASTA:
             resumen("- Radar: se reserva el resto del tope de hoy para la producción")
             break
         estado.d["radar_idx"] += 1

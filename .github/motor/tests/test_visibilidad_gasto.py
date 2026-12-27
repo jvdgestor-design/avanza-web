@@ -235,6 +235,29 @@ class PorLaAPI(unittest.TestCase):
         with self.assertRaises(vis.SinSaldo):
             c.pide(vis.MECANICO, "s", "u", max_tokens=1000, busquedas=4, clase="mecanica")
 
+    def test_la_reserva_de_ayer_no_llama(self):
+        c, _ = self.claude()
+        real, dias = c.presupuesto.reserva, []
+
+        def reserva(*a, **k):
+            plazas = real(*a, **k)
+            if not dias:      # la primera se queda en el día anterior
+                plazas[0]["dia"] = "2000-01-01"
+            dias.append(plazas[0]["dia"])
+            return plazas
+        with mock.patch.object(c.presupuesto, "reserva", side_effect=reserva), \
+                mock.patch.object(c.presupuesto, "libera") as libera, \
+                mock.patch.object(vis.urllib.request, "urlopen",
+                                  side_effect=lambda *a, **k: Respuesta(respuesta("hola", vis.MECANICO))) as post:
+            c.pide(vis.MECANICO, "s", "u", max_tokens=1000, clase="mecanica")
+        self.assertEqual((len(dias), libera.call_count, post.call_count), (2, 1, 1))
+        self.assertEqual(dias[1], gasto.hoy_madrid().isoformat())
+
+    def test_radar_con_el_tope_del_dia(self):
+        yo = Path(vis.__file__).read_text(encoding="utf-8")
+        self.assertIn("gasto.tope_dia(gasto.hoy_madrid()) * RADAR_HASTA", yo)
+        self.assertNotIn("gasto.TOPE_DIA", yo)
+
     def test_al_80_solo_revision(self):
         c, _ = self.claude(previo_dia=gasto.tope_dia(gasto.hoy_madrid()) * 0.8, previo_mes=gasto.tope_dia(gasto.hoy_madrid()) * 0.8)
         with mock.patch.object(vis.urllib.request, "urlopen",
