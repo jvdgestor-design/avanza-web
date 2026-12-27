@@ -67,7 +67,7 @@ FUENTE_PRECIOS = "https://platform.claude.com/docs/en/about-claude/pricing (leí
 # US$ / millón de tokens: (entrada, caché 5 min, caché 1 h, lectura de caché, salida)
 PRECIOS = {
     "claude-opus-5-6": (4.00, 5.00, 8.00, 0.20, 20.00),
-    "claude-opus-5-5": (4.00, 5.00, 8.00, 0.20, 20.00),   # se queda para liquidar lo ya reservado con él
+    "claude-opus-5-5": (4.00, 5.00, 8.00, 0.20, 20.00),   # lo usa aún revisor_motor.py; también liquida lo ya reservado
     "claude-sonnet-5-5": (2.00, 2.50, 4.00, 0.10, 10.00),
     "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50),
 }
