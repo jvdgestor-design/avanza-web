@@ -180,6 +180,28 @@ class Topes(unittest.TestCase):
         with self.assertRaises(ValueError):
             gasto.comprueba(0, 0, "otra", 0, HOY)
 
+    def test_refuerzo_de_fin_de_credito(self):
+        dentro, fuera = (date(2026, 12, 27), date(2027, 1, 11)), (date(2026, 12, 26), date(2027, 1, 12))
+        self.assertEqual([gasto.tope_dia(d) for d in dentro + fuera], [10.0, 10.0, 6.0, 6.0])
+        for d in dentro:
+            gasto.comprueba(7.99, 20, "redaccion", 2.01, d)
+            with self.assertRaises(gasto.SinPresupuesto) as cm:
+                gasto.comprueba(8.0, 20, "redaccion", 0.01, d)
+            self.assertEqual(cm.exception.tipo, "solo-revision")
+            gasto.comprueba(8.0, 20, "revision", 2.0, d)
+            with self.assertRaises(gasto.SinPresupuesto) as cm:
+                gasto.comprueba(8.0, 20, "revision", 2.01, d)
+            self.assertEqual(cm.exception.tipo, "dia")
+            with self.assertRaises(gasto.SinPresupuesto) as cm:   # el tope del periodo no se mueve
+                gasto.comprueba(0, 184.5, "revision", 0.6, d)
+            self.assertEqual(cm.exception.tipo, "mes")
+            self.assertIn("de 10.00 US$", gasto.resumen_de(1, 20, d))
+        for d in fuera:
+            with self.assertRaises(gasto.SinPresupuesto):
+                gasto.comprueba(4.8, 20, "redaccion", 0.01, d)
+            with self.assertRaises(gasto.SinPresupuesto):
+                gasto.comprueba(0, 20, "revision", 6.01, d)
+
 
 class Libro(unittest.TestCase):
     """R1 y R3 sobre un origin local: reserva atómica, cierre, incierta, fallo al guardar."""
@@ -395,7 +417,7 @@ class Plazas(unittest.TestCase):
             clon, salida = o.clon(), os.path.join(self.tmp.name, "p.json")
             self.assertEqual(gasto.main(["reserva", "--repo", clon, "--flujo", "boe-revision", "--clase", "revision",
                                          "--usd", "2.5", "--n", "5", "--salida", salida]), 0)
-            self.assertEqual(len(json.load(open(salida))), 2)
+            self.assertEqual(len(json.load(open(salida))), int(gasto.tope_dia(gasto.hoy_madrid()) // 2.5))   # 2, o 4 con refuerzo
             self.assertEqual(gasto.main(["reserva", "--repo", clon, "--flujo", "boe-revision", "--clase", "revision",
                                          "--usd", "2.5", "--salida", salida]), 0)
             self.assertEqual(json.load(open(salida)), [])                   # tope: ninguna, sin fallo

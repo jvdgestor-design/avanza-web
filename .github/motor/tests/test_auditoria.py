@@ -1,4 +1,5 @@
 """Lectura de la web por la API: qué se manda, cómo se cuenta y qué pasa cuando algo falla. Sin red."""
+from datetime import date
 import io
 import json
 import os
@@ -274,10 +275,10 @@ class Flujo(unittest.TestCase):
     def test_gasta_dentro_del_tope_comun_y_deja_sitio_a_las_revisiones(self):
         self.assertIn("--flujo auditoria --clase redaccion", self.YML)
         with self.assertRaises(gasto.SinPresupuesto):                  # con lo de los demás, no pasa del tope de día
-            gasto.comprueba(2.5, 2.5, "redaccion", 4.0, gasto.hoy_madrid())
+            gasto.comprueba(2.5, 2.5, "redaccion", 4.0, date(2026, 12, 14))
         with self.assertRaises(gasto.SinPresupuesto):                  # desde el 80 %, solo revisión
-            gasto.comprueba(4.8, 4.8, "redaccion", 1.0, gasto.hoy_madrid())
-        gasto.comprueba(4.8, 4.8, "revision", 1.0, gasto.hoy_madrid())
+            gasto.comprueba(4.8, 4.8, "redaccion", 1.0, date(2026, 12, 14))
+        gasto.comprueba(4.8, 4.8, "revision", 1.0, date(2026, 12, 14))
 
 
 class Respuesta(io.BytesIO):

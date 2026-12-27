@@ -4,7 +4,8 @@ créditos api, organiza lo que tu veas pero esta vez que no se acabe en unos dí
 NO APTO de ChatGPT (R1-R4): reserva compartida y atómica antes de cada POST, cota de peor caso, contador estricto.
 
 Lo comparten visibilidad.yml, revision-motor.yml, boe-revision.yml, auditoria.yml y mejora.yml, con la misma clave (ANTHROPIC_API_KEY):
-- Tope de día (día de Madrid en el momento de reservar): TOPE_DIA US$ entre los cinco. Desde el AVISO_DIA (80 %) solo
+- Tope de día (día de Madrid en el momento de reservar): tope_dia(día) US$ entre los cinco: TOPE_DIA y, del 27/12/2026
+  al 11/01/2027, TOPE_REFUERZO (Jose, 27/12: el crédito caduca el 12/01 y sobraba). Desde el AVISO_DIA (80 %) solo
   se admiten reservas de revisión; al 100 %, nada hasta el día siguiente.
 - Tope de mes: lo gastado y reservado desde el último día 12 (el crédito promocional se concede el 12 de cada mes)
   más la reserva nueva no puede pasar de TOPE_MES US$.
@@ -79,13 +80,19 @@ HERRAMIENTAS_BUSQUEDA = ("web_search_20250305",)
 
 TOPE_DIA = 6.00      # US$ por día de Madrid, entre los cinco flujos (200 US$ / 31 días ≈ 6,45, con margen)
 AVISO_DIA = 0.80     # desde aquí, solo revisión
+TOPE_REFUERZO = 10.00                                  # US$ por día dentro de estas fechas, las dos incluidas
+REFUERZO = (date(2026, 12, 27), date(2027, 1, 11))     # el 12/01 empieza otro periodo: vuelve solo a TOPE_DIA
 TOPE_MES = 185.00    # US$ desde el día 12
 DIA_CREDITO = 12
 MAX_FICHERO_USD = 100.0   # un importe mayor en un fichero del contador es imposible: bloquea
 
 
-def umbral_revision():
-    return round(TOPE_DIA * AVISO_DIA, 6)   # 6 × 0,8 en coma flotante es 4,800000000000001
+def tope_dia(dia):
+    return TOPE_REFUERZO if REFUERZO[0] <= dia <= REFUERZO[1] else TOPE_DIA
+
+
+def umbral_revision(dia=None):
+    return round((tope_dia(dia) if dia else TOPE_DIA) * AVISO_DIA, 6)   # 6 × 0,8 en coma flotante es 4,800000000000001
 
 
 CLASES = ("revision", "redaccion", "mecanica")
@@ -293,15 +300,16 @@ def comprueba(dia, mes, clase, usd, hoy):
     if mes + usd > TOPE_MES:
         raise SinPresupuesto(f"tope de mes: {mes:.2f} US$ desde el {inicio_mes(hoy):%d/%m} + reserva {usd:.2f} > "
                              f"{TOPE_MES:.0f} US$; para hasta el día {DIA_CREDITO}", "mes")
-    if dia + usd > TOPE_DIA:
-        raise SinPresupuesto(f"tope de día: {dia:.2f} US$ hoy + reserva {usd:.2f} > {TOPE_DIA:.2f} US$; "
+    tope = tope_dia(hoy)
+    if dia + usd > tope:
+        raise SinPresupuesto(f"tope de día: {dia:.2f} US$ hoy + reserva {usd:.2f} > {tope:.2f} US$; "
                              "para hasta mañana", "dia")
-    if clase != "revision" and dia >= umbral_revision():
-        raise SinPresupuesto(f"{dia:.2f} US$ hoy (≥ {AVISO_DIA:.0%} de {TOPE_DIA:.2f}): solo revisión", "solo-revision")
+    if clase != "revision" and dia >= umbral_revision(hoy):
+        raise SinPresupuesto(f"{dia:.2f} US$ hoy (≥ {AVISO_DIA:.0%} de {tope:.2f}): solo revisión", "solo-revision")
 
 
 def resumen_de(dia, mes, hoy, vivas=0, propio=0.0):
-    return (f"Gasto API: esta ejecución {propio:.4f} US$ · hoy {dia:.2f} de {TOPE_DIA:.2f} US$ · desde el "
+    return (f"Gasto API: esta ejecución {propio:.4f} US$ · hoy {dia:.2f} de {tope_dia(hoy):.2f} US$ · desde el "
             f"{inicio_mes(hoy):%d/%m} {mes:.2f} de {TOPE_MES:.0f} US$" + (f" · {vivas} reservas vivas" if vivas else ""))
 
 
@@ -623,9 +631,9 @@ def main(argv=None):
             print(f"::error::{ex}")
             return 5
         print(resumen_de(dia, mes, hoy, vivas))
-        if mes >= TOPE_MES or dia >= TOPE_DIA:
+        if mes >= TOPE_MES or dia >= tope_dia(hoy):
             return 4
-        return 3 if dia >= umbral_revision() else 0
+        return 3 if dia >= umbral_revision(hoy) else 0
 
     if args.orden == "reserva":
         libro = Libro(args.repo, args.flujo)

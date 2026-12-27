@@ -1,7 +1,7 @@
 # Motor de visibilidad (capa 2): radar de citas en IA + respuestas de foro y refuerzos de página,
 # redactados por Sonnet y revisados por Opus (puerta 5); lo mecánico (radar, triaje del foro), Haiku.
 # Desde el 13/12/2026 por la API de Claude (secreto ANTHROPIC_API_KEY, crédito promocional mensual; sin Claude Code)
-# con el tope común en US$ de .github/motor/gasto.py: 6 US$/día entre visibilidad, revisión del motor y revisión
+# con el tope común en US$ de .github/motor/gasto.py: 6 US$/día (10 del 27/12/2026 al 11/01/2027) entre visibilidad, revisión del motor y revisión
 # contra el BOE (desde el 80 %, solo revisión), y 185 US$ desde el día 12. Cada POST reserva antes su cota en
 # datos-motor, motor/gasto/, con push atómico (por eso este trabajo conserva las credenciales del checkout) y la
 # cierra con el usage; si no puede guardar, el motor para.

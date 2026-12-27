@@ -235,8 +235,31 @@ class PorLaAPI(unittest.TestCase):
         with self.assertRaises(vis.SinSaldo):
             c.pide(vis.MECANICO, "s", "u", max_tokens=1000, busquedas=4, clase="mecanica")
 
+    def test_la_reserva_de_ayer_no_llama(self):
+        c, _ = self.claude()
+        real, dias = c.presupuesto.reserva, []
+
+        def reserva(*a, **k):
+            plazas = real(*a, **k)
+            if not dias:      # la primera se queda en el día anterior
+                plazas[0]["dia"] = "2000-01-01"
+            dias.append(plazas[0]["dia"])
+            return plazas
+        with mock.patch.object(c.presupuesto, "reserva", side_effect=reserva), \
+                mock.patch.object(c.presupuesto, "libera") as libera, \
+                mock.patch.object(vis.urllib.request, "urlopen",
+                                  side_effect=lambda *a, **k: Respuesta(respuesta("hola", vis.MECANICO))) as post:
+            c.pide(vis.MECANICO, "s", "u", max_tokens=1000, clase="mecanica")
+        self.assertEqual((len(dias), libera.call_count, post.call_count), (2, 1, 1))
+        self.assertEqual(dias[1], gasto.hoy_madrid().isoformat())
+
+    def test_radar_con_el_tope_del_dia(self):
+        yo = Path(vis.__file__).read_text(encoding="utf-8")
+        self.assertIn("gasto.tope_dia(gasto.hoy_madrid()) * RADAR_HASTA", yo)
+        self.assertNotIn("gasto.TOPE_DIA", yo)
+
     def test_al_80_solo_revision(self):
-        c, _ = self.claude(previo_dia=gasto.TOPE_DIA * 0.8, previo_mes=gasto.TOPE_DIA * 0.8)
+        c, _ = self.claude(previo_dia=gasto.tope_dia(gasto.hoy_madrid()) * 0.8, previo_mes=gasto.tope_dia(gasto.hoy_madrid()) * 0.8)
         with mock.patch.object(vis.urllib.request, "urlopen",
                                return_value=Respuesta(respuesta("VEREDICTO: LIMPIO", vis.REVISOR))) as post:
             for clase in ("redaccion", "mecanica"):
@@ -248,7 +271,7 @@ class PorLaAPI(unittest.TestCase):
             self.assertEqual(post.call_count, 1)
 
     def test_al_100_nada_y_tope_de_mes(self):
-        c, _ = self.claude(previo_dia=gasto.TOPE_DIA - 0.01, previo_mes=gasto.TOPE_DIA - 0.01)
+        c, _ = self.claude(previo_dia=gasto.tope_dia(gasto.hoy_madrid()) - 0.01, previo_mes=gasto.tope_dia(gasto.hoy_madrid()) - 0.01)
         with mock.patch.object(vis.urllib.request, "urlopen") as post:
             with self.assertRaises(vis.SinSaldo) as cm:
                 c.pide(vis.REVISOR, "s", "u", max_tokens=16000, clase="revision")
@@ -260,7 +283,7 @@ class PorLaAPI(unittest.TestCase):
             post.assert_not_called()
 
     def test_ciclo_al_80_guarda_sin_corregir(self):
-        c, p = self.claude(previo_dia=gasto.TOPE_DIA * 0.8, previo_mes=gasto.TOPE_DIA * 0.8)
+        c, p = self.claude(previo_dia=gasto.tope_dia(gasto.hoy_madrid()) * 0.8, previo_mes=gasto.tope_dia(gasto.hoy_madrid()) * 0.8)
         with mock.patch.object(vis.urllib.request, "urlopen",
                                return_value=Respuesta(respuesta("1. falta algo\nVEREDICTO: REPAROS 1", vis.REVISOR))), \
                 mock.patch.object(vis, "filtro", return_value=""):
