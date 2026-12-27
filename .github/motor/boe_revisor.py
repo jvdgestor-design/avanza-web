@@ -30,7 +30,7 @@ import boe  # noqa: E402  (mismas citas, alias e identificadores que la vigilanc
 import claude_plan  # noqa: E402
 import gasto  # noqa: E402
 
-MODELO = os.environ.get("AVANZA_MODELO_BOE", "claude-opus-5-5")
+MODELO = os.environ.get("AVANZA_MODELO_BOE", "claude-opus-5-6")
 TOPE_ARTICULO = 45000      # caracteres por artículo (la LIVA 20 o la LIRPF 7 son muy largos)
 TOPE_ENCARGO = 300_000     # bytes UTF-8 por llamada, marca de recorte incluida: fija la cota de la plaza (gasto.py)
 MARCA_RECORTE = "\n[ENCARGO RECORTADO]"

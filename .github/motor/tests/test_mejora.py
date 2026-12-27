@@ -479,5 +479,13 @@ class SinElBoe(Paginas):
         self.assertEqual((len(llamadas), list(salida.iterdir())), (2, []))
 
 
+
+class Modelos(unittest.TestCase):
+    def test_escribe_opus_5_6_y_repasa_otro_modelo(self):
+        self.assertEqual(mejora.ESCRIBE, "claude-opus-5-6")   # Jose, 27/12/2026
+        self.assertNotEqual(mejora.ESCRIBE, mejora.REPASA)
+        self.assertIn(mejora.ESCRIBE, mejora.gasto.PRECIOS)
+
+
 if __name__ == "__main__":
     unittest.main()

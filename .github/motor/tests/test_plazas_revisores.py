@@ -31,7 +31,7 @@ class Respuesta:
         return json.dumps(self.dato).encode()
 
 
-def ok(modelo="claude-opus-5-5"):
+def ok(modelo="claude-opus-5-6"):
     return Respuesta({"model": modelo, "content": [{"type": "text", "text": "VEREDICTO: LIMPIO"}],
                       "stop_reason": "end_turn", "usage": {"input_tokens": 50_000, "output_tokens": 2000}})
 
@@ -124,6 +124,11 @@ class Revisores(unittest.TestCase):
                 for dia, siguiente in (("2026-12-14", "2026-12-15"), ("2027-01-11", "2027-01-12")):
                     with self.subTest(modulo=modulo.__name__, codigo=codigo, dia=dia):
                         self.cruce(llamar, modulo, codigo, dia, siguiente)
+
+    def test_el_boe_va_con_opus_5_6_y_tiene_precio(self):
+        self.assertEqual(boe_revisor.MODELO, "claude-opus-5-6")   # Jose, 27/12/2026
+        self.assertIn(boe_revisor.MODELO, gasto.PRECIOS)
+        self.assertIn(boe_revisor.MODELO, gasto.CONTEXTO)
 
     def test_plazas_caben_en_el_dia(self):
         self.assertLess(revisor_motor.cota_plaza(), gasto.TOPE_DIA)
