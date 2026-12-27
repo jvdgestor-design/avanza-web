@@ -31,7 +31,7 @@ class Respuesta:
         return json.dumps(self.dato).encode()
 
 
-def ok(modelo="claude-opus-5-5"):
+def ok(modelo="claude-opus-5-6"):
     return Respuesta({"model": modelo, "content": [{"type": "text", "text": "VEREDICTO: LIMPIO"}],
                       "stop_reason": "end_turn", "usage": {"input_tokens": 50_000, "output_tokens": 2000}})
 

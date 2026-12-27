@@ -324,7 +324,7 @@ class Llamadas(unittest.TestCase):
         self.assertEqual(self.escrito(), ("p1", "usado", 0.006))             # 1000 × 4 + 100 × 20, por millón
         auditoria.llama("k", self.cuerpo(), bolsa, abre=abre)
         self.assertEqual(self.escrito(), ("p1", "usado", 0.012))
-        self.assertEqual(json.loads(abre.call_args.args[0].data)["model"], "claude-opus-5-5")
+        self.assertEqual(json.loads(abre.call_args.args[0].data)["model"], "claude-opus-5-6")
 
     def test_lo_dudoso_cuenta_como_lo_mas_que_podia_costar(self):
         bolsa, espera, cota = self.bolsa(), mock.Mock(), gasto.cota(auditoria.MODELO, self.cuerpo())

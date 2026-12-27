@@ -42,7 +42,7 @@ import boe  # noqa: E402
 import boe_revisor  # noqa: E402
 import gasto  # noqa: E402
 
-ESCRIBE, REPASA = "claude-opus-5-5", "claude-sonnet-5-5"
+ESCRIBE, REPASA = "claude-opus-5-6", "claude-sonnet-5-5"
 LISTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "datos", "mejoras.json")
 SALIDA = {ESCRIBE: 24000, REPASA: 14000}
 TOPE_NORMAS = 130_000    # bytes de normas por encargo; un artículo, hasta TOPE_ARTICULO

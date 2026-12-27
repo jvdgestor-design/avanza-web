@@ -295,7 +295,7 @@ class PorLaAPI(unittest.TestCase):
 
     def test_modelos_por_clase_y_nada_de_fable(self):
         self.assertEqual((vis.REDACTOR, vis.MECANICO, vis.REVISOR),
-                         ("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"))
+                         ("claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-6"))
         c, _ = self.claude()
         with mock.patch.object(vis.urllib.request, "urlopen") as post, self.assertRaises(ValueError):
             c.pide("claude-fable-5-2", "s", "u", max_tokens=1000)

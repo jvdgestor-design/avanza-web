@@ -45,7 +45,7 @@ import gasto  # noqa: E402
 
 MADRID = ZoneInfo("Europe/Madrid")
 REDACTOR = os.environ.get("AVANZA_MODELO_REDACTOR", "claude-sonnet-5-5")
-REVISOR = os.environ.get("AVANZA_MODELO_REVISOR_VIS", "claude-opus-5-5")
+REVISOR = os.environ.get("AVANZA_MODELO_REVISOR_VIS", "claude-opus-5-6")
 MECANICO = os.environ.get("AVANZA_MODELO_MECANICO", "claude-haiku-5-5")  # radar y triaje del foro
 # Tope de tokens: solo para el camino del plan (sin clave de API). Por la API manda el tope en US$ de gasto.py.
 TOPE_TOKENS = int(os.environ.get("AVANZA_TOPE_TOKENS", "200000"))       # entrada + salida, por día (Madrid)

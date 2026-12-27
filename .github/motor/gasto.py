@@ -39,7 +39,7 @@ Cota de un POST (R2), con el cuerpo entero (sistema, mensajes y herramientas):
 Otra herramienta de servidor no tiene cota conocida: no se llama.
 
 Precios y contexto: documentación oficial de Anthropic, https://platform.claude.com/docs/en/about-claude/pricing
-(leída el 14/12/2026) y tabla de modelos (1M de contexto en Opus 5.5, Sonnet 5.5 y Haiku 5.5). Un modelo que no está
+(leída el 27/12/2026) y tabla de modelos (1M de contexto en Opus 5.6, Opus 5.5, Sonnet 5.5 y Haiku 5.5). Un modelo que no está
 en PRECIOS no se llama (tampoco Fable).
 
 Solo biblioteca estándar. Órdenes:
@@ -62,18 +62,20 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 MADRID = ZoneInfo("Europe/Madrid")
-FUENTE_PRECIOS = "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+FUENTE_PRECIOS = "https://platform.claude.com/docs/en/about-claude/pricing (leída el 27/12/2026)"
 
 # US$ / millón de tokens: (entrada, caché 5 min, caché 1 h, lectura de caché, salida)
 PRECIOS = {
-    "claude-opus-5-5": (4.00, 5.00, 8.00, 0.20, 20.00),
+    "claude-opus-5-6": (4.00, 5.00, 8.00, 0.20, 20.00),
+    "claude-opus-5-5": (4.00, 5.00, 8.00, 0.20, 20.00),   # se queda para liquidar lo ya reservado con él
     "claude-sonnet-5-5": (2.00, 2.50, 4.00, 0.10, 10.00),
     "claude-haiku-5-5": (0.10, 0.125, 0.20, 0.01, 0.50),
 }
 PRECIOS_LARGO = {"claude-haiku-5-5": (0.50, 0.625, 1.00, 0.05, 2.50)}   # entrada de más de 100.000 tokens
 UMBRAL_LARGO = 100_000
 USD_BUSQUEDA = 10.00 / 1000
-CONTEXTO = {"claude-opus-5-5": 1_000_000, "claude-sonnet-5-5": 1_000_000, "claude-haiku-5-5": 1_000_000}
+CONTEXTO = {"claude-opus-5-6": 1_000_000, "claude-opus-5-5": 1_000_000,
+            "claude-sonnet-5-5": 1_000_000, "claude-haiku-5-5": 1_000_000}
 MARGEN_ENTRADA = 8_192
 MAX_BUSQUEDAS = 10            # max_uses más alto que se acepta en una llamada
 HERRAMIENTAS_BUSQUEDA = ("web_search_20250305",)

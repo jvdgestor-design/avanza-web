@@ -42,7 +42,7 @@ from html.parser import HTMLParser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gasto  # noqa: E402
 
-MODELO = "claude-opus-5-5"          # el de la revisión del motor, con precio y cota ya en gasto.py
+MODELO = "claude-opus-5-6"          # el de la revisión del motor, con precio y cota ya en gasto.py
 URL = "https://api.anthropic.com/v1/messages"
 FUERA = re.compile(r"^(404|gracias.*|cookies|aviso-legal|privacidad|en-privacy|de-datenschutz|fr-confidentialite|"
                    r"yandex_.*|google[0-9a-f]+|BingSiteAuth)\.html$")

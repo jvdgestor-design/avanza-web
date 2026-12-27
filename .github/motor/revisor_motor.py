@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # el claude_pla
 import claude_plan  # noqa: E402
 import gasto  # noqa: E402
 
-MODELO = os.environ.get("AVANZA_MODELO_REVISOR_MOTOR", "claude-opus-5-5")
+MODELO = os.environ.get("AVANZA_MODELO_REVISOR_MOTOR", "claude-opus-5-6")
 MAX_CONTENIDO = 200_000  # bytes UTF-8 de lo que se manda (commits + diff); mayor: no se revisa entero ni se fusiona solo
 MAX_TOKENS = 16000
 
