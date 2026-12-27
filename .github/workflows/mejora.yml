@@ -1,5 +1,6 @@
-# El escritor por la API (24/12/2026, encargo 389), con el crédito promocional que caduca el 12/01/2027. Cada noche, las
-# primeras páginas de .github/motor/datos/mejoras.json que aún no tienen propuesta: Opus propone cambios literales con la
+# El escritor por la API (24/12/2026, encargo 389), con el crédito promocional que caduca el 12/01/2027. Seis veces al
+# día (hasta el 27/12/2026, una) y mientras quepa en el tope de gasto.py, las tres primeras páginas de
+# .github/motor/datos/mejoras.json que aún no tienen propuesta: Opus propone cambios literales con la
 # cita del BOE que los sostiene, el programa tira los que no se sostienen, Sonnet repasa los que quedan, y las propuestas se
 # guardan en la rama datos-motor, carpeta motor/mejoras/ (un .json para aplicarlas y un .md para leerlas). Qué hace y por qué,
 # en .github/motor/mejora.py. No publica, no abre peticiones y no toca ninguna página: las lleva después la pasada de Claude,
@@ -14,7 +15,7 @@
 name: Mejora de páginas por la API
 on:
   schedule:
-    - cron: "17 1 * * *"      # 2:17 en Madrid en invierno, 3:17 en verano
+    - cron: "17 1,5,9,13,17,21 * * *"      # en Madrid en invierno, 2:17, 6:17, 10:17, 14:17, 18:17 y 22:17
   workflow_dispatch:
     inputs:
       paginas:

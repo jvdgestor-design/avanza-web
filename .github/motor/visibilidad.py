@@ -225,7 +225,7 @@ def avisa_tope(estado, carpeta, error):
         return
     estado.d["aviso_gasto"] = hoy
     linea = (f"- AVISO GASTO MOTOR: motores de API parados por el tope ({una_linea(error, 220)}). Contador común en "
-             f"motor/gasto/ (gasto.py; topes {gasto.TOPE_DIA:.0f} US$/día y {gasto.TOPE_MES:.0f} US$ desde el día "
+             f"motor/gasto/ (gasto.py; topes {gasto.tope_dia(gasto.hoy_madrid()):.0f} US$/día y {gasto.TOPE_MES:.0f} US$ desde el día "
              f"{gasto.DIA_CREDITO}) · {hoy}")
     anota("warning", linea[2:])
     fichero = os.environ.get("AVANZA_AVISO_FICHERO")
