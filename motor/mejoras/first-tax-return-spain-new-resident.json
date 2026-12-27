@@ -1,0 +1,37 @@
+{
+ "pagina": "first-tax-return-spain-new-resident.html",
+ "fecha": "2026-12-27",
+ "huella": "262b6f17b83c4f6a564745258d3147d24c49e4b62e390e7d9000795831acab57",
+ "cambios": [
+  {
+   "tipo": "sustituir",
+   "n": 52,
+   "html": "No. Filing depends on the nature and amount of income, the statutory cases for the year and the taxpayer’s circumstances. However, if you are entitled to the Spanish credit for tax paid abroad (the <em>deducción por doble imposición internacional</em>, the deduction for international double taxation), you must file a return in every case, whatever the amount of your income.",
+   "pregunta": "",
+   "por_que": "La respuesta omite la excepción del art. 96.4: quien tiene derecho a la deducción por doble imposición internacional declara siempre, lo que cambia la respuesta para residentes con rentas gravadas fuera.",
+   "fuentes": [
+    [
+     "BOE-A-2006-20764#a96",
+     "Estarán obligados a declarar en todo caso los contribuyentes que tengan derecho a deducción por doble imposición internacional"
+    ],
+    [
+     "first-tax-return-spain-new-resident.html",
+     "No. Filing depends on the nature and amount of income, the statutory cases for the year and the taxpayer’s circumstances."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>No. Filing depends on the nature and amount of income, the statutory cases for the year and the taxpayer’s circumstances.</p>",
+    0
+   ]
+  }
+ ],
+ "pendientes": [],
+ "fuera": [],
+ "faltan": [
+  "Una fuente que sostenga que el País Vasco y Navarra tienen su propia Hacienda y sus propias reglas de obligación de declarar. Sin ella no se puede acotar el ámbito de las reglas estatales (art. 96) que cita la página.",
+  "El texto del BOE-A-2008-18633 sobre la denuncia del convenio España–Dinamarca. Sin él no se puede verificar que dejó de aplicarse el 1 de enero de 2009 (trozo 26)."
+ ],
+ "titulo": "",
+ "general": ""
+}
