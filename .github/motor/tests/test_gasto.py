@@ -18,8 +18,14 @@ HOY = date(2026, 12, 14)
 
 
 class Precios(unittest.TestCase):
+    def test_los_revisores_y_la_mejora_van_con_opus_5_6(self):
+        # Jose, 27/12/2026: Opus 5.6 por defecto en todo
+        import boe_revisor, mejora, revisor_motor  # noqa: E401
+        for modelo in (boe_revisor.MODELO, mejora.ESCRIBE, revisor_motor.MODELO):
+            self.assertEqual(modelo, "claude-opus-5-6")
+
     def test_tabla_oficial(self):
-        # platform.claude.com/docs/en/about-claude/pricing, leída el 14/12/2026
+        # platform.claude.com/docs/en/about-claude/pricing, leída el 27/12/2026
         self.assertEqual(gasto.PRECIOS["claude-opus-5-6"], (4, 5, 8, 0.20, 20))
         self.assertEqual(gasto.PRECIOS["claude-opus-5-5"], (4, 5, 8, 0.20, 20))
         self.assertEqual(gasto.PRECIOS["claude-sonnet-5-5"], (2, 2.5, 4, 0.10, 10))
