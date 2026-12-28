@@ -9,6 +9,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - YANDEX-ENVIO · 83 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-28
 - INFORME · informe de la semana listo en motor/informe-semanal.md: 62 impr. y 4 clics en Google, 1 consultas nuevas, 2 suben y 0 bajan · motor/informe-semanal.md · 2026-12-28
 - RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 203 impr. y 9 clics en Google, 1 consultas nuevas, 3 suben y 6 b · informe · 2026-12-28
+- MOTOR · la pieza boe ha fallado: RuntimeError: registro de pendientes de la Vigilancia del BOE inválido · vigia.py · 2026-12-28
+- GSC-NOINDEX · Google la ha sacado del índice · https://grupoavanzaconsultores.es/ru-usluga-deklaraciya-inostrannaya-pensiya-ispaniya.html · 2026-12-28
 
 ## 2026-12-27
 

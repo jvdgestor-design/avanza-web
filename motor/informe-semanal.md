@@ -100,8 +100,8 @@ Consultas con 5 impresiones o más: 0 (las demás no se publican).
 |---|---|---|
 | Bing: páginas en índice | 270 | 166 |
 | Bing: dominios enlazantes (API) | NO CALCULABLE | — |
-| Google: URL del sitemap indexadas | 238 | 228 |
-| Google: sin indexar | 69 | 20 |
+| Google: URL del sitemap indexadas | 242 | 228 |
+| Google: sin indexar | 65 | 20 |
 
 Dominios enlazantes de Bing: la API da 0 o vacío cuando el panel muestra otra cifra (30/10): vale la del panel.
 
