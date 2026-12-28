@@ -1,0 +1,14 @@
+{
+ "flujo": "visibilidad",
+ "dia": "2026-12-28",
+ "usd": 0.057364,
+ "reserva": "visibilidad-52354583813-1-visibilidad-7-321b2a9d",
+ "reservado": 0.427664,
+ "modelo": "claude-opus-5-5",
+ "clase": "revision",
+ "entrada": 8811,
+ "salida": 1106,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
