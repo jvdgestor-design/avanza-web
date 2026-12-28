@@ -639,3 +639,17 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-27 · `facturaz.es` · X02 (en) · https://facturaz.es/en/help/guides/modelo-210-non-resident-income-tax
 - 2026-12-27 · `spaintax.com` · X02 (en) · https://www.spaintax.com/guide-modelo-210-how-to-file.html
 - 2026-12-27 · `certificadoelectronico.es` · X02 (en) · https://certificadoelectronico.es/modelo-210-que-es-y-como-presentarlo/
+- 2026-12-28 · `spanientrends.de` · X03 (de) · https://spanientrends.de/modelo-210-nicht-residente/
+- 2026-12-28 · `mallorca-haus-kaufen.de` · X03 (de) · https://www.mallorca-haus-kaufen.de/magazin/modelo-210-nicht-residenten-steuer-mallorca/
+- 2026-12-28 · `solycostamediterranea.com` · X03 (de) · https://www.solycostamediterranea.com/de/blog/hausverkauf-spanien-nichtresident-steuern/
+- 2026-12-28 · `uhy-fay.com` · X03 (de) · https://www.uhy-fay.com/modelo-210-nuevos-plazos-declarar-inmuebles-no-residentes-espana/
+- 2026-12-28 · `colas-abogados.com` · X03 (de) · https://www.colas-abogados.com/es/modelo-210-y-rentas-inmobiliarias-de-2026-nuevo-plazo-de-presentacion-en-2027/
+- 2026-12-28 · `tomarescenter.es` · X03 (de) · https://tomarescenter.es/impuesto-renta-no-residentes-irnr-2026-2027/
+- 2026-12-28 · `spainconnects.com` · X04 (fr) · https://www.spainconnects.com/es/blog/modelo-210-impuesto-renta-no-residentes
+- 2026-12-28 · `lrb.es` · X04 (fr) · https://lrb.es/lrb/irnr-alquiler-no-residentes-modelo-210/
+- 2026-12-28 · `agtaxconsulting.es` · X04 (fr) · https://www.agtaxconsulting.es/conocimiento/modelo-210-no-residentes
+- 2026-12-28 · `krepko.es` · X04 (fr) · https://krepko.es/es/blog/modelo-210-arenda-nerezident/
+- 2026-12-28 · `selektaproperties.com` · X04 (fr) · https://selektaproperties.com/como-declara-el-irnr-un-no-residente-que-alquila-en-espana/
+- 2026-12-28 · `fiscaltip.com` · X04 (fr) · https://www.fiscaltip.com/modelo-210-en-2026-guia-clara-y-sencilla-para-no-residentes
+- 2026-12-28 · `mrrentaygestion.com` · X04 (fr) · https://mrrentaygestion.com/blog/alquilar-piso-no-residente-modelo-210-zaragoza/
+- 2026-12-28 · `cissfiscal.laleynext.es` · X05 (ru) · https://cissfiscal.laleynext.es/Content/Documento.aspx?params=H4sIAAAAAAAEAMtMSbF1jTAAAiNjSyMLM7Wy1KLizPw8WyMDIxMDE0Mztbz8lNQQF2fb0ryU1LTMvNQUkJLMtEqX_OSQyoJU27TEnOJUtdSk_PxsFJPiYSYAAJMaoq1jAAAAWKE
