@@ -1,7 +1,14 @@
-<!-- dia 2026-12-27 -->
+<!-- dia 2026-12-28 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-28
+
+- CADUCADO · vence en 23 días (20/01/2027): «bis 20. Januar 2027 Verkauft, mit Gewinn oder Verlust In den drei Monaten, die einen Monat nach dem» (y 1 frase(s) más con la misma fecha) · de-modelo-210-nichtansaessige.html · 2026-12-28 (sigue desde 2026-12-21)
+- YANDEX-ENVIO · 83 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-28
+- INFORME · informe de la semana listo en motor/informe-semanal.md: 62 impr. y 4 clics en Google, 1 consultas nuevas, 2 suben y 0 bajan · motor/informe-semanal.md · 2026-12-28
+- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 203 impr. y 9 clics en Google, 1 consultas nuevas, 3 suben y 6 b · informe · 2026-12-28
 
 ## 2026-12-27
 
@@ -18,33 +25,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2023-17874: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51939857260 · 2026-12-26
 - YANDEX-ENVIO · 7 URL en la cola de recrawl; quedan 232 pendientes · Yandex Webmaster · 2026-12-26
 - RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · yandex · 2026-12-26
-
-## 2026-12-25
-
-- FICHA-CAIDA · la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-25
-- PRESENCIA-ILEGIBLE · no se pudo leer desde GitHub (HTTP 403): comprobar a mano si se repite · https://www.guiagestoria.com/mejores-gestorias/paterna-valencia · 2026-12-25 (sigue desde 2026-10-30)
-- CADUCADO · VENCIDO (20/01/2026): «Un ejemplo: una liquidación de 5.000 € cuyo plazo de pago acababa el 20 de enero de 2026, pagada en diez plazos de 500 €, del 20 de febrero al 20 de noviembre.» · aplazar-una-deuda-con-hacienda.html · 2026-12-25
-- CADUCADO · VENCIDO (10/12/2026): «Bei Schenkungen bis 10. Dezember 2026 muss die öffentliche Urkunde Herkunft und Belegenheitsort des Geldes angeben.» · de-erbschaft-schenkung-steuer-regionen-spanien.html · 2026-12-25 (sigue desde 2026-12-18)
-- CADUCADO · vence en 26 días (20/01/2027): «bis 20. Januar 2027 Nicht vermietete Tage 1.» · de-immobilie-spanien-vermieten-nichtansaessig.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «spanischen Mindestlohn unangetastet: 1.286 € netto im Monat für 2027 ( 1.221 € bis zum 31. Dezember 2026 ).» · de-kontopfaendung-spanien-steuerschulden.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «Januar bis 31. Dezember 2026 2026 1,1 % oder 2 %, je nach Gemeinde 1.» · de-modelo-210-prozentsatz-nach-gemeinde.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «jusqu’au salaire minimum espagnol : 1 286 € nets par mois en 2027 ( 1 221 € jusqu’au 31 décembre 2026 ).» · fr-saisie-compte-bancaire-espagne-dette-fiscale.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «la de 2025, hasta el 31 de diciembre de 2026.» · impuestos-todo-el-ano-online.html · 2026-12-25
-- CADUCADO · VENCIDO (20/10/2026): «there is tax due, the deadlines for the first three quarters were 20 April, 20 July and 20 October 2026.» · modelo-210-non-resident-tax-spain.html · 2026-12-25 (sigue desde 2026-12-11)
-- CADUCADO · vence en 6 días (31/12/2026): «renta Renta de Porcentaje Plazo 2025 1,1 % o 2 %, según el municipio Del 1 de enero al 31 de diciembre de 2026 2026 1,1 % o 2 %, según el municipio Del 1 de abril al 31 de diciembre de 2027 » · modelo-210-porcentaje-por-municipio.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «минимальной зарплаты не трогают: 1286 € чистыми в месяц в 2027 году ( 1221 € до 31 декабря 2026 года ).» · ru-arest-scheta-dolg-nalogovoj-ispanii.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «Ставка Срок подачи 2025 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 января по 31 декабря 2026 года 2026 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 апреля по 31 д» · ru-model-210-stavka-po-munitsipalitetam.html · 2026-12-25
-- CADUCADO · vence en 26 días (20/01/2027): «счёта — до 15 апреля Аренду, если платить нечего С 1 по 20 января следующего года С 1 по 20 января 2027 года Дни, когда жильё не сдавалось С 1 апреля по 31 декабря следующего года С 1» · ru-sdacha-nedvizhimosti-nerezident.html · 2026-12-25
-- CADUCADO · vence en 6 días (31/12/2026): «is taken up to the Spanish minimum wage: €1,286 net a month in 2027 ( €1,221 until 31 December 2026 ).» · spanish-bank-account-seized-tax-debt.html · 2026-12-25
-- CONGELADO · se cumple la condición para levantar el congelado de páginas nuevas (dominios enlazantes 0, en índice 188 de 330): decide Jose · Bing Webmaster · 2026-12-25 (sigue desde 2026-12-11)
-- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 101 pendientes · Yandex Webmaster · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2025-1136: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2022-3715: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-27040: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-3712: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2019-15166: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2003-2098: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-16557: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-2024: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- RESUELTO · ya no aparece (NORMA): BOE-A-1964-1: cambio pendiente de revisar contra el BOE · boe · 2026-12-25
-- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección I del sumario')] · vigia.py · 2026-12-25
