@@ -616,8 +616,11 @@ def reescribe_sitemap(raiz):
 
 def normas_boe_pendientes(anotaciones):
     """Norma -> (huella, texto), y si la vigilancia pudo comprobar todas las normas."""
+    # La vigilancia incluye también las normas autonómicas enlazadas desde la web.
+    from boe import RX_ID_ENLACE
+
     programa = "BOE-PENDIENTES/1 "
-    patron = (r"\((BOE-A-\d{4}-\d+)\)(?: actualizada el |"
+    patron = (rf"\(({RX_ID_ENLACE.pattern})\)(?: actualizada el |"
               r": (?:fecha actualizada|contenido o referencias del XML modificados), .+\. Revisar contra el BOE:)")
     anteriores = {}
     registro, resumen = None, ""
@@ -659,7 +662,7 @@ def normas_boe_pendientes(anotaciones):
         raise RuntimeError("registro de pendientes de la Vigilancia del BOE incompleto") from exc
     normas = datos.get("normas") if isinstance(datos, dict) else None
     if not isinstance(normas, dict) or type(datos.get("completa")) is not bool or any(
-            not re.fullmatch(r"BOE-A-\d{4}-\d+", norma) or not isinstance(huella, str)
+            not RX_ID_ENLACE.fullmatch(norma) or not isinstance(huella, str)
             or not re.fullmatch(r"[0-9a-f]{12}", huella) for norma, huella in normas.items()):
         raise RuntimeError("registro de pendientes de la Vigilancia del BOE inválido")
 
