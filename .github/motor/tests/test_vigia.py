@@ -400,6 +400,28 @@ class Main(Base):
         self.assertEqual({norma: huella for norma, (huella, _) in pendientes.items()}, normas)
         self.assertFalse(completa)
 
+    def test_boe_conserva_normas_estatales_y_autonomicas_con_su_detalle(self):
+        normas = {"BOCM-m-2010-90068": "5d2fb5f76ffc", "BOE-A-2010-20014": "0018ef4f1b28",
+                  "BORM-s-2010-90001": "000000000001"}
+        detalle = ("Decreto Legislativo 1/2010 · BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, "
+                   "20261228 (antes: 20261223T091931Z). Revisar contra el BOE: donacion.html")
+        registro = "BOE-PENDIENTES/1 " + json.dumps({"normas": normas, "completa": True})
+        pendientes, completa = vigia.normas_boe_pendientes([
+            {"annotation_level": "failure", "message": detalle},
+            {"annotation_level": "notice", "message": registro}])
+        self.assertTrue(completa)
+        self.assertEqual({k: v[0] for k, v in pendientes.items()}, normas)
+        self.assertEqual(pendientes["BOCM-m-2010-90068"][1], detalle)
+
+    def test_boe_rechaza_identificadores_y_huellas_invalidos_en_registro_mixto(self):
+        for ident, huella in (("BOCM-M-2010-90068", "5d2fb5f76ffc"), ("BOCM-m-2010-90068x", "5d2fb5f76ffc"),
+                              ("BOCM-m-2010-90068", "huella"), ("BOE-A-20-1", "5d2fb5f76ffc")):
+            with self.subTest(ident=ident, huella=huella):
+                normas = {"BOE-A-2010-20014": "0018ef4f1b28", ident: huella}
+                registro = "BOE-PENDIENTES/1 " + json.dumps({"normas": normas, "completa": True})
+                with self.assertRaisesRegex(RuntimeError, "Vigilancia del BOE inválido"):
+                    vigia.normas_boe_pendientes([{"annotation_level": "notice", "message": registro}])
+
     def test_boe_distingue_vigilancia_limpia_y_caida_temporal(self):
         resumen = "# Vigilancia del BOE\n\n87 normas vigiladas · 0 cambiadas sin revisar · 0 errores\n"
         for aviso, completa in (("", True), ("\n## Avisos\n\n- BOE caído hoy (1 norma sin comprobar)", False)):
