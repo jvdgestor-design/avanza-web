@@ -653,3 +653,14 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-28 · `fiscaltip.com` · X04 (fr) · https://www.fiscaltip.com/modelo-210-en-2026-guia-clara-y-sencilla-para-no-residentes
 - 2026-12-28 · `mrrentaygestion.com` · X04 (fr) · https://mrrentaygestion.com/blog/alquilar-piso-no-residente-modelo-210-zaragoza/
 - 2026-12-28 · `cissfiscal.laleynext.es` · X05 (ru) · https://cissfiscal.laleynext.es/Content/Documento.aspx?params=H4sIAAAAAAAEAMtMSbF1jTAAAiNjSyMLM7Wy1KLizPw8WyMDIxMDE0Mztbz8lNQQF2fb0ryU1LTMvNQUkJLMtEqX_OSQyoJU27TEnOJUtdSk_PxsFJPiYSYAAJMaoq1jAAAAWKE
+- 2026-12-29 · `asesolab.com` · X06 (es) · https://asesolab.com/residencia-fiscal-espana-183-dias/
+- 2026-12-29 · `thegoldenpartners.com` · X06 (es) · https://thegoldenpartners.com/blog/irpf-extranjeros-residentes-en-espana/
+- 2026-12-29 · `cross-border-consulting.com` · X06 (es) · https://www.cross-border-consulting.com/articulos/traslado-residencia-fiscal-espana-renta-mundial
+- 2026-12-29 · `espanaextranjeria.com` · X06 (es) · https://www.espanaextranjeria.com/articulos/impuestos-al-mudarte-a-espana-primer-ano-fiscal-2026
+- 2026-12-29 · `mediter.com` · X07 (en) · https://mediter.com/news/34/spain-tax-residency-183-day-rule-costa-del-sol/
+- 2026-12-29 · `spenceclarke.com` · X07 (en) · https://www.spenceclarke.com/articles/becoming-a-tax-resident-in-spain-what-you-need-to-know-about-your-first-year/
+- 2026-12-29 · `llandora.com` · X07 (en) · https://llandora.com/articles/tax-residency-guide-es
+- 2026-12-29 · `nienumberspain.com` · X07 (en) · https://nienumberspain.com/taxes/tax-residency-183-days/
+- 2026-12-29 · `carbrayinternational.com` · X07 (en) · https://carbrayinternational.com/modelo-720-spain/
+- 2026-12-29 · `advisorsam.com` · X07 (en) · https://advisorsam.com/modelo-720-spain/
+- 2026-12-29 · `expatica.com` · X08 (de) · https://www.expatica.com/es/finance/taxes/tax-residency-spain-2174324/
