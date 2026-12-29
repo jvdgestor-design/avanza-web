@@ -1,0 +1,14 @@
+{
+ "flujo": "mejora",
+ "dia": "2026-12-29",
+ "usd": 0.668324,
+ "reserva": "mejora-52443154568-1-reserva-1-61e79db8",
+ "reservado": 2.6,
+ "modelo": "claude-opus-5-5",
+ "clase": "redaccion",
+ "entrada": 125991,
+ "salida": 8218,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
