@@ -630,6 +630,13 @@
    "que": "mención nueva en www.comercioscomunitatvalenciana.com — datos sin fallos; enlaza a la web",
    "visto": "2026-12-05"
   },
+  "MOTOR|sumario": {
+   "avisado": "2026-12-29",
+   "fuente": "pieza:sumario",
+   "primera": "2026-12-29",
+   "que": "la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incom",
+   "visto": "2026-12-29"
+  },
   "NORMA|3ddeba5edb1a": {
    "avisado": "2026-12-29",
    "fuente": "boe",
@@ -762,6 +769,13 @@
    "primera": "2026-12-24",
    "que": "BOE-A-2026-27040 - autónomos - Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se orden",
    "visto": "2026-12-26"
+  },
+  "SUMARIO|BOE-A-2026-27418": {
+   "avisado": "2026-12-29",
+   "fuente": "sumario:20261229",
+   "primera": "2026-12-29",
+   "que": "BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprue",
+   "visto": "2026-12-29"
   },
   "YANDEX-ENVIO|2026-12-08": {
    "avisado": "2026-12-08",
@@ -955,7 +969,9 @@
    "- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261228 (antes: 20261223T091931Z · boe · 2026-12-29",
    "- RESUELTO · ya no aparece (NORMA): BOE-A-2026-27040 (BOE-A-2026-27040): contenido o referencias del XML modificados, 20261228 (antes: 20261224071612). Revi · boe · 2026-12-29",
    "- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261228 (antes: 20261221T0833 · boe · 2026-12-29",
-   "- RESUELTO · ya no aparece (NORMA): Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar c · boe · 2026-12-29"
+   "- RESUELTO · ya no aparece (NORMA): Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar c · boe · 2026-12-29",
+   "- NORMA · BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprueban los precios medios de venta aplicables en la gestión del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, Impuesto sobre Sucesiones y Donaciones e Imp · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27418 · 2026-12-29",
+   "- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incompleta: BOE-A-2026-27420')] · vigia.py · 2026-12-29"
   ]
  },
  "piezas": {
@@ -6174,7 +6190,9 @@
   },
   "sumario": {
    "completo": "20261228",
-   "pendientes": []
+   "pendientes": [
+    "20261229"
+   ]
   },
   "titulos": {
    "404.html": {
