@@ -845,17 +845,19 @@ def sumario_fecha(cola, raiz, fecha):
                             if borm and not nombrada:
                                 raise LookupError(f"referencia incompleta: {ident}")
                             if vigilados is None:
-                                vigilados = nombres_vigilados(citas, previo)
-                            causas.update(n for n in vigilados
-                                          if re.search(r"\b" + re.escape(n) + r"(?![\w/])", nombrada, re.I))
+                                # También las que solo se enlazan con el identificador de otro diario, por su título.
+                                vigilados = nombres_vigilados(citas, previo).union(
+                                    titulo_consolidado(i).split(",")[0].strip() for i in autonomicas)
+                            causas.update(n for n in vigilados if re.search(
+                                r"\b" + re.escape(sin_guion(n)) + r"(?![\w/])", sin_guion(nombrada), re.I))
                             continue
                         if not RX_ID.fullmatch(anterior):
                             # Norma de otro diario que el BOE consolida (DOGC-f-2002-90024, el 29/12/2026): se coteja por su
-                            # identificador, si una página la enlaza, o por el título que da el BOE. Si el BOE no la tiene o
-                            # devuelve otra, el día queda pendiente.
+                            # identificador, si una página la enlaza, o por el título que da el BOE. Su ficha se comprueba
+                            # siempre: si el BOE no la tiene o devuelve otra, el día queda pendiente.
                             if not RX_ID_ENLACE.fullmatch(anterior) or not ref.findtext("texto", "").strip():
                                 raise LookupError(f"referencia incompleta: {ident}")
-                            if anterior not in ids and anterior not in consultados:
+                            if anterior not in consultados:
                                 consultados[anterior] = titulo_consolidado(anterior)
                         if anterior not in ids and nombres:
                             if anterior not in consultados:

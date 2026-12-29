@@ -657,7 +657,10 @@ class Reparos280(unittest.TestCase):
     TITULOS = {"DOGC-f-2002-90024": "Decreto Legislativo 3/2002, de 24 de diciembre, por el que se aprueba el Texto refundido de "
                                     "la Ley de finanzas públicas de Cataluña.",
                "DOGC-f-2000-90007": "Decreto legislativo 1/2000, de 31 de julio, por el que se aprueba el Texto único de la Ley "
-                                    "del deporte."}
+                                    "del deporte.",
+               "BON-n-2002-90009": "Decreto Foral Legislativo 250/2002, de 16 de diciembre, de prueba.",
+               "BOC-j-2009-90008": "Decreto-Legislativo 1/2009, de 21 de abril, de prueba."}
+    ENLACE = '<a href="https://www.boe.es/buscar/act.php?id=%s">la norma</a>'
 
     def _dia_dogc(self, web, analisis=None, metadatos=None):
         """Dos disposiciones: la primera modifica normas del DOGC; la segunda, la Ley 35/2006. Páginas y «ficha» de verdad."""
@@ -714,9 +717,27 @@ class Reparos280(unittest.TestCase):
                                      '250/2002</a>', analisis)
         self.assertEqual((fallo, self._avisos(cola)["BOE-A-2026-27420"]), ("", "BON-n-2002-90009"))
 
+    def test_norma_solo_enlazada_avisa_si_la_nombran_borm_o_sin_id(self):
+        """Repaso de ChatGPT del 29/12: BORM y «---» se cotejan por nombre; el de una norma solo enlazada sale de su ficha."""
+        for ident, nombre in (("DOGC-f-2000-90007", "Decreto Legislativo 1/2000"), ("BOC-j-2009-90008", "Decreto Legislativo 1/2009"),
+                              ("BON-n-2002-90009", "Decreto Foral Legislativo 250/2002")):
+            for referencia in ("BORM-s-2026-90113", "---"):
+                analisis = (f"<anteriores><anterior referencia='{referencia}'><palabra>MODIFICA</palabra>"
+                            f"<texto>el art. 3 del {nombre}, de prueba</texto></anterior></anteriores>")
+                with self.subTest(ident=ident, referencia=referencia):
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis)
+                    self.assertEqual(fallo, "")
+                    self.assertEqual(self._avisos(cola)["BOE-A-2026-27420"].replace("-", " ").lower(), nombre.lower())
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis.replace(nombre, nombre + "9"))   # otra norma
+                    self.assertEqual((fallo, list(self._avisos(cola))), ("", ["BOE-A-2026-27421"]))
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis, lambda i: {"data": []})         # sin ficha
+                    self.assertTrue(fallo)
+                    cola.revisada.assert_not_called()
+
     def test_referencia_de_otro_diario_no_valida_deja_el_dia_pendiente(self):
         def no_esta(ident):
             raise LookupError("404")
+        una = self.DOGC.split("<anterior referencia='DOGC-f-2000")[0] + "</anteriores></referencias>"    # sin otra que la tape
         texto = "el art. 92.5 del texto refundido aprobado por Decreto Legislativo 3/2002, de 24 de diciembre"
         casos = {"sin número": (self.DOGC.replace("2002-90024", "2002-"), None),
                  "año corto": (self.DOGC.replace("f-2002", "f-02"), None),
@@ -725,12 +746,12 @@ class Reparos280(unittest.TestCase):
                  "anuncio del BOE": (self.DOGC.replace("DOGC-f-2002", "BOE-B-2002"), None),
                  "vacía": (self.DOGC.replace("DOGC-f-2002-90024", ""), None),
                  "sin texto": (self.DOGC.replace(texto, "  "), None),
-                 "el BOE no la tiene": (None, no_esta),
-                 "ficha de otra norma": (None, lambda i: {"data": [{"identificador": "DOGC-f-1997-90001", "titulo": self.TITULOS[i]}]}),
-                 "ficha sin título": (None, lambda i: {"data": [{"identificador": i, "titulo": " "}]}),
-                 "ficha vacía": (None, lambda i: {"data": []})}
+                 "el BOE no la tiene": (una, no_esta),
+                 "ficha de otra norma": (una, lambda i: {"data": [{"identificador": "DOGC-f-1997-90001", "titulo": self.TITULOS[i]}]}),
+                 "ficha sin título": (una, lambda i: {"data": [{"identificador": i, "titulo": " "}]}),
+                 "ficha vacía": (una, lambda i: {"data": []})}
         for caso, (analisis, metadatos) in casos.items():
-            for web in ("", "<p>Decreto Legislativo 3/2002</p>"):
+            for web in ("", "<p>Decreto Legislativo 3/2002</p>", self.ENLACE % "DOGC-f-2002-90024"):
                 with self.subTest(caso=caso, web=web):
                     cola, fallo = self._dia_dogc(web, analisis, metadatos)
                     self.assertTrue(fallo)
