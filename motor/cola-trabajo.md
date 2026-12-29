@@ -17,6 +17,16 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · vence en 2 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-29 (sigue desde 2026-12-01)
 - YANDEX-ENVIO · 8 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-29
 - RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-29
+- NORMA · Decreto Legislativo 1/2013 (BOCL-h-2013-90254): fecha actualizada, 20261229 (antes: 20240717T105630Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: ninguno en artículos, disposiciones o anexos, según el índice del BOE · Vigilancia del BOE run 52526445462 · 2026-12-29
+- NORMA · Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261229 (antes: 20261228T130236Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: ninguno en artículos, disposiciones o anexos, según el índice del BOE · Vigilancia del BOE run 52526445462 · 2026-12-29
+- NORMA · Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra el BOE: accountant-autonomo-valencia.html, alicante-costa-blanca-property-tax-service.html, alquiler-vivienda-espana-no-residente.html, amazon-kdp-impuestos-espana.html, aplazar-u · Vigilancia del BOE run 52526445462 · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Ley 14/2010 = BOE-A-2010-20014 (BOE-A-2010-20014): fecha actualizada, 20261228 (antes: 20261223T093044Z). Revisar contra · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Real Decreto-ley 46/2026 = BOE-A-2026-26373 (BOE-A-2026-26373): fecha actualizada, 20261228 (antes: 20261216T101621Z). R · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Real Decreto-ley 43/2026 = BOE-A-2026-24701 (BOE-A-2026-24701): contenido o referencias del XML modificados, 20261228 (a · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261228 (antes: 20261223T091931Z · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): BOE-A-2026-27040 (BOE-A-2026-27040): contenido o referencias del XML modificados, 20261228 (antes: 20261224071612). Revi · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261228 (antes: 20261221T0833 · boe · 2026-12-29
+- RESUELTO · ya no aparece (NORMA): Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar c · boe · 2026-12-29
 
 ## 2026-12-28
 
