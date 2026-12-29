@@ -29,6 +29,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (NORMA): Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar c · boe · 2026-12-29
 - NORMA · BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprueban los precios medios de venta aplicables en la gestión del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, Impuesto sobre Sucesiones y Donaciones e Imp · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27418 · 2026-12-29
 - MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incompleta: BOE-A-2026-27420')] · vigia.py · 2026-12-29
+- RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incom · sumario · 2026-12-29
 
 ## 2026-12-28
 
