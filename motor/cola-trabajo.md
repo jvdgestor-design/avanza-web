@@ -1,7 +1,22 @@
-<!-- dia 2026-12-28 -->
+<!-- dia 2026-12-29 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-29
+
+- CADUCADO · vence en 2 días (31/12/2026): «the imputed income for 2025 is declared by 31 December 2026, under the previous rules.» (y 1 frase(s) más con la misma fecha) · buying-property-spain-foreigner.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «la renta imputada de 2025 se declara hasta el 31 de diciembre de 2026, por el régimen anterior.» (y 1 frase(s) más con la misma fecha) · comprar-vivienda-en-espana-extranjero.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «Für die fiktiven Einkünfte 2025 gilt noch die bisherige Frist bis 31. Dezember 2026 .» (y 1 frase(s) más con la misma fecha) · de-immobilie-spanien-kaufen.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «fiktive Einkünfte anzusetzen sind, endet die Frist für Abgabe und Zahlung für 2025 am 31. Dezember 2026.» · de-modelo-210-service-spanien.html · 2026-12-29 (sigue desde 2026-12-08)
+- CADUCADO · vence en 2 días (31/12/2026): «Les revenus imputés de 2025 sont à déclarer au plus tard le 31 décembre 2026 .» (y 1 frase(s) más con la misma fecha) · fr-modele-210-non-residents.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income applies to your Spanish property.» · modelo-210-filing-service-spain.html · 2026-12-29 (sigue desde 2026-12-08)
+- CADUCADO · vence en 2 días (31/12/2026): «For 2025 imputed income, the deadline is 31 December 2026.» (y 1 frase(s) más con la misma fecha) · modelo-210-non-resident-tax-spain.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «за 2025 год срок заканчивается 31 декабря 2026 года.» · ru-impuestos-todo-el-ano-online.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «За 2025 год крайний срок подачи — 31 декабря 2026 года .» (y 2 frase(s) más con la misma fecha) · ru-model-210-nerezidenty.html · 2026-12-29 (sigue desde 2026-12-01)
+- CADUCADO · vence en 2 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-29 (sigue desde 2026-12-01)
+- YANDEX-ENVIO · 8 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-29
+- RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-29
 
 ## 2026-12-28
 
@@ -25,13 +40,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - PRESENCIA · PASAMOS A SALIR en el listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-27
 - YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 83 pendientes · Yandex Webmaster · 2026-12-27
 - RESUELTO · ya no aparece (NORMA): BOE-A-2023-17874: cambio pendiente de revisar contra el BOE · boe · 2026-12-27
-
-## 2026-12-26
-
-- PRESENCIA · DEJAMOS DE SALIR del listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-26
-- CADUCADO · vence en 6 días (01/01/2027): «y del cierre anual de 2026 Los plazos generales en territorio común empiezan el 1 de enero de 2027.» · trimestrales-enero-2027.html · 2026-12-26 (sigue desde 2026-12-12)
-- INDEXA-ESPERA · yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · indexa.py · 2026-12-26
-- RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261225', 'LookupError: falta la sección · sumario · 2026-12-26
-- NORMA · BOE-A-2023-17874: cambio pendiente de revisar contra el BOE · Vigilancia del BOE run 51939857260 · 2026-12-26
-- YANDEX-ENVIO · 7 URL en la cola de recrawl; quedan 232 pendientes · Yandex Webmaster · 2026-12-26
-- RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · yandex · 2026-12-26
