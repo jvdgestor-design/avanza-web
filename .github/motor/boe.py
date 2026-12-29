@@ -567,11 +567,11 @@ ELI = {
 }
 
 
-def enlaces_boe(s):
-    """Los BOE-A enlazados en la página (cada uno se vigila como norma citada)."""
+def enlaces_boe(s, rx=RX_ID):
+    """Los BOE-A enlazados en la página (cada uno se vigila como norma citada), o los que cumplan «rx»."""
     ids = set()
     for href in RX_HREF.findall(s):
-        ids |= ids_de_enlace(href, RX_ID)
+        ids |= ids_de_enlace(href, rx)
     return ids
 
 
@@ -736,6 +736,14 @@ def nombres_vigilados(citas, previo):
     return nombres
 
 
+def titulo_consolidado(ident):
+    """Título de una norma en la legislación consolidada, solo si la ficha es de ese identificador; si no, falla."""
+    fi = ficha(ident)
+    if busca(fi["crudo"], ["identificador"]) != ident or not fi["titulo"].strip():
+        raise LookupError(f"el BOE no da la ficha de {ident}")
+    return fi["titulo"]
+
+
 def dia_boe(aaaammdd):
     """Fecha de verdad: «00000000» o «20261399» fallan."""
     if not re.fullmatch(r"\d{8}", aaaammdd or ""):
@@ -787,9 +795,11 @@ def sumario_fecha(cola, raiz, fecha):
         raise
     if datos["metadatos"]["fecha_publicacion"] != fecha or not datos["diario"]:
         raise LookupError("sumario sin diario o con fecha incorrecta")
-    citas = citas_de(raiz)
+    autonomicas = set()
+    citas = citas_de(raiz, autonomicas=autonomicas)
     ids = {SEMILLA.get(c, c) for c in citas}
     nombres = {n for n in ids if not RX_ID.fullmatch(n)}
+    ids |= autonomicas
     consultados, previo, vigilados = {}, {}, None
     if os.path.isfile("boe-estado.json"):
         with open("boe-estado.json", encoding="utf-8") as f:
@@ -835,12 +845,20 @@ def sumario_fecha(cola, raiz, fecha):
                             if borm and not nombrada:
                                 raise LookupError(f"referencia incompleta: {ident}")
                             if vigilados is None:
-                                vigilados = nombres_vigilados(citas, previo)
-                            causas.update(n for n in vigilados
-                                          if re.search(r"\b" + re.escape(n) + r"(?![\w/])", nombrada, re.I))
+                                # También las que solo se enlazan con el identificador de otro diario, por su título.
+                                vigilados = nombres_vigilados(citas, previo).union(
+                                    titulo_consolidado(i).split(",")[0].strip() for i in autonomicas)
+                            causas.update(n for n in vigilados if re.search(
+                                r"\b" + re.escape(sin_guion(n)) + r"(?![\w/])", sin_guion(nombrada), re.I))
                             continue
                         if not RX_ID.fullmatch(anterior):
-                            raise LookupError(f"referencia incompleta: {ident}")
+                            # Norma de otro diario que el BOE consolida (DOGC-f-2002-90024, el 29/12/2026): se coteja por su
+                            # identificador, si una página la enlaza, o por el título que da el BOE. Su ficha se comprueba
+                            # siempre: si el BOE no la tiene o devuelve otra, el día queda pendiente.
+                            if not RX_ID_ENLACE.fullmatch(anterior) or not ref.findtext("texto", "").strip():
+                                raise LookupError(f"referencia incompleta: {ident}")
+                            if anterior not in consultados:
+                                consultados[anterior] = titulo_consolidado(anterior)
                         if anterior not in ids and nombres:
                             if anterior not in consultados:
                                 consultados[anterior] = ficha(anterior)["titulo"]
@@ -863,9 +881,11 @@ def sumario_fecha(cola, raiz, fecha):
     cola.revisada("sumario:" + fecha)
 
 
-def citas_de(raiz, enlaces=None, vinculos=None):
+def citas_de(raiz, enlaces=None, vinculos=None, autonomicas=None):
     """Normas citadas -> páginas. Con «enlaces», los BOE-A de cada página; con «vinculos», el enlace de cada cita
-    (enlaces_de_citas), unido en todas las páginas: una cita es una norma en toda la web."""
+    (enlaces_de_citas), unido en todas las páginas: una cita es una norma en toda la web. En
+    «autonomicas», los identificadores de otro diario enlazados, también los que no tienen cita por número
+    (BON-n-2002-90009, Decreto Foral Legislativo)."""
     citas = {}
     for ruta in sorted(glob.glob(os.path.join(raiz, "*.html"))):
         pagina = os.path.basename(ruta)
@@ -877,6 +897,8 @@ def citas_de(raiz, enlaces=None, vinculos=None):
         claves = enlaces_boe(original)
         if enlaces is not None:
             enlaces[pagina] = claves.copy()
+        if autonomicas is not None:
+            autonomicas |= enlaces_boe(original, RX_ID_ENLACE) - claves
         if vinculos is not None:
             for clave, v in enlaces_de_citas(original).items():
                 vinculos.setdefault(clave, {})[pagina] = v

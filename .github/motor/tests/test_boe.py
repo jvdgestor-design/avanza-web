@@ -648,6 +648,116 @@ class Reparos280(unittest.TestCase):
         with self.assertRaises(LookupError):
             self._dia({}, malo)
 
+    # Literal del análisis de BOE-A-2026-27420 (sumario del 29/12/2026) y títulos de la legislación consolidada.
+    DOGC = ("<referencias><anteriores><anterior referencia='DOGC-f-2002-90024' orden='2015'><palabra codigo='270'>MODIFICA</palabra>"
+            "<texto>el art. 92.5 del texto refundido aprobado por Decreto Legislativo 3/2002, de 24 de diciembre</texto></anterior>"
+            "<anterior referencia='DOGC-f-2000-90007' orden='2015'><palabra codigo='270'>MODIFICA</palabra>"
+            "<texto>la exposición de motivos y los arts. 3 y 49 del texto único aprobado por Decreto legislativo 1/2000, de 31 de "
+            "julio</texto></anterior></anteriores></referencias>")
+    TITULOS = {"DOGC-f-2002-90024": "Decreto Legislativo 3/2002, de 24 de diciembre, por el que se aprueba el Texto refundido de "
+                                    "la Ley de finanzas públicas de Cataluña.",
+               "DOGC-f-2000-90007": "Decreto legislativo 1/2000, de 31 de julio, por el que se aprueba el Texto único de la Ley "
+                                    "del deporte.",
+               "BON-n-2002-90009": "Decreto Foral Legislativo 250/2002, de 16 de diciembre, de prueba.",
+               "BOC-j-2009-90008": "Decreto-Legislativo 1/2009, de 21 de abril, de prueba."}
+    ENLACE = '<a href="https://www.boe.es/buscar/act.php?id=%s">la norma</a>'
+
+    def _dia_dogc(self, web, analisis=None, metadatos=None):
+        """Dos disposiciones: la primera modifica normas del DOGC; la segunda, la Ley 35/2006. Páginas y «ficha» de verdad."""
+        titulos = {"BOE-A-2026-27420": "Ley 9/2026, de prueba", "BOE-A-2026-27421": "Ley 10/2026, de prueba"}
+        segunda = ("<referencias><anteriores><anterior referencia='BOE-A-2006-20764'><palabra>MODIFICA</palabra>"
+                   "<texto>la Ley 35/2006</texto></anterior></anteriores></referencias>")
+        analisis = {"BOE-A-2026-27420": analisis or self.DOGC, "BOE-A-2026-27421": segunda}
+        metadatos = metadatos or (lambda i: {"data": [{"identificador": i, "titulo": self.TITULOS[i]}]})
+
+        def red(url, formato="json"):
+            if url.endswith("/sumario/20261229"):
+                return {"data": {"sumario": {"metadatos": {"fecha_publicacion": "20261229"}, "diario": [{"seccion": [
+                    {"codigo": "1", "item": [{"identificador": i, "titulo": t} for i, t in titulos.items()]}]}]}}}
+            if formato == "xml":
+                i = url.rsplit("=", 1)[1]
+                return (f"<documento><metadatos><identificador>{i}</identificador><titulo>{titulos[i]}</titulo>"
+                        f"<fecha_publicacion>20261229</fecha_publicacion></metadatos><texto>Texto.</texto>"
+                        f"<analisis>{analisis[i]}</analisis></documento>")
+            return metadatos(url.split("/id/")[1].split("/")[0])
+        cola = mock.Mock()
+        with tempfile.TemporaryDirectory() as raiz, mock.patch.object(boe, "pide", side_effect=red):
+            Path(raiz, "una.html").write_text(web + '<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764">IRPF</a>', "utf-8")
+            try:
+                boe.sumario_fecha(cola, raiz, "20261229")
+            except LookupError as exc:
+                return cola, str(exc)
+        return cola, ""
+
+    def _avisos(self, cola):
+        return {c.kwargs["clave"].split("|")[1]: c.args[1].split(" · ")[1] for c in cola.aviso.call_args_list}
+
+    def test_referencia_dogc_ajena_deja_seguir_con_las_demas(self):
+        for web in ("", "<p>Decreto Legislativo 3/2003 y Decreto Legislativo 13/2002</p>"):
+            with self.subTest(web=web):
+                cola, fallo = self._dia_dogc(web)
+                self.assertEqual(fallo, "")
+                self.assertEqual(self._avisos(cola), {"BOE-A-2026-27421": "BOE-A-2006-20764"})
+                cola.revisada.assert_called_once_with("sumario:20261229")
+
+    def test_referencia_dogc_vigilada_avisa_por_titulo_o_por_enlace(self):
+        for web, norma in (("<p>Decreto Legislativo 3/2002</p>", "DOGC-f-2002-90024"),
+                           ("<p>Decreto Legislativo 1/2000</p>", "DOGC-f-2000-90007"),     # el BOE escribe «legislativo»
+                           ('<a href="https://www.boe.es/buscar/act.php?id=DOGC-f-2000-90007">la ley del deporte</a>', "DOGC-f-2000-90007")):
+            with self.subTest(web=web):
+                cola, fallo = self._dia_dogc(web)
+                self.assertEqual(fallo, "")
+                self.assertEqual(self._avisos(cola), {"BOE-A-2026-27420": norma, "BOE-A-2026-27421": "BOE-A-2006-20764"})
+                cola.revisada.assert_called_once_with("sumario:20261229")
+
+    def test_norma_foral_enlazada_sin_cita_por_numero_avisa(self):
+        """Navarra: «Decreto Foral Legislativo» no es una cita por número; la página la enlaza y eso basta."""
+        analisis = self.DOGC.replace("DOGC-f-2002-90024", "BON-n-2002-90009")
+        cola, fallo = self._dia_dogc('<a href="https://www.boe.es/buscar/act.php?id=BON-n-2002-90009">Decreto Foral Legislativo '
+                                     '250/2002</a>', analisis)
+        self.assertEqual((fallo, self._avisos(cola)["BOE-A-2026-27420"]), ("", "BON-n-2002-90009"))
+
+    def test_norma_solo_enlazada_avisa_si_la_nombran_borm_o_sin_id(self):
+        """Repaso de ChatGPT del 29/12: BORM y «---» se cotejan por nombre; el de una norma solo enlazada sale de su ficha."""
+        for ident, nombre in (("DOGC-f-2000-90007", "Decreto Legislativo 1/2000"), ("BOC-j-2009-90008", "Decreto Legislativo 1/2009"),
+                              ("BON-n-2002-90009", "Decreto Foral Legislativo 250/2002")):
+            for referencia in ("BORM-s-2026-90113", "---"):
+                analisis = (f"<anteriores><anterior referencia='{referencia}'><palabra>MODIFICA</palabra>"
+                            f"<texto>el art. 3 del {nombre}, de prueba</texto></anterior></anteriores>")
+                with self.subTest(ident=ident, referencia=referencia):
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis)
+                    self.assertEqual(fallo, "")
+                    self.assertEqual(self._avisos(cola)["BOE-A-2026-27420"].replace("-", " ").lower(), nombre.lower())
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis.replace(nombre, nombre + "9"))   # otra norma
+                    self.assertEqual((fallo, list(self._avisos(cola))), ("", ["BOE-A-2026-27421"]))
+                    cola, fallo = self._dia_dogc(self.ENLACE % ident, analisis, lambda i: {"data": []})         # sin ficha
+                    self.assertTrue(fallo)
+                    cola.revisada.assert_not_called()
+
+    def test_referencia_de_otro_diario_no_valida_deja_el_dia_pendiente(self):
+        def no_esta(ident):
+            raise LookupError("404")
+        una = self.DOGC.split("<anterior referencia='DOGC-f-2000")[0] + "</anteriores></referencias>"    # sin otra que la tape
+        texto = "el art. 92.5 del texto refundido aprobado por Decreto Legislativo 3/2002, de 24 de diciembre"
+        casos = {"sin número": (self.DOGC.replace("2002-90024", "2002-"), None),
+                 "año corto": (self.DOGC.replace("f-2002", "f-02"), None),
+                 "sin serie": (self.DOGC.replace("DOGC-f-2002", "DOGC-2002"), None),
+                 "con cola": (self.DOGC.replace("90024", "90024X"), None),
+                 "anuncio del BOE": (self.DOGC.replace("DOGC-f-2002", "BOE-B-2002"), None),
+                 "vacía": (self.DOGC.replace("DOGC-f-2002-90024", ""), None),
+                 "sin texto": (self.DOGC.replace(texto, "  "), None),
+                 "el BOE no la tiene": (una, no_esta),
+                 "ficha de otra norma": (una, lambda i: {"data": [{"identificador": "DOGC-f-1997-90001", "titulo": self.TITULOS[i]}]}),
+                 "ficha sin título": (una, lambda i: {"data": [{"identificador": i, "titulo": " "}]}),
+                 "ficha vacía": (una, lambda i: {"data": []})}
+        for caso, (analisis, metadatos) in casos.items():
+            for web in ("", "<p>Decreto Legislativo 3/2002</p>", self.ENLACE % "DOGC-f-2002-90024"):
+                with self.subTest(caso=caso, web=web):
+                    cola, fallo = self._dia_dogc(web, analisis, metadatos)
+                    self.assertTrue(fallo)
+                    cola.revisada.assert_not_called()
+                    cola.aviso.assert_not_called()
+
     def test_materia_extranjeros_y_titulo_del_reglamento(self):
         self.assertTrue(boe.TEMAS.search("Acuerdos internacionales; Extranjeros; Migraciones"))
         self.assertTrue(boe.TEMAS.search("sobre derechos y libertades de los extranjeros en España"))
