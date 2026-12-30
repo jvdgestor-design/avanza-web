@@ -1,0 +1,37 @@
+{
+ "pagina": "leaving-spain-tax-residence.html",
+ "fecha": "2026-12-30",
+ "huella": "4f162d387c665e6fea219891315a5051dec956d7c92163d693efa3baf258c0ae",
+ "cambios": [
+  {
+   "tipo": "sustituir",
+   "n": 3,
+   "html": "<strong>As a rule, you stop being tax resident in Spain from the calendar year in which you no longer spend more than 183 days here and the main base of your economic activities or interests is no longer here. Sporadic absences count as days in Spain unless you prove tax residence in another country. You may still be resident for the whole year in which you leave. If your spouse, from whom you are not legally separated, and your dependent minor children are habitually resident in Spain, you are presumed to live here too unless you can show otherwise. A separate rule applies to Spanish nationals who move to a non-cooperative jurisdiction. Afterwards, the income you obtain in Spain is generally taxed under non-resident income tax. If you are leaving Spain to live in another country, your last year here and whatever you keep in Spain have their own tax rules. Grupo Avanza Consultores, <a href=\"who-handles-your-case.html\">tax and accounting adviser</a> in Paterna (Valencia), checks in which year you stop being resident, prepares your last income tax return with what has to be included in it and, afterwards, the non-resident returns for what you still have here. We work remotely across Spain and reply in written English by WhatsApp or email, with a quote before we start.</strong>",
+   "pregunta": "",
+   "por_que": "El primer párrafo cuenta siempre las ausencias esporádicas y omite la excepción del art. 9.1.a: no se cuentan si se acredita la residencia fiscal en otro país, lo que puede cambiar el año en que se deja de ser residente.",
+   "fuentes": [
+    [
+     "BOE-A-2006-20764#a9",
+     "Para determinar este período de permanencia en territorio español se computarán las ausencias esporádicas, salvo que el contribuyente acredite su residencia fiscal en otro país."
+    ],
+    [
+     "BOE-A-2006-20764#a9",
+     "Que permanezca más de 183 días, durante el año natural, en territorio español."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p class=\"lead\"><strong>As a rule, you stop being tax resident in Spain from the calendar year in which you no longer spend more than 183 days here, sporadic absences included, and the main base of your economic activities or interests is no longer here. You may still be resident for the whole year in which you leave. If your spouse, from whom you are not legally separated, and your dependent minor children are habitually resident in Spain, you are presumed to live here too unless you can show otherwise. A separate rule applies to Spanish nationals who move to a non-cooperative jurisdiction. Afterwards, the income you obtain in Spain is generally taxed under non-resident income tax. If you are leaving Spain to live in another country, your last year here and whatever you keep in Spain have their own tax rules. Grupo Avanza Consultores, <a href=\"who-handles-your-case.html\">tax and accounting adviser</a> in Paterna (Valencia), checks in which year you stop being resident, prepares your last income tax return with what has to be included in it and, afterwards, the non-resident returns for what you still have here. We work remotely across Spain and reply in written English by WhatsApp or email, with a quote before we start.</strong></p>",
+    0
+   ]
+  }
+ ],
+ "pendientes": [],
+ "fuera": [],
+ "faltan": [
+  "Texto del BOE de los artículos 8.2, 12.1, 14.3 y 95 bis (apartados 1, 2, 4, 5 y 6) de la Ley 35/2006, para comprobar varias cosas que la página atribuye a esos artículos: los umbrales del exit tax (4.000.000 € en total, más del 25% y 1.000.000 €), el requisito de 10 de los 15 periodos anteriores, el aplazamiento, la devolución y el régimen UE/EEE con plazo de 10 años, el periodo de 4 años siguientes en paraísos fiscales y la regularización de rentas pendientes.",
+  "Norma o fuente que respalde que, desde el ejercicio 2024, la renta pendiente se regulariza con una autoliquidación rectificativa (trozos 13 y 42)."
+ ],
+ "titulo": "",
+ "general": ""
+}

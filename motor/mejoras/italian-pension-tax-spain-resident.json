@@ -1,0 +1,35 @@
+{
+ "pagina": "italian-pension-tax-spain-resident.html",
+ "fecha": "2026-12-30",
+ "huella": "a5c7b589804ad151abd81eaf2e440704701ec0d3992d6f57fccab4360d100cb1",
+ "cambios": [
+  {
+   "tipo": "insertar",
+   "n": 14,
+   "html": "<p>These filing thresholds are the general Spanish rules. The Basque Country and Navarre have their own tax authorities and their own income tax return, with different thresholds and deadlines.</p>",
+   "pregunta": "",
+   "por_que": "Los límites de 15.876 y 22.000 € son estatales; sin esta frase la página los aplica también a quien vive en el País Vasco o Navarra.",
+   "fuentes": [
+    [
+     "pension-italiana-residente-en-espana.html",
+     "El País Vasco y Navarra tienen su propia Renta, con otros límites y plazos."
+    ]
+   ],
+   "cuentas": [],
+   "ancla": [
+    "<p>Pensions from public social security schemes and other public retirement benefits are declared as employment income (article 17.2.a of the Spanish Personal Income Tax Act); for private pensions, the classification depends on the type of scheme and is checked against its documents. Because the Italian payer is not obliged to withhold Spanish tax, the employment income threshold that triggers the duty to file falls from 22,000 to 15,876 euros (<a href=\"https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a96\">article 96.2.a and 3.c of Law 35/2006</a>); a pension that is exempt in Spain is not taken into account for the duty to file, according to the Spanish Tax Agency’s leaflet. However, if your main pension or salary comes from a Spanish payer required to withhold tax under the general procedure, such as Spain’s Social Security or a company, and your other payers, foreign ones included, add up to no more than 1,500 euros a year, the threshold is 22,000 euros, even though the foreign payer does not withhold (<a href=\"https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c01-campana-declaracion-renta/quienes-estan-obligados-presentar-declaracion-irpf/delimitacion-obligacion-declarar-irpf.html\">Spanish Tax Agency, 2025 income tax manual</a>, in Spanish). For income that Italy may tax under the convention, Spain allows a deduction for the tax paid there, not exceeding the part of the Spanish tax attributable to that income (article 22.3 of the convention and article 80 of the Act). Anyone entitled to that deduction who claims it must file in any case (article 96.4 of the Act and article 61.1 of the Regulation).</p>",
+    0
+   ]
+  }
+ ],
+ "pendientes": [],
+ "fuera": [],
+ "faltan": [
+  "El folleto de la Agencia Tributaria «Residentes con rentas extranjeras: Italia» no viene en el encargo. Sin él no se puede comprobar que la pensión exenta no cuente para la obligación de declarar (trozos 14, 24 y 33).",
+  "Tampoco viene el Manual de Renta 2025 de la Agencia Tributaria. Hace falta para confirmar la regla de los 1.500 € con un pagador extranjero que no retiene (trozos 14 y 33), ya que el artículo 96.3.c de la Ley, leído solo, bajaría el límite a 15.876 €.",
+  "Hay que confirmar las fechas de lectura del convenio. El trozo 6 dice que se leyó el 5 de diciembre de 2026 y el trozo 18 que se consultó el 24 de octubre de 2026. No se contradicen si se leyó dos veces, pero conviene unificarlas.",
+  "No se puede comprobar con lo recibido que el texto consolidado de la Ley del IRPF se actualizara por última vez el 7 de octubre de 2026 (trozo 18)."
+ ],
+ "titulo": "",
+ "general": ""
+}
