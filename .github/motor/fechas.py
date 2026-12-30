@@ -30,12 +30,19 @@ CORTE = re.compile(r"</?(?:address|article|aside|blockquote|br|caption|dd|detail
                    r"ul)\b[^>]*>", re.I)
 
 
+def _sin_migas(nav):
+    clases = re.search(r"""\sclass\s*=\s*["']([^"']*)["']""", nav.group(1), re.I)
+    return " " if clases and "crumbs" in clases.group(1).split() else nav.group(0)
+
+
 def contenido(pagina):
     """El <main> sin programas, migas, firma ni botones. None si la página no tiene <main>."""
     m = re.search(r"<main\b.*?</main>", pagina, re.S | re.I)
     if not m:
         return None
-    t = re.sub(r"<(script|style|nav)\b.*?</\1>", " ", m.group(0), flags=re.S | re.I)
+    t = re.sub(r"<(script|style)\b.*?</\1>", " ", m.group(0), flags=re.S | re.I)
+    # Dentro de main también hay bloques de enlaces propios de la página. Solo excluir las migas.
+    t = re.sub(r"<nav\b([^>]*)>.*?</nav>", _sin_migas, t, flags=re.S | re.I)
     t = re.sub(r'<p class="firma">.*?</p>', " ", t, flags=re.S)
     return re.sub(r'<a class="btn.*?</a>', " ", t, flags=re.S)
 

@@ -234,6 +234,18 @@ class FechaReal(Repo):
 
 
 class Rastro(unittest.TestCase):
+
+    def test_enlaces_del_contenido_dentro_de_nav_y_migas(self):
+        menu = '<nav aria-label="Servicios"><a href="renta.html">La Renta</a></nav>'
+        migas = '<nav aria-label="Inicio" class="otra crumbs"><a href="index.html">Inicio</a></nav>'
+        a = pagina(migas + menu)
+        self.assertTrue(cambia(a, pagina(migas)))
+        self.assertTrue(cambia(a, a.replace("renta.html", "otra.html")))
+        self.assertTrue(cambia(a, a.replace("La Renta", "Renta")))
+        self.assertFalse(cambia(a, a.replace("index.html", "otro.html")))
+        self.assertFalse(cambia(a, a.replace("Servicios", "Enlaces").replace("<nav ", '<nav style="color:red" ')))
+        self.assertFalse(cambia(a, a.replace("Menú", menu)))
+
     def test_cuenta_el_contenido_los_enlaces_los_datos_y_la_cabecera_y_no_el_aspecto(self):
         a = pagina('La cuota es de 120 €. <a href="guia-a.html">Ver</a>')
         self.assertFalse(cambia(a, pagina('La cuota es de 120 €. <a href="guia-a.html" class="x">Ver</a>',
