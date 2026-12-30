@@ -29,6 +29,11 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · VENCIDO (01/12/2026): «you let straight to guests and provide no hotel services, what a guest paid you before 1 December 2026 carries no VAT, even if the stay comes later, and nothing has to be corrected.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
 - CADUCADO · vence en 11 días (10/01/2027): «To use it from your December lets, you have to register by 10 January 2027, and the return for that quarter is due during January.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
 - YANDEX-ENVIO · 3 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-30
+- NORMA · Decreto Legislativo 1/2005 (BOA-d-2005-90006): fecha actualizada, 20261230 (antes: 20250717T104001Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: ninguno en artículos, disposiciones o anexos, según el índice del BOE · Vigilancia del BOE run 52748005019 · 2026-12-30
+- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261230 (antes: 20261209T103407Z). Revisar contra el BOE: certificado-residencia-fiscal-espana.html, ru-nie-tie-registraciya-ispaniya.html, spanish-tax-residence-certificate.html. Cambios: ninguno en artículos, disposiciones o anexo · Vigilancia del BOE run 52748005019 · 2026-12-30
+- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261229 (antes: 20261228T130236Z · boe · 2026-12-30
+- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2013 (BOCL-h-2013-90254): fecha actualizada, 20261229 (antes: 20240717T105630Z). Revisar contra el · boe · 2026-12-30
+- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra · boe · 2026-12-30
 
 ## 2026-12-29
 
