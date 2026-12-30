@@ -1,7 +1,34 @@
-<!-- dia 2026-12-29 -->
+<!-- dia 2026-12-30 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-30
+
+- CADUCADO · vence en 3 días (02/01/2027): «Zuschlag je Jahr Jahr Ende der Frist Offen bis Zuschlag bei Abgabe 2027 2021 02.01.2023 02.01.2027 Verjährt ab 03.01.2027 2022 02.01.2024 02.01.2028 15 % plus Zinsen 2023 31.12.2» · de-modelo-210-nachtraeglich-fruehere-jahre.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 1 días (31/12/2026): «Für 2026 Leer oder selbst genutzt, ganzjährig oder zeitweise (fiktive Einkünfte) Bis 31. Dezember 2026 1.» · de-modelo-210-nichtansaessige.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 11 días (10/01/2027): «Wer ihn schon für die Vermietungen vom Dezember nutzen möchte, muss sich bis zum 10. Januar 2027 registrieren und die Erklärung für dieses Quartal im Januar abgeben.» · de-umsatzsteuer-ferienvermietung-spanien.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 3 días (02/01/2027): «année Année Fin du délai Réclamable jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31» · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 4 días (03/01/2027): «jusqu’au Majoration si dépôt en 2027 2021 02/01/2023 02/01/2027 Prescrite dès le 03/01/2027 2022 02/01/2024 02/01/2028 15 % et intérêts 2023 31/12/2024 31/12/2028 15 % et » · fr-modele-210-en-retard-annees-anterieures.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 21 días (20/01/2027): «Les loyers du quatrième trimestre 2026 se déclarent-ils avant le 20 janvier 2027 ?» · fr-modele-210-non-residents.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 1 días (31/12/2026): «bien en Espagne, la déclaration et le paiement pour 2025 sont à faire au plus tard le 31 décembre 2026.» · fr-service-modele-210-espagne.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (01/12/2026): «directement à vos locataires, sans services hôteliers, ce qu’ils vous ont versé avant le 1er décembre 2026 n’est pas soumis à la TVA, même si le séjour a lieu plus tard, et il n’y a rien» · fr-tva-location-touristique-espagne.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 11 días (10/01/2027): «Pour l’utiliser dès les locations de décembre, il faut s’inscrire au plus tard le 10 janvier 2027 et déposer la déclaration de ce trimestre en janvier.» · fr-tva-location-touristique-espagne.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (01/12/2026): «directamente a sus huéspedes y sin servicios de hotel, lo que le pagaron antes del 1 de diciembre de 2026 no lleva IVA, aunque el huésped venga más tarde, y después no hay que rectifica» · iva-alquiler-turistico-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 11 días (10/01/2027): «quiere usarla ya para los alquileres de diciembre, la inscripción se presenta hasta el 10 de enero de 2027, y la declaración de ese trimestre, durante enero.» · iva-alquiler-turistico-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 3 días (02/01/2027): «de Fin del plazo Se puede reclamar hasta Recargo si se presenta en 2027 2021 02/01/2023 02/01/2027 Prescrita desde el 03/01/2027 2022 02/01/2024 02/01/2028 15 % e intereses 2023 » · modelo-210-atrasado-anos-anteriores.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 1 días (31/12/2026): «2025 Lo de 2026 Vacía o para tu uso, todo el año o una parte (renta imputada) Hasta el 31 de diciembre de 2026 Del 1 de abril al 31 de diciembre de 2027 Alquilada, con impuesto a pagar Termi» (y 1 frase(s) más con la misma fecha) · modelo-210-no-residentes.html · 2026-12-30 (sigue desde 2026-12-09)
+- CADUCADO · vence en 21 días (20/01/2027): «апреля 2027 года Сдавалось, с нулевым результатом Срок истёк 20 января 2026 года С 1 по 20 января 2027 года Продано, с прибылью или с убытком В течение трёх месяцев, которые начинают» · ru-model-210-nerezidenty.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 3 días (02/01/2027): «за Конец срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 202» · ru-model-210-za-proshlye-gody.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 4 días (03/01/2027): «срока Могут потребовать по Надбавка при подаче в 2027 году 2021 02.01.2023 02.01.2027 С 03.01.2027 срок давности истёк 2022 02.01.2024 02.01.2028 15 % и проценты 2023 31.12.2024 » · ru-model-210-za-proshlye-gody.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (24/07/2025): «Балеарская скидка 100 % существует с июля 2023 года, но по 24 июля 2025 года её текст касался только наследников, которые живут в Испании.» · ru-nalog-na-nasledstvo-po-regionam-ispanii.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (01/12/2026): «гостям напрямую и не оказываете гостиничных услуг, с денег, которые гость заплатил до 1 декабря 2026 года, НДС не берётся, даже если он приедет позже, и исправлять потом ничего не » · ru-nds-turisticheskaya-arenda-ispaniya.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 11 días (10/01/2027): «Чтобы пользоваться им уже для декабрьской аренды, нужно зарегистрироваться не позднее 10 января 2027 года и подать декларацию за этот квартал в течение января.» · ru-nds-turisticheskaya-arenda-ispaniya.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 1 días (31/12/2026): «вменённый доход, подать декларацию и заплатить налог за 2025 год нужно не позднее 31 декабря 2026 года.» · ru-usluga-model-210-nerezidenty.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (24/07/2025): «The Balearic 100% dates from July 2023, but until 24 July 2025 its text only covered heirs who live in Spain.» · spanish-inheritance-tax-by-region-non-residents.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · VENCIDO (01/12/2026): «you let straight to guests and provide no hotel services, what a guest paid you before 1 December 2026 carries no VAT, even if the stay comes later, and nothing has to be corrected.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
+- CADUCADO · vence en 11 días (10/01/2027): «To use it from your December lets, you have to register by 10 January 2027, and the return for that quarter is due during January.» · vat-holiday-lets-spain-modelo-303.html · 2026-12-30 (sigue desde 2026-12-23)
+- YANDEX-ENVIO · 3 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-30
 
 ## 2026-12-29
 
@@ -47,9 +74,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · Real Decreto-ley 46/2026 = BOE-A-2026-26373 (BOE-A-2026-26373): fecha actualizada, 20261228 (antes: 20261216T101621Z). Revisar contra el BOE: alta-de-autonomo-en-valencia.html, amazon-kdp-impuestos-espana.html, asesoria-nomada-digital-teletrabajo-espana.html, autonomo-extranjero-en-espana.html, auto · Vigilancia del BOE run 52307037954 · 2026-12-28
 - NORMA · BOE-A-2026-27040 (BOE-A-2026-27040): contenido o referencias del XML modificados, 20261228 (antes: 20261224071612). Revisar contra el BOE: iva-anual-autonomos-2027.html · Vigilancia del BOE run 52307037954 · 2026-12-28
 - RESUELTO · ya no aparece (MOTOR): la pieza boe ha fallado: RuntimeError: registro de pendientes de la Vigilancia del BOE inválido · boe · 2026-12-28
-
-## 2026-12-27
-
-- PRESENCIA · PASAMOS A SALIR en el listado · https://buscador.asesorexcelente.com/valencia/paterna · 2026-12-27
-- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 83 pendientes · Yandex Webmaster · 2026-12-27
-- RESUELTO · ya no aparece (NORMA): BOE-A-2023-17874: cambio pendiente de revisar contra el BOE · boe · 2026-12-27
