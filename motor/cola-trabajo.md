@@ -34,6 +34,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261229 (antes: 20261228T130236Z · boe · 2026-12-30
 - RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2013 (BOCL-h-2013-90254): fecha actualizada, 20261229 (antes: 20240717T105630Z). Revisar contra el · boe · 2026-12-30
 - RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra · boe · 2026-12-30
+- NORMA · BOE-A-2026-27420 - sucesiones - Ley 15/2026, de 6 de noviembre, de actualización de la legislación con relación a los términos empleados para referirse a las personas con discapacidad. · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27420 · 2026-12-30
+- NORMA · BOE-A-2026-27474 - impuesto sobre sociedades, no residentes - Orden HAC/1396/2026, de 23 de diciembre, por la que se modifican la Orden HFP/816/2017, de 28 de agosto, por la que se aprueba el modelo 232 de declaración informativa de operaciones vinculadas y de operaciones y situaciones relacionadas  · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27474 · 2026-12-30
 
 ## 2026-12-29
 

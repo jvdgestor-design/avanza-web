@@ -733,7 +733,21 @@
    "fuente": "sumario:20261229",
    "primera": "2026-12-29",
    "que": "BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprue",
-   "visto": "2026-12-29"
+   "visto": "2026-12-30"
+  },
+  "SUMARIO|BOE-A-2026-27420": {
+   "avisado": "2026-12-30",
+   "fuente": "sumario:20261229",
+   "primera": "2026-12-30",
+   "que": "BOE-A-2026-27420 - sucesiones - Ley 15/2026, de 6 de noviembre, de actualización de la legislación con relación a los té",
+   "visto": "2026-12-30"
+  },
+  "SUMARIO|BOE-A-2026-27474": {
+   "avisado": "2026-12-30",
+   "fuente": "sumario:20261230",
+   "primera": "2026-12-30",
+   "que": "BOE-A-2026-27474 - impuesto sobre sociedades, no residentes - Orden HAC/1396/2026, de 23 de diciembre, por la que se mod",
+   "visto": "2026-12-30"
   },
   "YANDEX-ENVIO|2026-12-08": {
    "avisado": "2026-12-08",
@@ -963,7 +977,9 @@
    "- NORMA · Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261230 (antes: 20261209T103407Z). Revisar contra el BOE: certificado-residencia-fiscal-espana.html, ru-nie-tie-registraciya-ispaniya.html, spanish-tax-residence-certificate.html. Cambios: ninguno en artículos, disposiciones o anexo · Vigilancia del BOE run 52748005019 · 2026-12-30",
    "- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261229 (antes: 20261228T130236Z · boe · 2026-12-30",
    "- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2013 (BOCL-h-2013-90254): fecha actualizada, 20261229 (antes: 20240717T105630Z). Revisar contra el · boe · 2026-12-30",
-   "- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra · boe · 2026-12-30"
+   "- RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra · boe · 2026-12-30",
+   "- NORMA · BOE-A-2026-27420 - sucesiones - Ley 15/2026, de 6 de noviembre, de actualización de la legislación con relación a los términos empleados para referirse a las personas con discapacidad. · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27420 · 2026-12-30",
+   "- NORMA · BOE-A-2026-27474 - impuesto sobre sociedades, no residentes - Orden HAC/1396/2026, de 23 de diciembre, por la que se modifican la Orden HFP/816/2017, de 28 de agosto, por la que se aprueba el modelo 232 de declaración informativa de operaciones vinculadas y de operaciones y situaciones relacionadas  · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27474 · 2026-12-30"
   ]
  },
  "piezas": {
@@ -6187,7 +6203,7 @@
    }
   },
   "sumario": {
-   "completo": "20261229",
+   "completo": "20261230",
    "pendientes": []
   },
   "titulos": {
