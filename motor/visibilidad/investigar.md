@@ -664,3 +664,15 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-29 · `carbrayinternational.com` · X07 (en) · https://carbrayinternational.com/modelo-720-spain/
 - 2026-12-29 · `advisorsam.com` · X07 (en) · https://advisorsam.com/modelo-720-spain/
 - 2026-12-29 · `expatica.com` · X08 (de) · https://www.expatica.com/es/finance/taxes/tax-residency-spain-2174324/
+- 2026-12-30 · `ireside.ai` · X09 (fr) · https://www.ireside.ai/visas/spain-non-resident-183
+- 2026-12-30 · `voixa.es` · X09 (fr) · https://voixa.es/library-law/laws/irpf-tax-residence
+- 2026-12-30 · `visateka.ru` · X10 (ru) · https://visateka.ru/nalogyi-v-ispaniyi
+- 2026-12-30 · `cassinterhold.com` · X10 (ru) · http://cassinterhold.com/blogcass/0pbo8b1501-nalogi-posle-pereezda-v-ispaniyu-v-2026
+- 2026-12-30 · `prospainconsulting.com` · X10 (ru) · https://prospainconsulting.com/ru/2026/03/16/%D0%BD%D0%B0%D0%BB%D0%BE%D0%B3%D0%BE%D0%B2%D1%8B%D0%B9-%D1%80%D0%B5%D0%B7%D0%B8%D0%B4%D0%B5%D0%BD%D1%82-%D0%B8%D1%81%D0%BF%D0%B0%D0%BD%D0%B8%D0%B8-%D0%BA%D0%B0%D0%BA-%D0%BE%D0%BF%D1%80%D0%B5%D0%B4/
+- 2026-12-30 · `getresidency.ru` · X10 (ru) · https://getresidency.ru/2026/03/17/nalogovoe-rezidentstvo-ispaniya-no-lukratva/
+- 2026-12-30 · `mfvc.ru` · X10 (ru) · https://mfvc.ru/blog/nalogi-v-ispanii-dlja-rossijan-rezidentstvo-stavki-irpf-rezhim-bekhjema-i-modelo-720/
+- 2026-12-30 · `movingtospain.com` · X10 (ru) · https://movingtospain.com/becoming-a-tax-resident-in-spain/
+- 2026-12-30 · `appostum.com` · X10 (ru) · https://appostum.com/en/spain/the-tax-split-in-your-first-year-of-relocation-how-to-avoid-paying-twice/
+- 2026-12-30 · `modelo030.es` · X11 (es) · https://modelo030.es/cambio-domicilio-fiscal.html
+- 2026-12-30 · `miralbellguerin.com` · X11 (es) · https://www.miralbellguerin.com/servicios/exit-tax-impuesto-de-salida/
+- 2026-12-30 · `cenitbuscamedia.es` · X11 (es) · https://cenitbuscamedia.es/2026/02/05/el-exit-tax-en-espana-impuesto-de-salida-para-grandes-inversores-que-cambian-de-residencia/
