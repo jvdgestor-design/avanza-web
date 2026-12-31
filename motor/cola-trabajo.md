@@ -1,7 +1,38 @@
-<!-- dia 2026-12-30 -->
+<!-- dia 2026-12-31 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2026-12-31
+
+- FICHA-CAIDA · la ficha ya no existe (HTTP 410) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-31
+- CADUCADO · vence en 0 días (31/12/2026): «Para salir se renuncia hasta el 31 de diciembre de 2026 o presentando en plazo el 130 del primer trimestre.» · calendario-fiscal.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (16/03/2026): «el 21/10/2021 Igual 16/03/2022: providencia de apremio A cero: nuevo plazo hasta el 16/03/2026 No cuenta 20/10/2025: cuatro años del primer plazo No afecta, porque ya corre e» · cuando-prescribe-deuda-hacienda.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (20/10/2025): «16/03/2022: providencia de apremio A cero: nuevo plazo hasta el 16/03/2026 No cuenta 20/10/2025: cuatro años del primer plazo No afecta, porque ya corre el segundo Prescribe a» · cuando-prescribe-deuda-hacienda.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (14/01/2026): «años del primer plazo No afecta, porque ya corre el segundo Prescribe al terminar el día 14/01/2026: te notifican un embargo A cero: nuevo plazo hasta el 14/01/2030 Llega tarde: l» · cuando-prescribe-deuda-hacienda.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/06/2026): «Declaración Se presentaba hasta Último día para liquidarla Renta de 2021 30/06/2022 30/06/2026 IVA del cuarto trimestre de 2022 30/01/2023 30/01/2027 Renta de 2022 30/06/2023» · cuando-prescribe-deuda-hacienda.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «(selbständig) angemeldet Jedem Betrag Gilt für 2025, für 2026 und, nach den bis zum 23. Dezember 2026 veröffentlichten Vorschriften, für 2027, wenn die deutsche Zahlstelle keine spa» · de-deutsche-rente-wohnsitz-spanien.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/06/2026): «Die Erklärung für 2025 war bis zum 30. Juni 2026 fällig;» · de-service-einkommensteuererklaerung-spanien.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «en 2027 Para padres, hijos, nietos, abuelos y cónyuges, nada en lo publicado hasta el 23 de diciembre de 2026: la reducción, la tarifa y el 99 % siguen iguales el 1 de enero de 2027.» · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · vence en 1 días (01/01/2027): «hasta el 23 de diciembre de 2026: la reducción, la tarifa y el 99 % siguen iguales el 1 de enero de 2027.» · donacion-de-padres-a-hijos-comunitat-valenciana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/06/2026): «La déclaration de 2025 était à déposer au plus tard le 30 juin 2026 ;» · fr-service-declaration-revenus-residents-espagne.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «impuesto de salida y los tipos del 19 y el 24 % siguen iguales en lo publicado hasta el 23 de diciembre de 2026.» · irse-de-espana-impuestos-cambio-residencia.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Alemania no está obligado a retener impuest» (y 1 frase(s) más con la misma fecha) · pension-alemana-residente-en-espana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «Con lo publicado hasta el 23 de diciembre de 2026, los de 2027 son los mismos.» · pension-estados-unidos-residente-en-espana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Francia no está obligado a retener impuesto» (y 1 frase(s) más con la misma fecha) · pension-francesa-residente-en-espana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «del año En todo caso Vale para la Renta de 2025, la de 2026 y, con lo publicado hasta el 23 de diciembre de 2026, la de 2027, si quien te paga desde Italia no está obligado a retener impuesto » (y 1 frase(s) más con la misma fecha) · pension-italiana-residente-en-espana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «Con lo publicado hasta el 23 de diciembre de 2026, los de 2027 son los mismos.» · pension-reino-unido-residente-en-espana.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/11/2026): «máximos de la plusvalía municipal según los años completos Años completos Hasta el 30 de noviembre de 2026 Desde el 1 de diciembre de 2026 Menos de 1 0,15 0,17 1 0,15 0,16 2 0,14 0,16 3 » · plusvalia-municipal-no-residente.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «меняется в 2027 году Правила резидентства остаются прежними: в том, что опубликовано до 23 декабря 2026 года, изменений нет.» · ru-nalogovoe-rezidentstvo-pri-pereezde.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (12/02/2026): «сроке карточек Испания каждый раз издаёт отдельный приказ, последний — INT/96/2026 , от 12 февраля 2026 года.» · ru-nie-tie-registraciya-ispaniya.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (21/04/2026): «с доначислением, платите штраф в срок и ничего не обжалуете Проценты за просрочку Нет С 21 апреля 2026 года Надбавка составляет 1 % плюс ещё 1 % за каждый полный месяц опоздания, зде» · ru-smenit-buhgaltera-ispaniya.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/06/2026): «Срок подачи декларации за 2025 год закончился 30 июня 2026 года;» · ru-usluga-podohodnyy-nalog-rezident-ispanii.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (30/06/2026): «The return for 2025 was due by 30 June 2026;» · spanish-income-tax-return-service-foreign-residents.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (23/12/2026): «With what had been published by 23 December 2026, the 2027 limits are the same.» · uk-pension-tax-spain-resident.html · 2026-12-31 (sigue desde 2026-12-24)
+- CADUCADO · VENCIDO (04/12/2026): «£1,000 was €1,146 at the end of 2025 and €1,198.85 on 4 December 2026 .» · uk-pension-tax-spain-resident.html · 2026-12-31 (sigue desde 2026-12-24)
+- GSC-SIN-INDEXAR · 59 de 307 URL del sitemap sin indexar en Google: de-schweizer-rente-spanien-ahv.html, de-oesterreichische-pension-spanien.html, fr-pension-belge-espagne.html, fr-rente-suisse-espagne-avs.html, fr-service-creation-sl-espagne.html … · Search Console · 2026-12-31 (sigue desde 2026-11-05)
+- YANDEX-ENVIO · 4 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-31
+- RESUELTO · ya no aparece (FICHA-CAIDA): la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-31
 
 ## 2026-12-30
 
@@ -64,20 +95,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - NORMA · BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprueban los precios medios de venta aplicables en la gestión del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, Impuesto sobre Sucesiones y Donaciones e Imp · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27418 · 2026-12-29
 - MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incompleta: BOE-A-2026-27420')] · vigia.py · 2026-12-29
 - RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incom · sumario · 2026-12-29
-
-## 2026-12-28
-
-- CADUCADO · vence en 23 días (20/01/2027): «bis 20. Januar 2027 Verkauft, mit Gewinn oder Verlust In den drei Monaten, die einen Monat nach dem» (y 1 frase(s) más con la misma fecha) · de-modelo-210-nichtansaessige.html · 2026-12-28 (sigue desde 2026-12-21)
-- YANDEX-ENVIO · 83 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-28
-- INFORME · informe de la semana listo en motor/informe-semanal.md: 62 impr. y 4 clics en Google, 1 consultas nuevas, 2 suben y 0 bajan · motor/informe-semanal.md · 2026-12-28
-- RESUELTO · ya no aparece (INFORME): informe de la semana listo en motor/informe-semanal.md: 203 impr. y 9 clics en Google, 1 consultas nuevas, 3 suben y 6 b · informe · 2026-12-28
-- MOTOR · la pieza boe ha fallado: RuntimeError: registro de pendientes de la Vigilancia del BOE inválido · vigia.py · 2026-12-28
-- GSC-NOINDEX · Google la ha sacado del índice · https://grupoavanzaconsultores.es/ru-usluga-deklaraciya-inostrannaya-pensiya-ispaniya.html · 2026-12-28
-- NORMA · Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261228 (antes: 20261223T091931Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: Disposición adicional tercera (20261223): sin cita localizada · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · Ley 14/2010 = BOE-A-2010-20014 (BOE-A-2010-20014): fecha actualizada, 20261228 (antes: 20261223T093044Z). Revisar contra el BOE: licencia-de-actividad-cambio-de-titularidad.html. Cambios: Artículo 32 (20261223): licencia-de-actividad-cambio-de-titularidad.html; Artículo 33 (20261223): sin cita local · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261228 (antes: 20261221T083347Z). Revisar contra el BOE: asesoria-laboral-valencia.html, de-haushaltshilfe-anmelden-spanien.html, de-service-lohnabrechnung-arbeitgeber-spanien.html, domestic-worker-registrati · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar contra el BOE: de-steuervertreter-spanien-nichtansaessige.html, fr-representant-fiscal-espagne-non-resident.html, irse-de-espana-impuestos-cambio-residencia.html, representante-fisc · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · Real Decreto-ley 43/2026 = BOE-A-2026-24701 (BOE-A-2026-24701): contenido o referencias del XML modificados, 20261228 (antes: 20261125132601). Revisar contra el BOE: de-buchhaltung-steuern-unternehmen-spanien.html, english-speaking-accountant-spain-sl-autonomo.html, fr-comptable-francophone-espagne- · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · Real Decreto-ley 46/2026 = BOE-A-2026-26373 (BOE-A-2026-26373): fecha actualizada, 20261228 (antes: 20261216T101621Z). Revisar contra el BOE: alta-de-autonomo-en-valencia.html, amazon-kdp-impuestos-espana.html, asesoria-nomada-digital-teletrabajo-espana.html, autonomo-extranjero-en-espana.html, auto · Vigilancia del BOE run 52307037954 · 2026-12-28
-- NORMA · BOE-A-2026-27040 (BOE-A-2026-27040): contenido o referencias del XML modificados, 20261228 (antes: 20261224071612). Revisar contra el BOE: iva-anual-autonomos-2027.html · Vigilancia del BOE run 52307037954 · 2026-12-28
-- RESUELTO · ya no aparece (MOTOR): la pieza boe ha fallado: RuntimeError: registro de pendientes de la Vigilancia del BOE inválido · boe · 2026-12-28
