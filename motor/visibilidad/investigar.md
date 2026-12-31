@@ -676,3 +676,12 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-30 · `modelo030.es` · X11 (es) · https://modelo030.es/cambio-domicilio-fiscal.html
 - 2026-12-30 · `miralbellguerin.com` · X11 (es) · https://www.miralbellguerin.com/servicios/exit-tax-impuesto-de-salida/
 - 2026-12-30 · `cenitbuscamedia.es` · X11 (es) · https://cenitbuscamedia.es/2026/02/05/el-exit-tax-en-espana-impuesto-de-salida-para-grandes-inversores-que-cambian-de-residencia/
+- 2026-12-31 · `ipanemapartners.com` · X12 (en) · https://ipanemapartners.com/en/insights/spain-exit-tax-model-720
+- 2026-12-31 · `melso.ai` · X12 (en) · https://melso.ai/en/blog/exit-tax-spain
+- 2026-12-31 · `castell.tax` · X13 (de) · https://www.castell.tax/de/spanien-verlassen-steuern/
+- 2026-12-31 · `cnpzaragoza.com` · X13 (de) · https://cnpzaragoza.com/blog/como-cambiar-el-domicilio-fiscal/
+- 2026-12-31 · `afinityprod.blob.core.windows.net` · X13 (de) · http://afinityprod.blob.core.windows.net/manuales/Manual_jModelos/html_apo/instrucciones/instr036.pdf
+- 2026-12-31 · `imperialcitizenship.com` · X14 (fr) · https://imperialcitizenship.com/fr/europe-taxes-wealthy-wealth-taxes-exit-taxes-where/
+- 2026-12-31 · `minyanabeltran.com` · X14 (fr) · https://minyanabeltran.com/exit-tax-en-espana-que-es-cuando-aplica-y-como-calcularlo/
+- 2026-12-31 · `blogemiliocabrera.com` · X14 (fr) · https://blogemiliocabrera.com/oposiciones/hacienda/irpf-ahp-thac-guia-completa-2026-parte-2/
+- 2026-12-31 · `seegman.com` · X14 (fr) · https://seegman.com/cambio-de-residencia-fiscal-y-exit-tax-en-espana-claves-requisitos-y-controversias/
