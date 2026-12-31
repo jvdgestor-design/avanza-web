@@ -35,6 +35,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (FICHA-CAIDA): la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-31
 - RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2005 (BOA-d-2005-90006): fecha actualizada, 20261230 (antes: 20250717T104001Z). Revisar contra el  · boe · 2026-12-31
 - RESUELTO · ya no aparece (NORMA): Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261230 (antes: 20261209T103407Z). Revisar contra el · boe · 2026-12-31
+- NORMA · BOE-A-2026-27602 - patrimonio - Ley Foral 19/2026, de 23 de noviembre, por la que se modifica la Ley Foral 14/2007, de 4 de abril, del Patrimonio de Navarra. · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27602 · 2026-12-31
 
 ## 2026-12-30
 
