@@ -33,6 +33,8 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - GSC-SIN-INDEXAR · 59 de 307 URL del sitemap sin indexar en Google: de-schweizer-rente-spanien-ahv.html, de-oesterreichische-pension-spanien.html, fr-pension-belge-espagne.html, fr-rente-suisse-espagne-avs.html, fr-service-creation-sl-espagne.html … · Search Console · 2026-12-31 (sigue desde 2026-11-05)
 - YANDEX-ENVIO · 4 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-31
 - RESUELTO · ya no aparece (FICHA-CAIDA): la ficha ya no existe (HTTP 404) · https://dameunaasesoria.com/asesor/grupo-avanza-consultores-paterna · 2026-12-31
+- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2005 (BOA-d-2005-90006): fecha actualizada, 20261230 (antes: 20250717T104001Z). Revisar contra el  · boe · 2026-12-31
+- RESUELTO · ya no aparece (NORMA): Ley 7/1985 = BOE-A-1985-5392 (BOE-A-1985-5392): fecha actualizada, 20261230 (antes: 20261209T103407Z). Revisar contra el · boe · 2026-12-31
 
 ## 2026-12-30
 
