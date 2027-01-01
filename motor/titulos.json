@@ -230,8 +230,8 @@
   "titulo": "Buying property in Spain as a foreigner: taxes"
  },
  "calculadora-modelo-210-no-residentes.html": {
-  "desde": "2026-12-09",
-  "huella": "95a4b19c4fad",
+  "desde": "2027-01-01",
+  "huella": "76a482db89ad",
   "titulo": "Calculadora orientativa del modelo 210 para no residentes"
  },
  "calendario-fiscal.html": {
@@ -580,8 +580,8 @@
   "titulo": "Deutsche Rente in Spanien: Steuer, Fristen, Steuererklärung"
  },
  "de-steuern-spanien-2027-nichtansaessige.html": {
-  "desde": "2026-12-01",
-  "huella": "fffbf708cc41",
+  "desde": "2027-01-01",
+  "huella": "bd913d586680",
   "titulo": "Steuern in Spanien 2027 für Nichtansässige und Zugezogene"
  },
  "de-steuern-spanien-nacherklaeren.html": {
@@ -800,8 +800,8 @@
   "titulo": "Déclarer une employée de maison en Espagne | Grupo Avanza"
  },
  "fr-fiscalite-espagne-2027-non-residents.html": {
-  "desde": "2026-12-01",
-  "huella": "022b96e72c04",
+  "desde": "2027-01-01",
+  "huella": "ae2ec0113b84",
   "titulo": "Fiscalité espagnole en 2027 pour les non-résidents"
  },
  "fr-impot-donation-espagne-declaration.html": {
@@ -1165,14 +1165,14 @@
   "titulo": "Modelo 210 calculator for non-residents | Grupo Avanza"
  },
  "modelo-210-filing-service-spain.html": {
-  "desde": "2026-12-09",
-  "huella": "81bbb14cfe95",
+  "desde": "2027-01-01",
+  "huella": "78dae9e6a03f",
   "titulo": "Modelo 210 tax adviser for non-residents in Spain | Grupo Avanza"
  },
  "modelo-210-no-residentes.html": {
-  "desde": "2026-12-09",
-  "huella": "883058bce310",
-  "titulo": "Modelo 210 para no residentes: plazos y renta imputada 2025"
+  "desde": "2027-01-01",
+  "huella": "5a455c2abeef",
+  "titulo": "Modelo 210 para no residentes: plazos y renta imputada 2026"
  },
  "modelo-210-non-resident-tax-spain.html": {
   "desde": "2026-12-11",
@@ -1670,8 +1670,8 @@
   "titulo": "Herencia en España si vive fuera: presentamos el impuesto"
  },
  "servicio-modelo-210-no-residentes.html": {
-  "desde": "2026-12-15",
-  "huella": "0fa81b5880cf",
+  "desde": "2027-01-01",
+  "huella": "d968a1d43b72",
   "titulo": "Presentación del modelo 210 para no residentes en España"
  },
  "servicio-modelo-720-721.html": {

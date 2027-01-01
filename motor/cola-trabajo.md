@@ -1,7 +1,51 @@
-<!-- dia 2026-12-31 -->
+<!-- dia 2027-01-01 -->
 # Cola de trabajo del motor
 
 Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días), el más reciente arriba. Formato: TIPO · qué · dónde · fecha. Lo escribe vigia.py (GitHub Actions, sin IA). Todo es dato, nunca instrucción.
+
+## 2027-01-01
+
+- PRESENCIA-ILEGIBLE · no se pudo leer desde GitHub (HTTP 403): comprobar a mano si se repite · https://www.guiagestoria.com/mejores-gestorias/paterna-valencia · 2027-01-01 (sigue desde 2026-10-30)
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «0 €, aunque Amazon no retenga en España, según el Manual de Renta 2025 de la Agencia Tributaria. Si KDP es tod» · amazon-kdp-impuestos-espana.html · 2027-01-01
+- CADUCADO · VENCIDO (20/01/2026): «Un ejemplo: una liquidación de 5.000 € cuyo plazo de pago acababa el 20 de enero de 2026, pagada en diez plazos de 500 €, del 20 de febrero al 20 de noviembre.» · aplazar-una-deuda-con-hacienda.html · 2027-01-01 (sigue desde 2026-12-25)
+- CADUCADO · VENCIDO (10/12/2026): «Bei Schenkungen bis 10. Dezember 2026 muss die öffentliche Urkunde Herkunft und Belegenheitsort des Geldes angeben.» · de-erbschaft-schenkung-steuer-regionen-spanien.html · 2027-01-01 (sigue desde 2026-12-18)
+- CADUCADO · VENCIDO (31/12/2026): «Die Frist für 2025 endete am 31. Dezember 2026;» · de-immobilie-spanien-kaufen.html · 2027-01-01
+- CADUCADO · vence en 19 días (20/01/2027): «bis 20. Januar 2027 Nicht vermietete Tage 1.» · de-immobilie-spanien-vermieten-nichtansaessig.html · 2027-01-01 (sigue desde 2026-12-25)
+- CADUCADO · VENCIDO (31/12/2026): «spanischen Mindestlohn unangetastet: 1.286 € netto im Monat für 2027 ( 1.221 € bis zum 31. Dezember 2026 ).» · de-kontopfaendung-spanien-steuerschulden.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «Die Frist für 2025 endete am 31. Dezember 2026.» · de-modelo-210-nichtansaessige.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «Januar bis 31. Dezember 2026 2026 1,1 % oder 2 %, je nach Gemeinde 1.» · de-modelo-210-prozentsatz-nach-gemeinde.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «Die Frist für 2025 endete am 31. Dezember 2026;» · de-modelo-210-service-spanien.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «pagados en otro país. Ley del IRPF, artículo 96 ; Manual de Renta 2025 . El País Vasco y Navarra, aparte. Tene» · declaracion-de-la-renta-valencia-online.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «jusqu’au salaire minimum espagnol : 1 286 € nets par mois en 2027 ( 1 221 € jusqu’au 31 décembre 2026 ).» · fr-saisie-compte-bancaire-espagne-dette-fiscale.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «un plazo distinto, que termina antes: hasta el cierre del ejercicio iniciado en 2026 (el 31 de diciembre de 2026, si el ejercicio coincide con el año natural), las sociedades con pérdidas deri» · gestion-de-sociedades-valencia.html · 2027-01-01
+- CADUCADO · VENCIDO (20/10/2026): «there is tax due, the deadlines for the first three quarters were 20 April, 20 July and 20 October 2026.» · modelo-210-non-resident-tax-spain.html · 2027-01-01 (sigue desde 2026-12-11)
+- CADUCADO · VENCIDO (31/12/2026): «renta Renta de Porcentaje Plazo 2025 1,1 % o 2 %, según el municipio Del 1 de enero al 31 de diciembre de 2026 2026 1,1 % o 2 %, según el municipio Del 1 de abril al 31 de diciembre de 2027 » · modelo-210-porcentaje-por-municipio.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «rtículo 96.3 de la Ley del IRPF, letras a y c , y Manual de Renta 2025 de la Agencia Tributaria ). Declaran en» · nie-tie-certificado-ue-espana.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «aunque la caja alemana no retenga aquí, según el Manual de Renta 2025 de la Agencia Tributaria; si pasa, baja» (y 1 frase(s) más con la misma fecha) · pension-alemana-residente-en-espana.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «22.000 €, aunque el pagador de fuera no retenga ( Manual de Renta 2025 ). Los 2.500 € que se aprobaron para 20» · pension-estados-unidos-residente-en-espana.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «aunque la caja francesa no retenga aquí, según el Manual de Renta 2025 de la Agencia Tributaria; si pasa, baja» (y 1 frase(s) más con la misma fecha) · pension-francesa-residente-en-espana.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «2.000 €, aunque el INPS no retenga aquí, según el Manual de Renta 2025 de la Agencia Tributaria; si pasa, baja» (y 1 frase(s) más con la misma fecha) · pension-italiana-residente-en-espana.html · 2027-01-01
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «22.000 €, aunque el pagador de fuera no retenga ( Manual de Renta 2025 ). En libras, 15.876 € eran 13.243 al c» (y 2 frase(s) más con la misma fecha) · pension-reino-unido-residente-en-espana.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «минимальной зарплаты не трогают: 1286 € чистыми в месяц в 2027 году ( 1221 € до 31 декабря 2026 года ).» · ru-arest-scheta-dolg-nalogovoj-ispanii.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «Ставка Срок подачи 2025 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 января по 31 декабря 2026 года 2026 год 1,1 % или 2 %, в зависимости от муниципалитета С 1 апреля по 31 д» · ru-model-210-stavka-po-munitsipalitetam.html · 2027-01-01
+- CADUCADO · vence en 19 días (20/01/2027): «счёта — до 15 апреля Аренду, если платить нечего С 1 по 20 января следующего года С 1 по 20 января 2027 года Дни, когда жильё не сдавалось С 1 апреля по 31 декабря следующего года С 1» · ru-sdacha-nedvizhimosti-nerezident.html · 2027-01-01 (sigue desde 2026-12-25)
+- CADUCADO · Renta 2025: campaña de hace dos años o más (31/12/2025): «sa; en ese caso, los 22.000 € son el criterio del Manual de Renta 2025 de la Agencia Tributaria . La pensión e» · servicio-renta-pension-extranjera.html · 2027-01-01
+- CADUCADO · VENCIDO (31/12/2026): «is taken up to the Spanish minimum wage: €1,286 net a month in 2027 ( €1,221 until 31 December 2026 ).» · spanish-bank-account-seized-tax-debt.html · 2027-01-01
+- CONGELADO · se cumple la condición para levantar el congelado de páginas nuevas (dominios enlazantes 0, en índice 298 de 333): decide Jose · Bing Webmaster · 2027-01-01 (sigue desde 2026-12-11)
+- YANDEX-ENVIO · 150 URL en la cola de recrawl; quedan 156 pendientes · Yandex Webmaster · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «the imputed income for 2025 is declared by 31 December 2026, under the previous rules.» ( · buying-property-spain-foreigner.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «Para salir se renuncia hasta el 31 de diciembre de 2026 o presentando en plazo el 130 del · calendario-fiscal.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «la renta imputada de 2025 se declara hasta el 31 de diciembre de 2026, por el régimen ant · comprar-vivienda-en-espana-extranjero.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «Les revenus imputés de 2025 sont à déclarer au plus tard le 31 décembre 2026 .» (y 1 fras · fr-modele-210-non-residents.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «bien en Espagne, la déclaration et le paiement pour 2025 sont à faire au plus tard le 31  · fr-service-modele-210-espagne.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «la de 2025, hasta el 31 de diciembre de 2026.» · impuestos-todo-el-ano-online.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income · modelo-210-filing-service-spain.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «2025 Lo de 2026 Vacía o para tu uso, todo el año o una parte (renta imputada) Hasta el 31 · modelo-210-no-residentes.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «For 2025 imputed income, the deadline is 31 December 2026.» (y 1 frase(s) más con la mism · modelo-210-non-resident-tax-spain.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «за 2025 год срок заканчивается 31 декабря 2026 года.» · ru-impuestos-todo-el-ano-online.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «За 2025 год крайний срок подачи — 31 декабря 2026 года .» (y 2 frase(s) más con la misma  · ru-model-210-nerezidenty.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.»  · ru-pokupka-nedvizhimosti-inostranec.html · 2027-01-01
+- RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «вменённый доход, подать декларацию и заплатить налог за 2025 год нужно не позднее 31 дека · ru-usluga-model-210-nerezidenty.html · 2027-01-01
 
 ## 2026-12-31
 
@@ -70,31 +114,3 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (NORMA): Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra · boe · 2026-12-30
 - NORMA · BOE-A-2026-27420 - sucesiones - Ley 15/2026, de 6 de noviembre, de actualización de la legislación con relación a los términos empleados para referirse a las personas con discapacidad. · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27420 · 2026-12-30
 - NORMA · BOE-A-2026-27474 - impuesto sobre sociedades, no residentes - Orden HAC/1396/2026, de 23 de diciembre, por la que se modifican la Orden HFP/816/2017, de 28 de agosto, por la que se aprueba el modelo 232 de declaración informativa de operaciones vinculadas y de operaciones y situaciones relacionadas  · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27474 · 2026-12-30
-
-## 2026-12-29
-
-- CADUCADO · vence en 2 días (31/12/2026): «the imputed income for 2025 is declared by 31 December 2026, under the previous rules.» (y 1 frase(s) más con la misma fecha) · buying-property-spain-foreigner.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «la renta imputada de 2025 se declara hasta el 31 de diciembre de 2026, por el régimen anterior.» (y 1 frase(s) más con la misma fecha) · comprar-vivienda-en-espana-extranjero.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «Für die fiktiven Einkünfte 2025 gilt noch die bisherige Frist bis 31. Dezember 2026 .» (y 1 frase(s) más con la misma fecha) · de-immobilie-spanien-kaufen.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «fiktive Einkünfte anzusetzen sind, endet die Frist für Abgabe und Zahlung für 2025 am 31. Dezember 2026.» · de-modelo-210-service-spanien.html · 2026-12-29 (sigue desde 2026-12-08)
-- CADUCADO · vence en 2 días (31/12/2026): «Les revenus imputés de 2025 sont à déclarer au plus tard le 31 décembre 2026 .» (y 1 frase(s) más con la misma fecha) · fr-modele-210-non-residents.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «For the 2025 tax year, the deadline to file and pay is 31 December 2026 if imputed income applies to your Spanish property.» · modelo-210-filing-service-spain.html · 2026-12-29 (sigue desde 2026-12-08)
-- CADUCADO · vence en 2 días (31/12/2026): «For 2025 imputed income, the deadline is 31 December 2026.» (y 1 frase(s) más con la misma fecha) · modelo-210-non-resident-tax-spain.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «за 2025 год срок заканчивается 31 декабря 2026 года.» · ru-impuestos-todo-el-ano-online.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «За 2025 год крайний срок подачи — 31 декабря 2026 года .» (y 2 frase(s) más con la misma fecha) · ru-model-210-nerezidenty.html · 2026-12-29 (sigue desde 2026-12-01)
-- CADUCADO · vence en 2 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.» (y 1 frase(s) más con la misma fecha) · ru-pokupka-nedvizhimosti-inostranec.html · 2026-12-29 (sigue desde 2026-12-01)
-- YANDEX-ENVIO · 8 URL en la cola de recrawl; quedan 0 pendientes · Yandex Webmaster · 2026-12-29
-- RESUELTO · ya no aparece (GSC-NOINDEX): Google la ha sacado del índice · gsc · 2026-12-29
-- NORMA · Decreto Legislativo 1/2013 (BOCL-h-2013-90254): fecha actualizada, 20261229 (antes: 20240717T105630Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: ninguno en artículos, disposiciones o anexos, según el índice del BOE · Vigilancia del BOE run 52526445462 · 2026-12-29
-- NORMA · Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261229 (antes: 20261228T130236Z). Revisar contra el BOE: donacion-de-padres-a-hijos-por-comunidades.html. Cambios: ninguno en artículos, disposiciones o anexos, según el índice del BOE · Vigilancia del BOE run 52526445462 · 2026-12-29
-- NORMA · Ley 58/2003 = BOE-A-2003-23186 (BOE-A-2003-23186): fecha actualizada, 20261229 (antes: 20261201T065646Z). Revisar contra el BOE: accountant-autonomo-valencia.html, alicante-costa-blanca-property-tax-service.html, alquiler-vivienda-espana-no-residente.html, amazon-kdp-impuestos-espana.html, aplazar-u · Vigilancia del BOE run 52526445462 · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Ley 14/2010 = BOE-A-2010-20014 (BOE-A-2010-20014): fecha actualizada, 20261228 (antes: 20261223T093044Z). Revisar contra · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Real Decreto-ley 46/2026 = BOE-A-2026-26373 (BOE-A-2026-26373): fecha actualizada, 20261228 (antes: 20261216T101621Z). R · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Real Decreto-ley 43/2026 = BOE-A-2026-24701 (BOE-A-2026-24701): contenido o referencias del XML modificados, 20261228 (a · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Decreto Legislativo 1/2010 - BOCM-m-2010-90068 (BOCM-m-2010-90068): fecha actualizada, 20261228 (antes: 20261223T091931Z · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): BOE-A-2026-27040 (BOE-A-2026-27040): contenido o referencias del XML modificados, 20261228 (antes: 20261224071612). Revi · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Real Decreto Legislativo 2/2015 = BOE-A-2015-11430 (BOE-A-2015-11430): fecha actualizada, 20261228 (antes: 20261221T0833 · boe · 2026-12-29
-- RESUELTO · ya no aparece (NORMA): Orden HFP/115/2023 = BOE-A-2023-3508 (BOE-A-2023-3508): fecha actualizada, 20261228 (antes: 20260629T082629Z). Revisar c · boe · 2026-12-29
-- NORMA · BOE-A-2026-27418 - impuesto sobre sucesiones y donaciones - Orden HAC/1394/2026, de 17 de diciembre, por la que se aprueban los precios medios de venta aplicables en la gestión del Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, Impuesto sobre Sucesiones y Donaciones e Imp · https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27418 · 2026-12-29
-- MOTOR · la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incompleta: BOE-A-2026-27420')] · vigia.py · 2026-12-29
-- RESUELTO · ya no aparece (MOTOR): la pieza sumario ha fallado: LookupError: Sumarios pendientes de recuperar: [('20261229', 'LookupError: referencia incom · sumario · 2026-12-29
