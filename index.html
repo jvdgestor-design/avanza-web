@@ -247,7 +247,8 @@
   </div>
   <div class="field">
     <label for="f-caso">¿Qué trámite o consulta necesitas?</label>
-    <textarea id="f-caso" name="caso" rows="4" required minlength="20" placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
+    <p class="form__nota" id="f-caso-requisitos">Describe el caso con al menos 20 caracteres. No incluyas enlaces.</p>
+    <textarea id="f-caso" aria-describedby="f-caso-requisitos" name="caso" rows="4" required minlength="20" placeholder="Qué necesitas, país de residencia y ejercicio o fecha. Si tienes una notificación, indica el plazo que aparece."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">¿Cómo nos has conocido? <span class="field__opc">(opcional)</span></label>
