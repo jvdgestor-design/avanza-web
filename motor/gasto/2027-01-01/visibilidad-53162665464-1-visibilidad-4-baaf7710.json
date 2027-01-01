@@ -1,0 +1,14 @@
+{
+ "flujo": "visibilidad",
+ "dia": "2027-01-01",
+ "usd": 0.032254,
+ "reserva": "visibilidad-53162665464-1-visibilidad-4-baaf7710",
+ "reservado": 0.172136,
+ "modelo": "claude-sonnet-5-5",
+ "clase": "redaccion",
+ "entrada": 6797,
+ "salida": 1866,
+ "cache": 0,
+ "busquedas": 0,
+ "precios": "https://platform.claude.com/docs/en/about-claude/pricing (leída el 14/12/2026)"
+}
