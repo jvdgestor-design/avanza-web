@@ -182,14 +182,16 @@ igual('E01 imputada 2024', plz(C.calculaImputada(con(base, { anio: 2024 }))), ['
 var e1r = C.calculaImputada(con(base, { anio: 2015 }));
 error('E01 imputada 2015 se rechaza', e1r, 'anio');
 igual('E01 mensaje 2015', e1r.errores[0].mensaje, 'Esta calculadora solo recoge años de devengo desde 2016 (redacción vigente de las normas leídas).');
-igual('E01 imputada 2016', plz(C.calculaImputada(con(base, { anio: 2016 }))), ['2017-01-01', '2017-12-31']);
+igual('E01 imputada 2016', plz(C.calculaImputada(con(base, { anio: 2016 }))), ['2017-01-01', '2018-01-02']);
 // E02: imputada 2026 -> 01/04/2027 a 31/12/2027 (HAC/623/2026, DF única 2.b)
 var e2 = C.calculaImputada(con(base, { anio: 2026 }));
 igual('E02 imputada 2026', plz(e2), ['2027-04-01', '2027-12-31']);
 igual('E02 artículo cita HAC/623/2026', /HAC\/623\/2026/.test(e2.plazo.articulo), true);
 // E03: alquiler 2023: trimestral; último día posible 20/01/2024; texto trimestral
 var e3 = C.calculaAlquiler(con(ba, { anio: 2023 }));
-igual('E03 alquiler 2023', [e3.plazo.hasta, /trimestre natural/.test(e3.plazo.texto), /agrupa/.test(e3.plazo.texto)], ['2024-01-20', true, false]);
+igual('E03 alquiler 2023', [e3.plazo.hasta, /trimestre natural/.test(e3.plazo.texto), /agrupa/.test(e3.plazo.texto)], ['2024-01-22', true, false]);
+// E03b: último día inhábil (Ley 39/2015, art. 30.5)
+[[2016, '2018-01-02'], [2021, '2023-01-02'], [2022, '2024-01-02'], [2023, '2024-12-31'], [2024, '2025-12-31'], [2025, '2026-12-31'], [2026, '2027-12-31']].forEach(function (x) { igual('E03b imputada ' + x[0], C.calculaImputada(con(base, { anio: x[0] })).plazo.hasta, x[1]); });
 // E04: alquiler 2015 se rechaza; 2016 trimestral (hasta 20/01/2017); 2019 igual
 error('E04 alquiler 2015 se rechaza', C.calculaAlquiler(con(ba, { anio: 2015 })), 'anio');
 igual('E04 alquiler 2016', C.calculaAlquiler(con(ba, { anio: 2016 })).plazo.hasta, '2017-01-20');

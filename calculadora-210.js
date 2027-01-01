@@ -77,7 +77,7 @@
     }
     if (r.malo) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': escribe solo números (coma o punto decimal).', codigo: 'malo' }); return null; }
     if (r.demasiadosDecimales) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': como máximo dos decimales. Si has escrito los miles con punto (100.000), escríbelos sin él (100000) o añade los decimales (100.000,00).', codigo: 'decimales' }); return null; }
-    if (r.signo < 0 && r.n !== 0n) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ' no puede ser negativo.', codigo: 'negativo' }); return null; }
+    if (r.signo < 0 && r.n !== 0n) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': no se admiten valores negativos.', codigo: 'negativo' }); return null; }
     if (opciones && opciones.positivo && r.n === 0n) { errores.push({ campo: campo, mensaje: 'Indica ' + etiqueta + ' (mayor que cero).', codigo: 'cero' }); return null; }
     return r.n;
   }
@@ -119,7 +119,23 @@
 
   // Orden EHA/3316/2010, art. 5, según el año de devengo (el plazo nuevo de la Orden HAC/623/2026 rige desde los devengos de 2026).
   // 'hasta' es el último día posible del plazo (para plazos trimestrales, el del cuarto trimestre).
+  // Si el último día es inhábil, el plazo acaba el primer día hábil siguiente (Ley 39/2015, art. 30.5). Solo fines de semana y
+  // festivos nacionales de fecha fija; los autonómicos y locales, y los de fecha variable, no están.
+  var FESTIVOS = ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25'];
+  function primerHabil(iso) {
+    var d = new Date(iso + 'T12:00:00Z');
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || FESTIVOS.indexOf(d.toISOString().slice(5, 10)) >= 0) { d.setUTCDate(d.getUTCDate() + 1); }
+    return d.toISOString().slice(0, 10);
+  }
   function plazo(supuesto, anio, cuotaCents) {
+    var p = plazoNominal(supuesto, anio, cuotaCents), h = primerHabil(p.hasta);
+    if (h !== p.hasta) {
+      p.texto += '. El último día es inhábil y el plazo acaba el ' + fechaTexto(Number(h.slice(8, 10)), Number(h.slice(5, 7)), Number(h.slice(0, 4)));
+      p.hasta = h;
+    }
+    return p;
+  }
+  function plazoNominal(supuesto, anio, cuotaCents) {
     var s = anio + 1;
     if (supuesto === 'imputada') { // art. 5.b)
       if (anio >= 2026) {
