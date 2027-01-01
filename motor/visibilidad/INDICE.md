@@ -1,6 +1,6 @@
-# Motor de visibilidad por API · 31/12/2026 16:42
+# Motor de visibilidad por API · 01/01/2027 17:02
 
-Gasto API: esta ejecución 0.0711 US$ · hoy 3.12 de 10.00 US$ · desde el 12/12 29.06 de 185 US$ · 1 reservas vivas · 6 búsquedas (tope 60).
+Gasto API: esta ejecución 0.2577 US$ · hoy 2.22 de 10.00 US$ · desde el 12/12 30.40 de 185 US$ · 1 reservas vivas · 6 búsquedas (tope 60).
 
 Radar (indicador, Claude Haiku por API con búsqueda, serie propia desde el 13/12/2026; no es la medición de la meta): 1 de 34 consultas citadas en su última tirada.
 
@@ -12,6 +12,7 @@ ChatGPT: investigar.md tiene las fuentes que citan las IA donde no salimos; lo q
 - listo/2026-11-18-0039_foro_t11767.md
 - listo/2026-11-16-2140_refuerzo_X08.md
 - listo/2026-11-16-1109_foro_t12040.md
+- apartado/2027-01-01-1702_refuerzo_X09.md
 - apartado/2026-12-28-1909_refuerzo_X40.md
 - apartado/2026-12-26-1527_refuerzo_X18.md
 - apartado/2026-12-21-1812_refuerzo_X14.md

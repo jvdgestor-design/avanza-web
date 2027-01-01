@@ -685,3 +685,11 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2026-12-31 · `minyanabeltran.com` · X14 (fr) · https://minyanabeltran.com/exit-tax-en-espana-que-es-cuando-aplica-y-como-calcularlo/
 - 2026-12-31 · `blogemiliocabrera.com` · X14 (fr) · https://blogemiliocabrera.com/oposiciones/hacienda/irpf-ahp-thac-guia-completa-2026-parte-2/
 - 2026-12-31 · `seegman.com` · X14 (fr) · https://seegman.com/cambio-de-residencia-fiscal-y-exit-tax-en-espana-claves-requisitos-y-controversias/
+- 2027-01-01 · `grupliving.com` · X16 (es) · https://grupliving.com/sucesiones-no-residentes-espana/
+- 2027-01-01 · `beleklawyers.com` · X16 (es) · https://beleklawyers.com/blog/impuesto-sucesiones-no-residentes/
+- 2027-01-01 · `herenciasfacil.com` · X16 (es) · https://herenciasfacil.com/articulos/impuesto-sucesiones-2026
+- 2027-01-01 · `cbinsights.com` · X16 (es) · https://www.cbinsights.com/company/iberiantax
+- 2027-01-01 · `ostreon.io` · X17 (en) · https://ostreon.io/blog/inheritance-spain-foreigners.html
+- 2027-01-01 · `dechampsabogados.com` · X17 (en) · https://dechampsabogados.com/en/guides/inheriting-property-in-spain-non-resident/
+- 2027-01-01 · `marvavo.mobiliagestion.es` · X17 (en) · https://marvavo.mobiliagestion.es/es/blog/post/impuesto-de-sucesiones-en-espana-para-no-residentes-diferencias-por-region
+- 2027-01-01 · `heirpath.org` · X17 (en) · https://heirpath.org/knowledge/es-impuesto-sucesiones-espana-extranjeros/
