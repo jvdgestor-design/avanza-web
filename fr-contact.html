@@ -45,7 +45,8 @@
   <div class="field">
     <label for="f-caso">Quelle est votre demande ?</label>
     <p class="form__nota" id="f-caso-aide">Pour une succession, précisez la date du décès, le pays où vivait le défunt ainsi que la nature et la localisation des biens en Espagne. Pour un courrier de l’administration fiscale, indiquez la date de réception ou d’ouverture et le délai qui y figure.</p>
-    <textarea id="f-caso" aria-describedby="f-caso-aide" name="caso" rows="4" required minlength="20" placeholder="Votre demande, votre pays de résidence et l’année ou la date concernée. Si vous avez reçu une notification, indiquez le délai qui y figure."></textarea>
+    <p class="form__nota" id="f-caso-requisitos">Décrivez votre demande en au moins 20 caractères. N’ajoutez pas de lien.</p>
+    <textarea id="f-caso" aria-describedby="f-caso-aide f-caso-requisitos" name="caso" rows="4" required minlength="20" placeholder="Votre demande, votre pays de résidence et l’année ou la date concernée. Si vous avez reçu une notification, indiquez le délai qui y figure."></textarea>
   </div>
   <div class="field">
     <label for="f-origen">Comment nous avez-vous connus ? <span class="field__opc">(facultatif)</span></label>
@@ -121,7 +122,7 @@
       var caso = document.getElementById('f-caso');
       aide.textContent = message;
       aide.hidden = false;
-      caso.setAttribute('aria-describedby', 'f-caso-aide');
+      caso.setAttribute('aria-describedby', 'f-caso-aide f-caso-requisitos');
       caso.removeAttribute('placeholder');
     }
     if (qp.get('origen') !== 'anuncio' && qp.get('utm_source') === 'compareexpatmoney') {
