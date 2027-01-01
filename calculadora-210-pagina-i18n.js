@@ -4,16 +4,16 @@
   var TXT = {
     es: {
       locale: "es-ES",
-      revision: "Compruebe estos datos",
+      revision: "Comprueba estos datos",
       titulo: "Impuesto estimado para este propietario y año",
       horquilla: "Entre unos {min} y {max}",
       unImporte: "Unos {total}",
       poco: "Menos de 10 €",
-      municipio: "El importe aplicable depende del municipio y del año. Lo comprobamos cuando nos encarga la declaración.",
-      orientativo: "Importe aproximado y solo orientativo. No es una declaración ni sustituye la revisión de su caso. El importe a pagar puede ser distinto.",
-      datos: "La estimación depende de los datos que introduzca.",
+      municipio: "El importe aplicable depende del municipio y del año. Lo comprobamos cuando nos encargas la declaración.",
+      orientativo: "Importe aproximado y solo orientativo. No es una declaración ni sustituye la revisión de tu caso. El importe a pagar puede ser distinto.",
+      datos: "La estimación depende de los datos que introduzcas.",
       noGastos: "La estimación no descuenta los gastos introducidos.",
-      sinGastos: "La estimación no incluye gastos porque no ha introducido ninguno.",
+      sinGastos: "La estimación no incluye gastos porque no has introducido ninguno.",
       exceso: "Los gastos introducidos superan los ingresos. La estimación no traslada el exceso a otros inmuebles ni a otros años.",
       li2021: "La calculadora no cubre los alquileres de 2021 para residentes fiscales en Liechtenstein."
     },
