@@ -46,6 +46,7 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «За 2025 год крайний срок подачи — 31 декабря 2026 года .» (y 2 frase(s) más con la misma  · ru-model-210-nerezidenty.html · 2027-01-01
 - RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «вменённый доход за 2025 год декларируется до 31 декабря 2026 года, по прежним правилам.»  · ru-pokupka-nedvizhimosti-inostranec.html · 2027-01-01
 - RESUELTO · ya no aparece (CADUCADO): vence en 0 días (31/12/2026): «вменённый доход, подать декларацию и заплатить налог за 2025 год нужно не позднее 31 дека · ru-usluga-model-210-nerezidenty.html · 2027-01-01
+- MOTOR · la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 53143207176 en rojo sin normas pendientes identificadas · vigia.py · 2027-01-01
 
 ## 2026-12-31
 
