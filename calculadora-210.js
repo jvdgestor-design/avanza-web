@@ -73,18 +73,18 @@
     var r = leeDecimal(valor, 2);
     if (r.vacio) {
       if (opciones && opciones.opcional) { return 0n; }
-      errores.push({ campo: campo, mensaje: 'Indique ' + etiqueta + '.', codigo: 'vacio' }); return null;
+      errores.push({ campo: campo, mensaje: 'Indica ' + etiqueta + '.', codigo: 'vacio' }); return null;
     }
-    if (r.malo) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': escriba solo números (coma o punto decimal).', codigo: 'malo' }); return null; }
-    if (r.demasiadosDecimales) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': como máximo dos decimales. Si ha escrito los miles con punto (100.000), escríbalos sin él (100000) o añada los decimales (100.000,00).', codigo: 'decimales' }); return null; }
-    if (r.signo < 0 && r.n !== 0n) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ' no puede ser negativo.', codigo: 'negativo' }); return null; }
-    if (opciones && opciones.positivo && r.n === 0n) { errores.push({ campo: campo, mensaje: 'Indique ' + etiqueta + ' (mayor que cero).', codigo: 'cero' }); return null; }
+    if (r.malo) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': escribe solo números (coma o punto decimal).', codigo: 'malo' }); return null; }
+    if (r.demasiadosDecimales) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': como máximo dos decimales. Si has escrito los miles con punto (100.000), escríbelos sin él (100000) o añade los decimales (100.000,00).', codigo: 'decimales' }); return null; }
+    if (r.signo < 0 && r.n !== 0n) { errores.push({ campo: campo, mensaje: etiqueta.charAt(0).toUpperCase() + etiqueta.slice(1) + ': no se admiten valores negativos.', codigo: 'negativo' }); return null; }
+    if (opciones && opciones.positivo && r.n === 0n) { errores.push({ campo: campo, mensaje: 'Indica ' + etiqueta + ' (mayor que cero).', codigo: 'cero' }); return null; }
     return r.n;
   }
 
   function anioValido(v, errores) {
     var s = String(v === null || v === undefined ? '' : v).trim();
-    if (s === '') { errores.push({ campo: 'anio', mensaje: 'Indique el año de devengo.', codigo: 'anioVacio' }); return null; }
+    if (s === '') { errores.push({ campo: 'anio', mensaje: 'Indica el año de devengo.', codigo: 'anioVacio' }); return null; }
     if (!/^\d{4}$/.test(s)) { errores.push({ campo: 'anio', mensaje: 'El año de devengo debe tener cuatro cifras.', codigo: 'anioCifras' }); return null; }
     var a = parseInt(s, 10);
     if (a > ANIO_MAX) {
@@ -100,8 +100,8 @@
 
   function titularidadValida(v, errores) {
     var r = leeDecimal(v, 2);
-    if (r.vacio) { errores.push({ campo: 'titularidad', mensaje: 'Indique el porcentaje de titularidad (de 0 a 100).', codigo: 'vacio' }); return null; }
-    if (r.malo) { errores.push({ campo: 'titularidad', mensaje: 'Porcentaje de titularidad: escriba solo números (coma o punto decimal).', codigo: 'malo' }); return null; }
+    if (r.vacio) { errores.push({ campo: 'titularidad', mensaje: 'Indica el porcentaje de titularidad (de 0 a 100).', codigo: 'vacio' }); return null; }
+    if (r.malo) { errores.push({ campo: 'titularidad', mensaje: 'Porcentaje de titularidad: escribe solo números (coma o punto decimal).', codigo: 'malo' }); return null; }
     if (r.demasiadosDecimales) { errores.push({ campo: 'titularidad', mensaje: 'Porcentaje de titularidad: como máximo dos decimales.', codigo: 'decimales' }); return null; }
     if ((r.signo < 0 && r.n !== 0n) || r.n > 10000n) { errores.push({ campo: 'titularidad', mensaje: 'El porcentaje de titularidad debe estar entre 0 y 100.', codigo: 'titRango' }); return null; }
     return r.n; // centésimas de por ciento: 0..10000
@@ -109,7 +109,7 @@
 
   function residenciaValida(v, errores) {
     if (v === 'UE' || v === 'EEE' || v === 'LI' || v === 'UK' || v === 'OTRO') { return v; }
-    errores.push({ campo: 'residencia', mensaje: 'Indique el país de residencia fiscal (UE, Islandia o Noruega, Liechtenstein, u otro).', codigo: 'residencia' });
+    errores.push({ campo: 'residencia', mensaje: 'Indica el país de residencia fiscal (UE, Islandia o Noruega, Liechtenstein, u otro).', codigo: 'residencia' });
     return null;
   }
 
@@ -118,8 +118,24 @@
   function fechaTexto(d, m, a) { return d + ' de ' + MESES[m - 1] + ' de ' + a; }
 
   // Orden EHA/3316/2010, art. 5, según el año de devengo (el plazo nuevo de la Orden HAC/623/2026 rige desde los devengos de 2026).
-  // 'hasta' es el último día posible del plazo (para plazos trimestrales, el del cuarto trimestre).
+  // 'hasta' es una fecha general PROVISIONAL (para plazos trimestrales, la del cuarto trimestre), pendiente de festivos autonómicos y locales.
+  // Si el último día es inhábil, el plazo acaba el primer día hábil siguiente (Ley 39/2015, art. 30.5). Solo fines de semana y
+  // festivos nacionales de fecha fija; los autonómicos y locales, y los de fecha variable, no están.
+  var FESTIVOS = ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25'];
+  function primerHabil(iso) {
+    var d = new Date(iso + 'T12:00:00Z');
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || FESTIVOS.indexOf(d.toISOString().slice(5, 10)) >= 0) { d.setUTCDate(d.getUTCDate() + 1); }
+    return d.toISOString().slice(0, 10);
+  }
   function plazo(supuesto, anio, cuotaCents) {
+    var p = plazoNominal(supuesto, anio, cuotaCents), h = primerHabil(p.hasta);
+    if (h !== p.hasta) {
+      p.texto += '. Ajustando sábados, domingos y festivos nacionales de fecha fija: ' + fechaTexto(Number(h.slice(8, 10)), Number(h.slice(5, 7)), Number(h.slice(0, 4)));
+      p.hasta = h;
+    }
+    p.provisional = true; p.texto += '. Fecha orientativa: falta comprobar los festivos autonómicos y locales'; return p;
+  }
+  function plazoNominal(supuesto, anio, cuotaCents) {
     var s = anio + 1;
     if (supuesto === 'imputada') { // art. 5.b)
       if (anio >= 2026) {
@@ -169,7 +185,7 @@
     var residencia = residenciaValida(e.residencia, errores);
     var caso = e.caso;
     if (caso !== 'normal' && caso !== 'revisado' && caso !== 'sinCatastral') {
-      errores.push({ campo: 'caso', mensaje: 'Indique si los valores catastrales del municipio se revisaron en la fecha que corresponde a ese año (vea la pregunta), o si el inmueble no tiene valor catastral notificado.', codigo: 'caso' });
+      errores.push({ campo: 'caso', mensaje: 'Indica si los valores catastrales del municipio se revisaron en la fecha que corresponde a ese año (mira la pregunta), o si el inmueble no tiene valor catastral notificado.', codigo: 'caso' });
       caso = null;
     }
     var valor = importe(e.valor, caso === 'sinCatastral'
@@ -178,13 +194,13 @@
     var tit = titularidadValida(e.titularidad, errores);
     var dias = null, dAnio = anio ? diasDelAnio(anio) : null;
     var sd = String(e.dias === null || e.dias === undefined ? '' : e.dias).trim();
-    if (sd === '') { errores.push({ campo: 'dias', mensaje: 'Indique los días del año en que el inmueble estuvo a su disposición.', codigo: 'diasVacio' }); }
+    if (sd === '') { errores.push({ campo: 'dias', mensaje: 'Indica los días del año en que el inmueble estuvo a tu disposición.', codigo: 'diasVacio' }); }
     else if (!/^\d+$/.test(sd)) { errores.push({ campo: 'dias', mensaje: 'Los días deben ser un número entero (sin decimales ni signo).', codigo: 'diasEntero' }); }
     else {
       dias = parseInt(sd, 10);
       if (dias < 1) { errores.push({ campo: 'dias', mensaje: 'Los días deben ser al menos 1.', codigo: 'diasMin' }); dias = null; }
       else if (dAnio !== null && dias > dAnio) {
-        errores.push({ campo: 'dias', mensaje: 'El año ' + anio + ' tiene ' + dAnio + ' días: no puede indicar ' + dias + '.', codigo: 'diasMax', datos: { anio: anio, diasAnio: dAnio, dias: dias } }); dias = null;
+        errores.push({ campo: 'dias', mensaje: 'El año ' + anio + ' tiene ' + dAnio + ' días: no puedes indicar ' + dias + '.', codigo: 'diasMax', datos: { anio: anio, diasAnio: dAnio, dias: dias } }); dias = null;
       }
     }
     if (errores.length) { return { ok: false, errores: errores }; }
@@ -242,11 +258,11 @@
     var gastosAplicados = deduce ? gastos : 0n;
     if (!deduce && gastos > 0n) {
       avisos.push(liAntes
-        ? 'Los gastos que ha indicado no se han deducido: hasta el 10/07/2021 el residente en Liechtenstein se trata como el de cualquier otro país (importe íntegro, artículo 24.1).'
+        ? 'Los gastos que has indicado no se han deducido: hasta el 10/07/2021 el residente en Liechtenstein se trata como el de cualquier otro país (importe íntegro, artículo 24.1).'
         : 'Los gastos indicados no se han deducido. Este cálculo sigue el criterio publicado por la Agencia Tributaria para residentes fuera de la UE/EEE: aplica el tipo general sobre los ingresos íntegros. La posible deducción de gastos en su caso requiere una revisión específica.');
       cods.push(liAntes ? 'gastosNoLI' : 'gastosNo241');
     }
-    if (deduce && gastosVacios) { avisos.push('No ha indicado gastos: se calcula sin deducir ninguno.'); cods.push('sinGastos'); }
+    if (deduce && gastosVacios) { avisos.push('No has indicado gastos: se calcula sin deducir ninguno.'); cods.push('sinGastos'); }
     var neto = ingresos - gastosAplicados;
     if (neto < 0n) {
       neto = 0n;
