@@ -29,6 +29,9 @@ Avisos nuevos de los últimos 3 días (o que siguen sin resolver a los 7 días),
 - CADUCADO · VENCIDO (01/01/2027): «y del cierre anual de 2026 Los plazos generales en territorio común empiezan el 1 de enero de 2027.» · trimestrales-enero-2027.html · 2027-01-02
 - CADUCADO · vence en 30 días (01/02/2027): «If you let in December, your first return is due by 1 February 2027 , or by 27 January if you pay by direct debit.» (y 1 frase(s) más con la misma fecha) · vat-holiday-lets-spain-modelo-303.html · 2027-01-02
 - INDEXA-ESPERA · yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · indexa.py · 2027-01-02
+- YANDEX-ENVIO · 14 URL en la cola de recrawl; quedan 293 pendientes · Yandex Webmaster · 2027-01-02
+- RESUELTO · ya no aparece (INDEXA-ESPERA): yandex no responde (Yandex: sin respuesta en 120 s); lo pendiente sigue en cola · yandex · 2027-01-02
+- RESUELTO · ya no aparece (MOTOR): la pieza boe ha fallado: RuntimeError: Vigilancia del BOE run 53143207176 en rojo sin normas pendientes identificadas · boe · 2027-01-02
 
 ## 2027-01-01
 
