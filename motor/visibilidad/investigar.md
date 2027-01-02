@@ -693,3 +693,8 @@ Una línea por dominio la primera vez que aparece. La pasada de Claude o ChatGPT
 - 2027-01-01 · `dechampsabogados.com` · X17 (en) · https://dechampsabogados.com/en/guides/inheriting-property-in-spain-non-resident/
 - 2027-01-01 · `marvavo.mobiliagestion.es` · X17 (en) · https://marvavo.mobiliagestion.es/es/blog/post/impuesto-de-sucesiones-en-espana-para-no-residentes-diferencias-por-region
 - 2027-01-01 · `heirpath.org` · X17 (en) · https://heirpath.org/knowledge/es-impuesto-sucesiones-espana-extranjeros/
+- 2027-01-02 · `erbrecht-spanien.de` · X18 (de) · https://www.erbrecht-spanien.de/fachbeitr%C3%A4ge-und-rechtsinformationen/doppelbesteuerung/
+- 2027-01-02 · `vonbruehl.com` · X18 (de) · https://vonbruehl.com/immobilie-in-spanien-geerbt/
+- 2027-01-02 · `cobrarherencia.es` · X19 (fr) · https://cobrarherencia.es/casos/no-residentes/
+- 2027-01-02 · `lumonpay.com` · X20 (ru) · https://www.lumonpay.com/articles/inheritance-tax-in-spain-for-non-residents-your-guide/
+- 2027-01-02 · `herencias.es` · X20 (ru) · https://herencias.es/impuesto-sucesiones-herederos-no-residentes/

@@ -1,9 +1,9 @@
 {
- "dia": "2027-01-01",
- "tokens": 111927,
- "busquedas": 6,
- "turno": 84,
- "radar_idx": 247,
+ "dia": "2027-01-02",
+ "tokens": 89130,
+ "busquedas": 7,
+ "turno": 85,
+ "radar_idx": 250,
  "foro_vistos": {
   "12647": 97,
   "9261": 112,
@@ -314,6 +314,11 @@
    "dia": "2027-01-01",
    "tokens": 111927,
    "busquedas": 6
+  },
+  {
+   "dia": "2027-01-02",
+   "tokens": 89130,
+   "busquedas": 7
   }
  ],
  "foro_fallos": {}
